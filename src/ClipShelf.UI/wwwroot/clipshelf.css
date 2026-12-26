@@ -180,9 +180,16 @@ html, body {
     display: none;
 }
 
-.shelf-player {
+.shelf-detail {
     position: sticky;
     top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.shelf-player {
     overflow: hidden;
     border-radius: var(--mud-default-borderradius);
     background: var(--mud-palette-surface);
@@ -192,7 +199,7 @@ html, body {
 .shelf-player-failed {
     display: flex;
     width: 100%;
-    max-height: calc(100vh - 160px);
+    max-height: calc(100vh - 470px);
     aspect-ratio: 16 / 9;
     background: #000;
 }
@@ -222,12 +229,54 @@ html, body {
     flex-shrink: 0;
 }
 
+.shelf-sort {
+    padding: 16px;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+}
+
+.shelf-sort-new {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.shelf-sort-new .mud-button-root {
+    flex-shrink: 0;
+    height: 40px;
+    margin-top: 8px;
+}
+
+.shelf-sort-label {
+    margin: 14px 0 8px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.85rem;
+}
+
+.shelf-sort-videos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.shelf-sort-other {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--mud-palette-divider);
+}
+
 @media (max-width: 1050px) {
     .shelf-split-open {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .shelf-split-open .shelf-player {
+    .shelf-split-open .shelf-detail {
         position: static;
         order: -1;
     }

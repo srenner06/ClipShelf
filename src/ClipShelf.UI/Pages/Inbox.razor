@@ -3,6 +3,8 @@
 @inject IFolderPicker FolderPicker
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
+@inject ClipSorter Sorter
+@inject ISnackbar Snackbar
 
 <PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
 
@@ -19,8 +21,12 @@ else
     <div class="shelf-toolbar">
         <MudIcon Icon="@Icons.Material.Rounded.Folder" Size="Size.Small" />
         <span class="shelf-path" title="@_settings.LibraryFolder">@_settings.LibraryFolder</span>
-        <MudButton Size="Size.Small" OnClick="ChooseFolderAsync">Change folder</MudButton>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading" OnClick="LoadAsync">Refresh</MudButton>
+        @if (Sorter.LastSorted is { } last)
+        {
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@($"Put {last.FileName} back")">Undo</MudButton>
+        }
+        <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">Change folder</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="LoadAsync">Refresh</MudButton>
     </div>
 
     @if (_error is not null)
@@ -45,7 +51,7 @@ else
                             @foreach (var recording in game)
                             {
                                 <li @key="recording.FullPath">
-                                    <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="() => _selected = recording">
+                                    <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="() => Select(recording)">
                                         <MudIcon Icon="@Icons.Material.Rounded.Movie" />
                                         <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
                                         <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
@@ -60,7 +66,15 @@ else
 
             @if (_selected is not null)
             {
-                <ClipPlayer LibraryFolder="@_settings.LibraryFolder" Recording="_selected" OnClose="() => _selected = null" />
+                <div class="shelf-detail">
+                    <ClipPlayer LibraryFolder="@_settings.LibraryFolder" Recording="_selected" OnClose="() => _selected = null" />
+                    <SortPanel @key="_selected.FullPath"
+                               VideoNames="_videoNames"
+                               Busy="_busy"
+                               OnVideo="MoveToVideoAsync"
+                               OnKeep="MoveToKeepAsync"
+                               OnRecycle="MoveToRecycleBinAsync" />
+                </div>
             }
         </div>
     }
@@ -71,7 +85,9 @@ else
     private IReadOnlyList<Recording>? _recordings;
     private Recording? _selected;
     private string? _error;
+    private IReadOnlyList<string> _videoNames = [];
     private bool _loading;
+    private bool _busy;
 
     protected override Task OnInitializedAsync()
     {
@@ -92,7 +108,64 @@ else
         await LoadAsync();
     }
 
-    private async Task LoadAsync()
+    private void Select(Recording? recording)
+    {
+        _selected = recording;
+        _videoNames = recording is null ? [] : ClipSorter.GetVideoNames(_settings, recording.Game);
+    }
+
+    private Task MoveToVideoAsync(string name) =>
+        SortAsync(clip => Sorter.MoveToVideo(_settings, clip, name), $"Moved to {name}");
+
+    private Task MoveToKeepAsync() =>
+        SortAsync(clip => Sorter.MoveToKeep(_settings, clip), $"Moved to {_settings.KeepFolderName}");
+
+    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, "Moved to the Recycle Bin");
+
+    private async Task SortAsync(Action<Recording> sort, string message)
+    {
+        if (_busy || _selected is not { } clip || _recordings is null)
+            return;
+
+        var ordered = _recordings.GroupBy(r => r.Game).SelectMany(g => g).ToList();
+        var index = ordered.IndexOf(clip);
+        var next = ordered.ElementAtOrDefault(index + 1) ?? ordered.ElementAtOrDefault(index - 1);
+
+        await RunAsync(() =>
+        {
+            sort(clip);
+            return next?.FullPath;
+        }, message);
+    }
+
+    private Task UndoAsync() => RunAsync(() => Sorter.Undo()?.OriginalPath, "Put back");
+
+    private async Task RunAsync(Func<string?> action, string message)
+    {
+        var selectedPath = _selected?.FullPath;
+
+        Snackbar.Clear();
+        _busy = true;
+        try
+        {
+            selectedPath = await Task.Run(action);
+            Snackbar.Add(message, Severity.Success);
+        }
+        catch (SortException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        await LoadAsync(selectedPath);
+    }
+
+    private Task LoadAsync() => LoadAsync(_selected?.FullPath);
+
+    private async Task LoadAsync(string? selectedPath)
     {
         if (_settings.LibraryFolder is not { } folder)
             return;
@@ -109,7 +182,7 @@ else
             }
 
             _recordings = recordings;
-            _selected = _recordings.FirstOrDefault(r => r.FullPath == _selected?.FullPath);
+            Select(_recordings.FirstOrDefault(r => r.FullPath == selectedPath));
         }
         catch (DirectoryNotFoundException)
         {

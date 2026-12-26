@@ -1,0 +1,9 @@
+namespace ClipShelf.Core;
+
+public sealed class SortException : Exception
+{
+    public SortException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}

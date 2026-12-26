@@ -1,0 +1,26 @@
+namespace ClipShelf.Core.Tests;
+
+public sealed class FakeRecycleBin : IRecycleBin
+{
+    private readonly string _folder;
+
+    public FakeRecycleBin(string folder)
+    {
+        _folder = folder;
+    }
+
+    public bool Fails { get; set; }
+
+    public string Recycle(string path)
+    {
+        if (Fails)
+            throw new IOException("Recycle Bin unavailable");
+
+        Directory.CreateDirectory(_folder);
+        var target = Path.Combine(_folder, Path.GetFileName(path));
+        File.Move(path, target);
+        return target;
+    }
+
+    public void Restore(string recycledPath, string originalPath) => File.Move(recycledPath, originalPath);
+}

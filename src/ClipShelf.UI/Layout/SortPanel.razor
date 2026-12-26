@@ -1,0 +1,47 @@
+<section class="shelf-sort" aria-label="Sort this clip">
+    <form class="shelf-sort-new" @onsubmit="SubmitAsync">
+        <MudTextField @bind-Value="_name"
+                      Immediate="true"
+                      Label="Video name"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled="Busy"
+                      Error="_name.Length > 0 && NameError is not null"
+                      ErrorText="@NameError" />
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || NameError is not null">
+            @(IsExistingVideo ? "Add to video" : "Create video")
+        </MudButton>
+    </form>
+
+    @if (VideoNames.Count > 0)
+    {
+        <div class="shelf-sort-label">Or add to an existing video</div>
+        <div class="shelf-sort-videos">
+            @foreach (var name in VideoNames)
+            {
+                <MudButton @key="name" Size="Size.Small" Variant="Variant.Outlined" Disabled="Busy" OnClick="() => OnVideo.InvokeAsync(name)">@name</MudButton>
+            }
+        </div>
+    }
+
+    <div class="shelf-sort-other">
+        <MudButton StartIcon="@Icons.Material.Rounded.BookmarkBorder" Disabled="Busy" OnClick="OnKeep">Keep without a video</MudButton>
+        <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">Move to Recycle Bin</MudButton>
+    </div>
+</section>
+
+@code {
+    private string _name = "";
+
+    [Parameter, EditorRequired] public IReadOnlyList<string> VideoNames { get; set; } = [];
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<string> OnVideo { get; set; }
+    [Parameter] public EventCallback OnKeep { get; set; }
+    [Parameter] public EventCallback OnRecycle { get; set; }
+
+    private string? NameError => VideoName.GetError(_name);
+
+    private bool IsExistingVideo => VideoNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase);
+
+    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnVideo.InvokeAsync(_name.Trim());
+}
