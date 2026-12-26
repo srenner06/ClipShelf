@@ -1,6 +1,8 @@
 @page "/"
 @inject SettingsStore SettingsStore
 @inject IFolderPicker FolderPicker
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
 
 <PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
 
@@ -33,29 +35,41 @@ else
     }
     else if (_recordings is not null)
     {
-        @foreach (var game in _recordings.GroupBy(r => r.Game))
-        {
-            <section class="shelf-group" @key="game.Key">
-                <h2>@game.Key <span>@game.Count()</span></h2>
-                <ul>
-                    @foreach (var recording in game)
-                    {
-                        <li @key="recording.FullPath">
-                            <MudIcon Icon="@Icons.Material.Rounded.Movie" />
-                            <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
-                            <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
-                            <span class="shelf-size">@Format.FileSize(recording.SizeInBytes)</span>
-                        </li>
-                    }
-                </ul>
-            </section>
-        }
+        <div class="shelf-split @(_selected is null ? "" : "shelf-split-open")">
+            <div>
+                @foreach (var game in _recordings.GroupBy(r => r.Game))
+                {
+                    <section class="shelf-group" @key="game.Key">
+                        <h2>@game.Key <span>@game.Count()</span></h2>
+                        <ul>
+                            @foreach (var recording in game)
+                            {
+                                <li @key="recording.FullPath">
+                                    <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="() => _selected = recording">
+                                        <MudIcon Icon="@Icons.Material.Rounded.Movie" />
+                                        <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
+                                        <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
+                                        <span class="shelf-size">@Format.FileSize(recording.SizeInBytes)</span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+
+            @if (_selected is not null)
+            {
+                <ClipPlayer LibraryFolder="@_settings.LibraryFolder" Recording="_selected" OnClose="() => _selected = null" />
+            }
+        </div>
     }
 }
 
 @code {
     private ClipShelfSettings _settings = new();
     private IReadOnlyList<Recording>? _recordings;
+    private Recording? _selected;
     private string? _error;
     private bool _loading;
 
@@ -74,6 +88,7 @@ else
         _settings = _settings with { LibraryFolder = folder };
         SettingsStore.Save(_settings);
         _recordings = null;
+        _selected = null;
         await LoadAsync();
     }
 
@@ -86,7 +101,15 @@ else
         _error = null;
         try
         {
-            _recordings = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName));
+            var recordings = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName));
+            if (MediaSource.TryChangeFolder(folder))
+            {
+                Navigation.Refresh(forceReload: true);
+                return;
+            }
+
+            _recordings = recordings;
+            _selected = _recordings.FirstOrDefault(r => r.FullPath == _selected?.FullPath);
         }
         catch (DirectoryNotFoundException)
         {

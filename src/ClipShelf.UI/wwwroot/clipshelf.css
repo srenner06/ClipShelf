@@ -108,8 +108,14 @@ html, body {
     list-style: none;
 }
 
-.shelf-group li {
+.shelf-row {
     display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     grid-template-columns: 24px minmax(0, 1fr) auto 80px;
     align-items: center;
     gap: 14px;
@@ -121,7 +127,7 @@ html, body {
     border-top: 1px solid var(--mud-palette-divider);
 }
 
-.shelf-group li .mud-icon-root,
+.shelf-row .mud-icon-root,
 .shelf-date,
 .shelf-size {
     color: var(--mud-palette-text-secondary);
@@ -140,4 +146,89 @@ html, body {
 
 .shelf-size {
     text-align: right;
+}
+
+.shelf-row:hover {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.shelf-row:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.shelf-row[aria-pressed="true"] {
+    background: var(--mud-palette-primary-hover);
+}
+
+.shelf-row[aria-pressed="true"] .mud-icon-root {
+    color: var(--mud-palette-primary);
+}
+
+.shelf-split-open {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.shelf-split-open .shelf-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.shelf-split-open .shelf-date {
+    display: none;
+}
+
+.shelf-player {
+    position: sticky;
+    top: 28px;
+    overflow: hidden;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+}
+
+.shelf-player video,
+.shelf-player-failed {
+    display: flex;
+    width: 100%;
+    max-height: calc(100vh - 160px);
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+
+.shelf-player-failed {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.shelf-player-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+}
+
+.shelf-player-info {
+    min-width: 0;
+    margin-right: auto;
+}
+
+.shelf-player-bar .mud-button-root {
+    flex-shrink: 0;
+}
+
+@media (max-width: 1050px) {
+    .shelf-split-open {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shelf-split-open .shelf-player {
+        position: static;
+        order: -1;
+    }
 }

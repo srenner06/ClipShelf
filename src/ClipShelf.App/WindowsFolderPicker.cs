@@ -21,7 +21,11 @@ internal sealed class WindowsFolderPicker : IFolderPicker
                     ShowNewFolderButton = false,
                     SelectedPath = currentFolder ?? "",
                 };
-                result.SetResult(dialog.ShowDialog(owner) == DialogResult.OK ? dialog.SelectedPath : null);
+
+                if (dialog.ShowDialog(owner) == DialogResult.OK)
+                    result.SetResult(dialog.SelectedPath);
+                else
+                    result.SetResult(null);
             }
             catch (Exception ex)
             {

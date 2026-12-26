@@ -1,0 +1,59 @@
+@using System.ComponentModel
+@inject IMediaSource MediaSource
+@inject IFileOpener FileOpener
+@inject ISnackbar Snackbar
+
+<section class="shelf-player" aria-label="Preview">
+    @if (_failed)
+    {
+        <div class="shelf-player-failed">
+            <MudIcon Icon="@Icons.Material.Rounded.VideocamOff" Class="shelf-empty-icon" />
+            <MudText Typo="Typo.subtitle1">This clip can't be previewed</MudText>
+            <MudText Typo="Typo.body2" Class="shelf-subtitle">Its format isn't supported here, or the file is missing or damaged.</MudText>
+        </div>
+    }
+    else
+    {
+        <video @key="_url" src="@_url" controls preload="metadata" @onerror="() => _failed = true"></video>
+    }
+
+    <div class="shelf-player-bar">
+        <div class="shelf-player-info">
+            <div class="shelf-file" title="@Recording.FullPath">@Recording.FileName</div>
+            <div class="shelf-subtitle">@Recording.Game · @Recording.RecordedAt.ToString("g") · @Format.FileSize(Recording.SizeInBytes)</div>
+        </div>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">Open in player</MudButton>
+        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="Close preview" />
+    </div>
+</section>
+
+@code {
+    private string? _url;
+    private bool _failed;
+
+    [Parameter, EditorRequired] public string LibraryFolder { get; set; } = "";
+    [Parameter, EditorRequired] public Recording Recording { get; set; } = null!;
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var url = MediaSource.GetUrl(LibraryFolder, Recording);
+        if (url == _url)
+            return;
+
+        _url = url;
+        _failed = false;
+    }
+
+    private void Open()
+    {
+        try
+        {
+            FileOpener.OpenWithDefaultApp(Recording.FullPath);
+        }
+        catch (Win32Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 A Windows desktop app for organizing game recordings: sort new clips from an inbox into one folder per video, without breaking the links in your video editor.
 
-> Early development. The app lists new recordings, but does not move any files yet.
+> Early development. The app lists and previews new recordings, but does not move any files yet.
 
 ## Run from source
 

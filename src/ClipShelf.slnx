@@ -8,8 +8,10 @@
     <File Path="nuget.config" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="ClipShelf.Core.Tests/ClipShelf.Core.Tests.csproj" />
+  </Folder>
   <Project Path="ClipShelf.App/ClipShelf.App.csproj" />
-  <Project Path="ClipShelf.Core.Tests/ClipShelf.Core.Tests.csproj" />
   <Project Path="ClipShelf.Core/ClipShelf.Core.csproj" />
   <Project Path="ClipShelf.UI/ClipShelf.UI.csproj" />
 </Solution>

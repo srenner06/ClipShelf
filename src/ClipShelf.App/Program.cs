@@ -17,6 +17,9 @@ internal static class Program
         services.AddClipShelfUI();
         services.AddSingleton(new SettingsStore(GetDataFolder()));
         services.AddSingleton<IFolderPicker, WindowsFolderPicker>();
+        services.AddSingleton<WebViewMediaSource>();
+        services.AddSingleton<IMediaSource>(p => p.GetRequiredService<WebViewMediaSource>());
+        services.AddSingleton<IFileOpener, WindowsFileOpener>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif

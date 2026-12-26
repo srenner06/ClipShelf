@@ -1,5 +1,6 @@
 using ClipShelf.UI;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ClipShelf.App;
 
@@ -26,6 +27,11 @@ internal sealed class MainForm : Form
         };
 
         webView.WebView.DefaultBackgroundColor = BackColor;
+
+        // WebView2 only applies folder mappings to pages loaded afterwards.
+        webView.BlazorWebViewInitialized += (_, e) =>
+            services.GetRequiredService<WebViewMediaSource>().Attach(e.WebView.CoreWebView2);
+
         webView.RootComponents.Add<Routes>("#app");
         Controls.Add(webView);
 
