@@ -87,7 +87,7 @@ public sealed class BatchTests : IDisposable
     [Fact]
     public async Task Undo_brings_all_clips_back_from_another_drive()
     {
-        var settings = _settings with { UnusedClips = UnusedClips.OtherFolder, OtherUnusedFolder = _other.Path };
+        var settings = _settings with { UnusedClips = UnusedClips.Archive, ArchiveFolder = _other.Path };
         _sorter.MoveToUnused(settings, [AddClip("a.mp4"), AddClip("b.mp4"), AddClip("c.mp4")]);
         await WaitForTransfersAsync();
         Assert.Empty(Files());

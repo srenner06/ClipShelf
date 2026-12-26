@@ -8,13 +8,18 @@ namespace ClipShelf.App;
 [System.ComponentModel.DesignerCategory("Code")]
 internal sealed class MainForm : Form
 {
+    private const int MinimumReachableWidth = 100;
+
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
 
     private readonly TransferQueue _transfers;
+    private readonly WindowStore _windowStore;
+    private bool _isMaximized;
 
     public MainForm(IServiceProvider services)
     {
         _transfers = services.GetRequiredService<TransferQueue>();
+        _windowStore = services.GetRequiredService<WindowStore>();
 
         SuspendLayout();
 
@@ -45,6 +50,30 @@ internal sealed class MainForm : Form
         ResumeLayout(performLayout: true);
     }
 
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+
+        if (_windowStore.Load() is { } placement)
+            Restore(placement);
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+
+        if (WindowState != FormWindowState.Minimized)
+            _isMaximized = WindowState == FormWindowState.Maximized;
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        var bounds = GetNormalBounds();
+        _windowStore.TrySave(new WindowPlacement(bounds.X, bounds.Y, bounds.Width, bounds.Height, _isMaximized));
+
+        base.OnFormClosed(e);
+    }
+
     protected override async void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
@@ -66,6 +95,44 @@ internal sealed class MainForm : Form
         }
 
         Application.Exit();
+    }
+
+    private Rectangle GetNormalBounds()
+    {
+        if (WindowState == FormWindowState.Normal)
+            return Bounds;
+
+        var screen = Screen.FromControl(this);
+        return WindowState == FormWindowState.Minimized || screen.Equals(Screen.FromRectangle(RestoreBounds))
+            ? RestoreBounds
+            : new Rectangle(screen.WorkingArea.Location, RestoreBounds.Size);
+    }
+
+    private void Restore(WindowPlacement placement)
+    {
+        var bounds = new Rectangle(placement.X, placement.Y, placement.Width, placement.Height);
+        if (IsTitleBarReachable(bounds))
+        {
+            Location = bounds.Location;
+            Size = bounds.Size;
+        }
+        else
+        {
+            var screen = Screen.FromControl(this).WorkingArea;
+            Size = new Size(Math.Min(bounds.Width, screen.Width), Math.Min(bounds.Height, screen.Height));
+            Location = new Point(screen.X + ((screen.Width - Width) / 2), screen.Y + ((screen.Height - Height) / 2));
+        }
+
+        if (placement.IsMaximized)
+            WindowState = FormWindowState.Maximized;
+    }
+
+    private static bool IsTitleBarReachable(Rectangle windowBounds)
+    {
+        var titleBar = new Rectangle(windowBounds.Location, new Size(windowBounds.Width, SystemInformation.CaptionHeight));
+        return Screen.AllScreens
+            .Select(s => Rectangle.Intersect(s.WorkingArea, titleBar))
+            .Any(visible => visible.Width >= MinimumReachableWidth && visible.Height > 0);
     }
 
     private bool ConfirmStoppingTransfers() =>

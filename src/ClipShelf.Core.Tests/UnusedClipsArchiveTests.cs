@@ -2,7 +2,7 @@ using ClipShelf.Core.Tests.Helpers;
 
 namespace ClipShelf.Core.Tests;
 
-public sealed class OtherFolderTests : IDisposable
+public sealed class UnusedClipsArchiveTests : IDisposable
 {
     private readonly TemporaryFolder _library = new();
     private readonly TemporaryFolder _backup = new();
@@ -11,7 +11,7 @@ public sealed class OtherFolderTests : IDisposable
     private readonly ClipSorter _sorter;
     private readonly ClipShelfSettings _settings;
 
-    public OtherFolderTests()
+    public UnusedClipsArchiveTests()
     {
         _transfers = new TransferQueue(new FileMover((_, _) =>
         {
@@ -22,8 +22,8 @@ public sealed class OtherFolderTests : IDisposable
         _settings = new ClipShelfSettings
         {
             LibraryFolder = _library.Path,
-            UnusedClips = UnusedClips.OtherFolder,
-            OtherUnusedFolder = _backup.Path,
+            UnusedClips = UnusedClips.Archive,
+            ArchiveFolder = _backup.Path,
         };
     }
 
@@ -173,7 +173,7 @@ public sealed class OtherFolderTests : IDisposable
         var clip = AddClip();
         var missing = Path.Combine(_backup.Path, "offline");
 
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings with { OtherUnusedFolder = missing }, [clip]));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings with { ArchiveFolder = missing }, [clip]));
 
         Assert.True(File.Exists(clip.FullPath));
         Assert.False(Directory.Exists(missing));

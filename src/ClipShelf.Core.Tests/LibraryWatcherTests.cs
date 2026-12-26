@@ -33,6 +33,21 @@ public sealed class LibraryWatcherTests : IDisposable
     }
 
     [Fact]
+    public async Task Announces_overwritten_files()
+    {
+        var file = _library.AddFile("Sekiro/Projects/Owl/Owl.mov");
+        Assert.True(await WaitForChangeAsync(Patience));
+        while (await WaitForChangeAsync(TimeSpan.FromSeconds(3)))
+        {
+        }
+
+        using (var stream = new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.Read))
+            stream.WriteByte(1);
+
+        Assert.True(await WaitForChangeAsync(Patience));
+    }
+
+    [Fact]
     public async Task Ignores_its_own_folder_check()
     {
         Assert.True(FolderCheck.CanWrite(_library.Path));
@@ -56,8 +71,8 @@ public sealed class LibraryWatcherTests : IDisposable
         var recording = new Recording(file, "Sekiro", DateTime.Now, 0);
 
         using (new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.Read))
-            Assert.True(InboxScanner.IsBeingWritten(recording));
+            Assert.True(MediaFiles.IsBeingWritten(recording));
 
-        Assert.False(InboxScanner.IsBeingWritten(recording));
+        Assert.False(MediaFiles.IsBeingWritten(recording));
     }
 }

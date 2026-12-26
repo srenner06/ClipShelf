@@ -9,7 +9,9 @@
 @inject NavigationManager Navigation
 @inject ErrorNotifier Errors
 @inject ISnackbar Snackbar
+@inject LibraryView View
 
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
 <LibraryTrail Game="@Game" OnRefresh="LoadAsync" />
 
 @if (_error is not null)
@@ -64,7 +66,14 @@ else if (_project is not null)
                             <button type="button" class="shelf-item" aria-expanded="@(_openVideos.Contains(video.Name) ? "true" : "false")" @onclick="() => Toggle(_openVideos, video.Name)">
                                 <Picture Name="@video.Name" Image="video.Thumbnail" Class="shelf-picture-small" />
                                 <span class="shelf-file" title="@video.Name">@video.Name</span>
-                                <StatusLabel Video="video.Status" />
+                                @if (video.IsExporting)
+                                {
+                                    <span class="shelf-size">Exporting…</span>
+                                }
+                                else
+                                {
+                                    <StatusLabel Video="video.Status" />
+                                }
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
                             @if (_openVideos.Contains(video.Name))
@@ -239,7 +248,7 @@ else if (_project is not null)
 
     private async Task ArchiveAsync()
     {
-        if (FootageArchive.GetFolder(_settings) is not { } archiveFolder)
+        if (_settings.ArchiveFolder is not { } archiveFolder)
         {
             if (await Dialogs.ShowMessageBoxAsync("Choose an archive folder first", "Archived recordings move to a folder of your choice, for example on another drive.", "Open settings", cancelText: "Cancel") == true)
                 Navigation.NavigateTo("/settings");
@@ -264,7 +273,7 @@ else if (_project is not null)
 
     private async Task LinkAsync()
     {
-        var paths = await VideoPicker.PickVideosAsync("Choose recordings that belong to this project", FootageArchive.GetFolder(_settings) is { } archiveFolder ? Path.Combine(archiveFolder, _project!.Game) : null);
+        var paths = await VideoPicker.PickVideosAsync("Choose recordings that belong to this project", _settings.ArchiveFolder is { } archiveFolder ? Path.Combine(archiveFolder, _project!.Game) : null);
         if (paths.Count > 0)
             await ChangeAsync(() => FootageArchive.Link(_settings, _project!, paths));
     }
@@ -286,21 +295,36 @@ else if (_project is not null)
         return changed;
     }
 
+    private Task ReloadAsync() => _isReleasingFiles ? Task.CompletedTask : LoadProjectAsync();
+
     private async Task LoadAsync()
+    {
+        await LoadProjectAsync();
+        _isReleasingFiles = false;
+    }
+
+    private async Task LoadProjectAsync()
     {
         var game = Game ?? "";
         var name = Name ?? "";
-        _error = null;
         try
         {
-            (_project, _game) = await Task.Run(() =>
+            var (loadedProject, loadedGame) = await Task.Run(() =>
                 (ProjectLibrary.GetProject(_settings, game, name), GameLibrary.GetGame(_settings, game)));
+            if (game != (Game ?? "") || name != (Name ?? ""))
+                return;
+
+            (_project, _game) = (loadedProject, loadedGame);
+            _error = null;
+            View.LastProject = new OpenedProject(game, name);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
         {
-            _error = Format.FolderError(ex);
-        }
+            if (game != (Game ?? "") || name != (Name ?? ""))
+                return;
 
-        _isReleasingFiles = false;
+            _error = Format.FolderError(ex);
+            View.LastProject = null;
+        }
     }
 }

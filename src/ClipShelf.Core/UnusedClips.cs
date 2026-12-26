@@ -6,6 +6,6 @@ namespace ClipShelf.Core;
 public enum UnusedClips
 {
     GameFolder,
-    OtherFolder,
+    Archive,
     RecycleBin,
 }

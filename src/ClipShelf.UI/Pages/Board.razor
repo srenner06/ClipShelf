@@ -1,11 +1,12 @@
-@page "/library/board"
+@page "/projects/board"
 @inject SettingsStore SettingsStore
 @inject LibraryView View
 
-<PageHeader Title="Library" Subtitle="All projects by status">
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
+<PageHeader Title="Projects" Subtitle="The projects of all your games by status">
     <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
 </PageHeader>
-<LibraryTabs Current="@LibraryLinks.Board" />
+<ProjectTabs Current="@LibraryLinks.Board" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -91,10 +92,10 @@ else if (_projects is not null)
         if (_settings.LibraryFolder is null)
             return;
 
-        _error = null;
         try
         {
             _projects = (await Task.Run(() => LibraryOverview.Load(_settings))).Projects;
+            _error = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
         {

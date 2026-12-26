@@ -39,7 +39,11 @@ public sealed class LibraryView
 
     public string ProjectFilter { get; set; } = "All";
 
-    public string LastPage { get; set; } = "/library";
+    public string AllProjectsFilter { get; set; } = "All";
+
+    public string LastPage { get; set; } = LibraryLinks.Library;
+
+    public OpenedProject? LastProject { get; set; }
 
     public string? BoardGame { get; set; }
 
@@ -63,8 +67,8 @@ public sealed class LibraryView
     public IEnumerable<Game> Arrange(IReadOnlyList<Game> games) =>
         Arrange(games, GetSelected(GameFilters, games, GameFilter), game => game.Name, game => game.LastUsed);
 
-    public IEnumerable<Project> Arrange(IReadOnlyList<Project> projects) =>
-        Arrange(projects, GetSelected(ProjectFilters, projects, ProjectFilter), project => project.Name, project => project.LastUsed);
+    public IEnumerable<Project> Arrange(IReadOnlyList<Project> projects, string filterName) =>
+        Arrange(projects, GetSelected(ProjectFilters, projects, filterName), project => project.Name, project => project.LastUsed);
 
     public static LibraryFilter<T> GetSelected<T>(IReadOnlyList<LibraryFilter<T>> filters, IReadOnlyList<T> items, string name) =>
         filters.FirstOrDefault(f => f.Name == name && items.Any(f.Matches)) ?? filters[0];

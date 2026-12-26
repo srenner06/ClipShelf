@@ -60,8 +60,8 @@ public sealed class ClipSorter
                 case UnusedClips.RecycleBin:
                     Recycle(recording, batch);
                     break;
-                case UnusedClips.OtherFolder:
-                    MoveToOtherFolder(settings, recording, batch);
+                case UnusedClips.Archive:
+                    MoveToArchive(settings, recording, batch);
                     break;
                 default:
                     MoveTo(recording, batch, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.UnusedFolderName)]);
@@ -196,15 +196,15 @@ public sealed class ClipSorter
             _history.Remove(clip);
     }
 
-    private void MoveToOtherFolder(ClipShelfSettings settings, Recording recording, Guid batch)
+    private void MoveToArchive(ClipShelfSettings settings, Recording recording, Guid batch)
     {
         if (SettingsValidator.GetUnusedFolderError(settings) is { } error)
             throw new SortException(error);
 
         _transfers.EnsureCanMove(recording.FullPath);
-        TransferQueue.EnsureFolderIsThere(settings.OtherUnusedFolder!);
+        TransferQueue.EnsureFolderIsThere(settings.ArchiveFolder!);
 
-        var folder = Path.Combine(settings.OtherUnusedFolder!, recording.Game);
+        var folder = Path.Combine(settings.ArchiveFolder!, recording.Game);
         var target = Path.Combine(folder, recording.FileName);
         _transfers.EnsureFree(target);
 

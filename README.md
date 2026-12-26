@@ -47,19 +47,21 @@ New recordings appear in the inbox on their own once they are finished. Select s
 
 Mark good moments while you watch a clip, and click them later to jump back. They stay with the clip when you sort it. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments.
 
-Unused clips can also go to the Recycle Bin or to another folder or drive, with one folder per game. When a clip goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
+You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original. Unused clips can go to the archive, to a folder in the game or to the Recycle Bin.
 
-When a project is finished, **Archive** moves its recordings to another folder or drive in the same careful way. ClipShelf keeps their new location in `project.json`, shows them on the project page and can bring them back. **Link archived** adds recordings you moved there yourself, without touching them.
+When a project is finished, **Archive** moves its recordings to the archive too. ClipShelf keeps their new location in `project.json`, shows them on the project page and can bring them back. **Link archived** adds recordings you moved there yourself, without touching them.
 
 The home page shows what needs you next: clips to sort, projects to edit, videos to upload, and any problems with your folders.
 
-The library shows your games and their projects. Sort them by last use or name, and filter them by what is still to do. The board shows the projects of all games by status.
+The projects page shows the projects of all games, as a list or as a board by status. The library shows your games and the projects of each one. Sort by last use or name, and filter by what is still to do. Every change to a project counts as use, including its status, notes and marked moments.
+
+Pages update on their own when files change. A video you export into a project folder shows as exporting until your editor has finished writing it.
 
 The start button on a project page opens DaVinci Resolve if it is installed. You can choose another video editor in the settings.
 
 With DaVinci Resolve, **Create in DaVinci** copies a command for its Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage, with the frame rate of your recordings. This also works in the free edition, which other programs can't control directly.
 
-Settings are stored in `%LOCALAPPDATA%\ClipShelf\settings.json`. You can change them on the settings page.
+Settings are stored in `%LOCALAPPDATA%\ClipShelf\settings.json`. You can change them on the settings page. The window's size and position are in `window.json` next to it.
 
 ## Projects
 

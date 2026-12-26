@@ -182,7 +182,7 @@ public sealed class FileMoverTests : IDisposable
         FileMover.DeleteLeftovers(new ClipShelfSettings
         {
             LibraryFolder = Path.Combine(_folder.Path, "library"),
-            OtherUnusedFolder = Path.Combine(_folder.Path, "backup"),
+            ArchiveFolder = Path.Combine(_folder.Path, "backup"),
         });
 
         Assert.False(File.Exists(leftover));

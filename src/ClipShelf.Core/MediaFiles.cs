@@ -39,6 +39,23 @@ public static class MediaFiles
 
     public static Recording ToRecording(FileInfo file, string game) => new(file.FullName, game, GetRecordedAt(file), file.Length);
 
+    public static bool IsBeingWritten(Recording recording)
+    {
+        try
+        {
+            using var stream = new FileStream(recording.FullPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            return false;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
     private static DateTime GetRecordedAt(FileInfo file)
     {
         var name = Path.GetFileNameWithoutExtension(file.Name);

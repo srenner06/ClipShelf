@@ -1,7 +1,7 @@
 @inject LibraryView View
 
 <nav class="shelf-trail" aria-label="Where you are">
-    <a href="@View.LastPage">@(View.LastPage == LibraryLinks.Board ? "Board" : "Library")</a>
+    <a href="@View.LastPage">@LastPageName</a>
     @if (Game is not null)
     {
         <span aria-hidden="true">/</span>
@@ -13,4 +13,11 @@
 @code {
     [Parameter] public string? Game { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
+
+    private string LastPageName => View.LastPage switch
+    {
+        LibraryLinks.Projects => "Projects",
+        LibraryLinks.Board => "Board",
+        _ => "Library",
+    };
 }

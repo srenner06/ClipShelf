@@ -1,0 +1,70 @@
+@page "/projects"
+@inject SettingsStore SettingsStore
+@inject LibraryView View
+
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
+<PageHeader Title="Projects" Subtitle="The projects of all your games">
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+</PageHeader>
+<ProjectTabs Current="@LibraryLinks.Projects" />
+
+@if (_settings.LibraryFolder is null)
+{
+    <ChooseFolder OnChosen="LoadAsync" />
+}
+else if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+}
+else if (_projects is { Count: 0 })
+{
+    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="No projects yet" Text="Sort a clip into a project in the inbox." />
+}
+else if (_projects is not null)
+{
+    var found = View.Arrange(_projects, View.AllProjectsFilter).Where(Matches).ToList();
+    <div class="shelf-search">
+        <MudTextField @bind-Value="_search" Immediate="true" Label="Search projects, games or tags" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
+    </div>
+    <ArrangeBar Items="_projects" Filters="LibraryView.ProjectFilters" @bind-Selected="View.AllProjectsFilter" OnSorted="StateHasChanged" />
+
+    @if (found.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="No project found" Text="@($"Nothing here matches \"{_search.Trim()}\".")" />
+    }
+    <div class="shelf-grid shelf-grid-projects">
+        @foreach (var project in found)
+        {
+            <ProjectCard @key="project.Folder" Project="project" ShowGame="true" />
+        }
+    </div>
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private IReadOnlyList<Project>? _projects;
+    private string? _error;
+    private string _search = "";
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private bool Matches(Project project) =>
+        project.Data.Tags.Append(project.Name).Append(project.Game).Any(text => text.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    private async Task LoadAsync()
+    {
+        _settings = SettingsStore.Load();
+        if (_settings.LibraryFolder is null)
+            return;
+
+        try
+        {
+            _projects = (await Task.Run(() => LibraryOverview.Load(_settings))).Projects;
+            _error = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}

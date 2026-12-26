@@ -50,9 +50,6 @@ public sealed class FileMover
             }
         }
 
-        if (settings.OtherUnusedFolder is { } unusedFolder)
-            DeleteLeftovers(unusedFolder, "");
-
         if (settings.ArchiveFolder is { } archiveFolder)
             DeleteLeftovers(archiveFolder, "");
     }

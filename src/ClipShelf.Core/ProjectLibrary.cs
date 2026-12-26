@@ -64,6 +64,7 @@ public static class ProjectLibrary
             throw new SortException($"{newName.Trim()} already exists.");
 
         Run("The project could not be renamed. Close programs that use its files, such as DaVinci Resolve", () => Directory.Move(project.Folder, target));
+        FolderActivity.MarkUsed(target);
     }
 
     private static string GetFolder(ClipShelfSettings settings, string game, string name) =>
@@ -83,10 +84,16 @@ public static class ProjectLibrary
 
         return planned
             .Concat(others)
-            .Select(video => new ProjectVideo(
-                video,
-                exports.TryGetValue(video.Name, out var export) ? MediaFiles.ToRecording(export, game) : null,
-                images.TryGetValue(video.Name, out var image) ? new ImageFile(image.FullName, image.LastWriteTimeUtc) : null))
+            .Select(video =>
+            {
+                var export = exports.TryGetValue(video.Name, out var file) ? MediaFiles.ToRecording(file, game) : null;
+                var isExporting = export is not null && MediaFiles.IsBeingWritten(export);
+                return new ProjectVideo(
+                    video,
+                    isExporting ? null : export,
+                    images.TryGetValue(video.Name, out var image) ? new ImageFile(image.FullName, image.LastWriteTimeUtc) : null,
+                    isExporting);
+            })
             .ToArray();
     }
 

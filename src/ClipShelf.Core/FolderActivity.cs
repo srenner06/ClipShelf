@@ -1,6 +1,29 @@
 namespace ClipShelf.Core;
 
-internal static class FolderActivity
+public static class FolderActivity
 {
-    public static DateTime GetLastUsed(params string[] folders) => folders.Select(Directory.GetLastWriteTimeUtc).Max();
+    public static void MarkUsed(string folder)
+    {
+        try
+        {
+            Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    internal static DateTime GetLastUsed(string folder, string subfolder)
+    {
+        var folderDates = new[] { Directory.GetLastWriteTimeUtc(folder), Directory.GetLastWriteTimeUtc(subfolder) };
+        var directory = new DirectoryInfo(folder);
+        if (!directory.Exists)
+            return folderDates.Max();
+
+        return directory
+            .EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true })
+            .Select(f => f.LastWriteTimeUtc)
+            .Concat(folderDates)
+            .Max();
+    }
 }

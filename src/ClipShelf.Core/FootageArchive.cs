@@ -9,9 +9,6 @@ public sealed class FootageArchive
         _transfers = transfers;
     }
 
-    public static string? GetFolder(ClipShelfSettings settings) =>
-        settings.ArchiveFolder ?? (settings.UnusedClips == UnusedClips.OtherFolder ? settings.OtherUnusedFolder : null);
-
     public static IReadOnlyList<ArchivedClip> GetClips(Project project) =>
         project.ArchivedFootage.Select(path => new ArchivedClip(path, GetSize(path))).ToArray();
 
@@ -44,7 +41,7 @@ public sealed class FootageArchive
 
     public void Archive(ClipShelfSettings settings, Project project)
     {
-        if (GetFolder(settings) is not { } archiveFolder)
+        if (settings.ArchiveFolder is not { } archiveFolder)
             throw new SortException("Choose an archive folder in the settings first.");
 
         if (SettingsValidator.IsInLibrary(settings, archiveFolder))

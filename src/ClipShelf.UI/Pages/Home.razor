@@ -4,9 +4,9 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject TransferQueue Transfers
-@inject LibraryWatcher Watcher
 @inject ErrorNotifier Errors
 
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" />
 <PageHeader Title="Home" Subtitle="What needs you next">
     @if (_settings.LibraryFolder is not null)
     {
@@ -32,9 +32,9 @@ else
             <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">Allow ClipShelf</MudButton>
         </HomeWarning>
     }
-    @if (!_isUnusedFolderThere)
+    @if (!_isArchiveThere)
     {
-        <HomeWarning Title="Your folder for unused clips can't be reached" Text="@($"{_settings.OtherUnusedFolder} is not available. Clips you're not using stay in the inbox until it is.")">
+        <HomeWarning Title="Your archive can't be reached" Text="@($"{_settings.ArchiveFolder} is not available. Clips stay where they are until it is.")">
             <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">Settings</MudButton>
         </HomeWarning>
     }
@@ -91,7 +91,10 @@ else
 
         @if (_overview.Projects.Count > 0)
         {
-            <h2 class="shelf-home-title">Last used</h2>
+            <header class="shelf-home-title">
+                <h2>Last used</h2>
+                <MudButton Size="Size.Small" Href="@LibraryLinks.Projects">All projects</MudButton>
+            </header>
             <div class="shelf-grid shelf-home-recent">
                 @foreach (var project in _overview.RecentProjects.Take(4))
                 {
@@ -108,13 +111,12 @@ else
     private string? _error;
     private bool _loading;
     private bool _canWrite = true;
-    private bool _isUnusedFolderThere = true;
+    private bool _isArchiveThere = true;
 
     protected override Task OnInitializedAsync()
     {
         Transfers.Changed += OnTransfersChanged;
         Transfers.Finished += OnTransferFinished;
-        Watcher.Changed += Reload;
         return LoadAsync();
     }
 
@@ -122,7 +124,6 @@ else
     {
         Transfers.Changed -= OnTransfersChanged;
         Transfers.Finished -= OnTransferFinished;
-        Watcher.Changed -= Reload;
     }
 
     private static string GetPlace(VideoToUpload item) =>
@@ -130,9 +131,7 @@ else
 
     private void OnTransfersChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void OnTransferFinished(Transfer transfer) => Reload();
-
-    private void Reload() => _ = InvokeAsync(async () =>
+    private void OnTransferFinished(Transfer transfer) => _ = InvokeAsync(async () =>
     {
         await LoadAsync();
         StateHasChanged();
@@ -144,7 +143,6 @@ else
         if (_settings.LibraryFolder is not { } folder)
             return;
 
-        Watcher.Watch(folder);
         _loading = true;
         _error = null;
         try
@@ -167,6 +165,6 @@ else
         }
 
         StateHasChanged();
-        _isUnusedFolderThere = _settings.UnusedClips != UnusedClips.OtherFolder || await Task.Run(() => Directory.Exists(_settings.OtherUnusedFolder));
+        _isArchiveThere = _settings.ArchiveFolder is null || await Task.Run(() => Directory.Exists(_settings.ArchiveFolder));
     }
 }

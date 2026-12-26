@@ -27,7 +27,7 @@
 
     @if (GameFolder is not null && !_failed)
     {
-        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipName="@Recording.FileName" />
+        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipPath="@Recording.FullPath" />
     }
 </section>
 
@@ -41,7 +41,7 @@
 
     protected override void OnParametersSet()
     {
-        var url = MediaSource.GetUrl(Recording.FullPath);
+        var url = MediaSource.GetUrl(Recording.FullPath, Recording.SizeInBytes);
         if (url == _url)
             return;
 

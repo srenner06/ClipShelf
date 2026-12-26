@@ -17,7 +17,7 @@ public static class SettingsValidator
     public static string? GetUnusedFolderError(ClipShelfSettings settings) => settings.UnusedClips switch
     {
         UnusedClips.GameFolder => GetGameFolderError(settings),
-        UnusedClips.OtherFolder => GetOtherFolderError(settings),
+        UnusedClips.Archive => settings.ArchiveFolder is null ? "Choose an archive folder in the settings first." : GetArchiveFolderError(settings),
         _ => null,
     };
 
@@ -32,14 +32,6 @@ public static class SettingsValidator
         ?? (IsSameName(settings.UnusedFolderName, settings.InboxFolderName) || IsSameName(settings.UnusedFolderName, settings.ProjectsFolderName)
             ? "This folder is already used for new recordings or projects. Choose another name."
             : null);
-
-    private static string? GetOtherFolderError(ClipShelfSettings settings)
-    {
-        if (string.IsNullOrWhiteSpace(settings.OtherUnusedFolder))
-            return "Choose a folder for unused clips.";
-
-        return IsInLibrary(settings, settings.OtherUnusedFolder) ? OutsideLibrary : null;
-    }
 
     private static bool IsSameName(string first, string second) => first.Trim().Equals(second.Trim(), StringComparison.OrdinalIgnoreCase);
 

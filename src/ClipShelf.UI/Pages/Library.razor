@@ -5,8 +5,8 @@
 @inject ErrorNotifier Errors
 @inject LibraryView View
 
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" />
 <PageHeader Title="Library" Subtitle="Your games and what you made of them" />
-<LibraryTabs Current="@LibraryLinks.Library" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -75,7 +75,11 @@ else if (_games is not null)
 
     private IEnumerable<Game> Found => View.Arrange(_games ?? []).Where(g => g.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override Task OnInitializedAsync()
+    {
+        View.LastPage = LibraryLinks.Library;
+        return LoadAsync();
+    }
 
     private async Task CreateAsync()
     {
@@ -100,14 +104,14 @@ else if (_games is not null)
         if (_settings.LibraryFolder is not { } folder)
             return;
 
-        _error = null;
         try
         {
             _games = await Task.Run(() => GameLibrary.Scan(_settings));
+            _error = null;
             if (MediaSource.TryChangeFolder(folder))
                 Navigation.Refresh(forceReload: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
         {
             _error = Format.FolderError(ex);
         }

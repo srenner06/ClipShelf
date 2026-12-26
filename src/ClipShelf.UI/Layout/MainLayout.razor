@@ -1,4 +1,6 @@
 @inherits LayoutComponentBase
+@inject LibraryView View
+@inject NavigationManager Navigation
 
 <MudThemeProvider Theme="ClipShelfTheme.Theme" IsDarkMode="true" />
 <MudPopoverProvider />
@@ -11,9 +13,20 @@
         <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">Home</MudNavLink>
             <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie">Projects</MudNavLink>
             <MudNavLink Href="@LibraryLinks.Library" Icon="@Icons.Material.Rounded.VideoLibrary">Library</MudNavLink>
             <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings">Settings</MudNavLink>
         </MudNavMenu>
+        @if (View.LastProject is { } project && !IsProjectOpen)
+        {
+            <a class="shelf-back" href="@LibraryLinks.Project(project.Game, project.Name)">
+                <MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />
+                <span class="shelf-item-text">
+                    <span class="shelf-file">Back to @project.Name</span>
+                    <span class="shelf-file shelf-subtitle">@project.Game</span>
+                </span>
+            </a>
+        }
         <TransferPanel />
     </MudDrawer>
     <MudMainContent>
@@ -22,3 +35,7 @@
         </main>
     </MudMainContent>
 </MudLayout>
+
+@code {
+    private bool IsProjectOpen => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath == LibraryLinks.ProjectPage;
+}

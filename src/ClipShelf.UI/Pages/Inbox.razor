@@ -121,7 +121,7 @@ else
     private string UnusedTarget => _settings.UnusedClips switch
     {
         UnusedClips.RecycleBin => "the Recycle Bin",
-        UnusedClips.OtherFolder => Path.Combine(_settings.OtherUnusedFolder ?? "", TargetGame ?? ""),
+        UnusedClips.Archive => $"the archive ({Path.Combine(_settings.ArchiveFolder ?? "", TargetGame ?? "")})",
         _ => _settings.UnusedFolderName,
     };
 
@@ -240,7 +240,7 @@ else
         SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), $"Moved to {name}");
 
     private Task MoveToUnusedAsync() =>
-        SortAsync(clips => Sorter.MoveToUnused(_settings, clips), _settings.UnusedClips == UnusedClips.OtherFolder ? "Moving in the background" : $"Moved to {UnusedTarget}");
+        SortAsync(clips => Sorter.MoveToUnused(_settings, clips), _settings.UnusedClips == UnusedClips.Archive ? "Moving to the archive" : $"Moved to {UnusedTarget}");
 
     private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, "Moved to the Recycle Bin");
 
@@ -320,7 +320,7 @@ else
         {
             var clips = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName)
                 .Where(r => !Transfers.Contains(r.FullPath))
-                .ToLookup(InboxScanner.IsBeingWritten));
+                .ToLookup(MediaFiles.IsBeingWritten));
             var recordings = clips[false].ToArray();
             _unfinishedClips = clips[true].Count();
             _error = null;

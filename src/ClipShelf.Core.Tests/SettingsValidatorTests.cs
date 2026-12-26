@@ -2,8 +2,8 @@ namespace ClipShelf.Core.Tests;
 
 public sealed class SettingsValidatorTests
 {
-    private static ClipShelfSettings WithOtherFolder(string? folder) =>
-        new() { LibraryFolder = @"C:\OBS", UnusedClips = UnusedClips.OtherFolder, OtherUnusedFolder = folder };
+    private static ClipShelfSettings WithArchive(string? folder) =>
+        new() { LibraryFolder = @"C:\OBS", UnusedClips = UnusedClips.Archive, ArchiveFolder = folder };
 
     [Fact]
     public void Accepts_the_defaults()
@@ -30,7 +30,7 @@ public sealed class SettingsValidatorTests
 
         Assert.NotNull(SettingsValidator.GetUnusedFolderError(settings));
         Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.RecycleBin }));
-        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.OtherFolder, OtherUnusedFolder = @"M:\Backup" }));
+        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup" }));
         Assert.Null(SettingsValidator.GetFolderNameError(settings));
     }
 
@@ -40,7 +40,7 @@ public sealed class SettingsValidatorTests
     [InlineData(@"c:\obs\")]
     [InlineData(@"C:\OBS\Backup")]
     public void Rejects_unusable_folders_for_unused_clips(string? folder) =>
-        Assert.NotNull(SettingsValidator.GetUnusedFolderError(WithOtherFolder(folder)));
+        Assert.NotNull(SettingsValidator.GetUnusedFolderError(WithArchive(folder)));
 
     [Theory]
     [InlineData(@"M:\Backup")]
@@ -48,5 +48,5 @@ public sealed class SettingsValidatorTests
     [InlineData(@"C:\")]
     [InlineData(@"\\server\share\Backup")]
     public void Accepts_folders_outside_the_library(string folder) =>
-        Assert.Null(SettingsValidator.GetUnusedFolderError(WithOtherFolder(folder)));
+        Assert.Null(SettingsValidator.GetUnusedFolderError(WithArchive(folder)));
 }

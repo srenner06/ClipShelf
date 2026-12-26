@@ -5,18 +5,22 @@
 
 <section class="shelf-video-details" aria-label="@Video.Name">
     <div class="shelf-actions">
-        <MudButton Size="Size.Small" Disabled="Disabled" OnClick="RenameAsync">Rename</MudButton>
+        <MudButton Size="Size.Small" Disabled="Disabled || Video.IsExporting" OnClick="RenameAsync">Rename</MudButton>
         @if (Video.File is { } file)
         {
             <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">Show file</MudButton>
         }
         else
         {
-            <MudButton Size="Size.Small" Color="Color.Error" Disabled="Disabled" OnClick="RemoveAsync">Remove</MudButton>
+            <MudButton Size="Size.Small" Color="Color.Error" Disabled="Disabled || Video.IsExporting" OnClick="RemoveAsync">Remove</MudButton>
         }
     </div>
 
-    @if (Video.File is null)
+    @if (Video.IsExporting)
+    {
+        <p class="shelf-hint">This file is still being written. The video appears here once it is finished.</p>
+    }
+    else if (Video.File is null)
     {
         <p class="shelf-hint">Not exported yet. Export it from your video editor into the project folder as "@Video.Name", or rename the export here.</p>
     }

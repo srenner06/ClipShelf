@@ -41,7 +41,9 @@
     private string? _error;
 
     [Parameter, EditorRequired] public string GameFolder { get; set; } = "";
-    [Parameter, EditorRequired] public string ClipName { get; set; } = "";
+    [Parameter, EditorRequired] public string ClipPath { get; set; } = "";
+
+    private string ClipName => Path.GetFileName(ClipPath);
 
     protected override void OnInitialized() => Load();
 
@@ -106,7 +108,11 @@
 
     private async Task<bool> ChangeAsync(Action change)
     {
-        var changed = await Errors.TryAsync(() => Task.Run(change));
+        var changed = await Errors.TryAsync(() => Task.Run(() =>
+        {
+            change();
+            FolderActivity.MarkUsed(Path.GetDirectoryName(ClipPath)!);
+        }));
         Load();
         return changed;
     }

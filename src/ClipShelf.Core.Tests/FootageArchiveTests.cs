@@ -146,16 +146,6 @@ public sealed class FootageArchiveTests : IDisposable
     }
 
     [Fact]
-    public void Uses_the_unused_clips_folder_unless_another_one_is_chosen()
-    {
-        var settings = new ClipShelfSettings { OtherUnusedFolder = @"M:\Backup" };
-
-        Assert.Null(FootageArchive.GetFolder(settings));
-        Assert.Equal(@"M:\Backup", FootageArchive.GetFolder(settings with { UnusedClips = UnusedClips.OtherFolder }));
-        Assert.Equal(@"N:\Archive", FootageArchive.GetFolder(settings with { UnusedClips = UnusedClips.OtherFolder, ArchiveFolder = @"N:\Archive" }));
-    }
-
-    [Fact]
     public void Links_and_unlinks_a_recording_without_moving_it()
     {
         AddClip("a.mp4");

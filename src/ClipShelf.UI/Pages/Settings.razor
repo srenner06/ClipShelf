@@ -7,7 +7,7 @@
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
-<PageHeader Title="Settings" Subtitle="Folders, unused clips and your video editor" />
+<PageHeader Title="Settings" Subtitle="Folders, archive and your video editor" />
 
 <form class="shelf-settings" @onsubmit="Save">
     <section>
@@ -24,9 +24,33 @@
     </section>
 
     <section>
+        <h2>Archive</h2>
+        <p>Optional. Where recordings go when you no longer need them here, for example another drive. Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</p>
+        <div class="shelf-folder">
+            <span class="shelf-path" title="@_settings.ArchiveFolder">@(_settings.ArchiveFolder ?? "Not chosen yet")</span>
+            @if (_settings.ArchiveFolder is not null)
+            {
+                <MudButton Size="Size.Small" OnClick="ClearArchive" title="Stops using this folder. The recordings in it stay there.">Use no archive</MudButton>
+            }
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseArchiveAsync">Choose folder</MudButton>
+        </div>
+        @if (ArchiveError is not null || !_canWriteArchive)
+        {
+            <p class="shelf-settings-error" role="alert">@(ArchiveError ?? NoAccess)</p>
+        }
+    </section>
+
+    <section>
         <h2>Unused clips</h2>
         <p>What the "Not using it" button in the inbox does.</p>
         <MudRadioGroup T="UnusedClips" Value="_settings.UnusedClips" ValueChanged="value => _settings = _settings with { UnusedClips = value }">
+            <MudRadio T="UnusedClips" Value="UnusedClips.Archive" Color="Color.Primary" Disabled="_settings.ArchiveFolder is null">Move to the archive</MudRadio>
+            @if (_settings.ArchiveFolder is null)
+            {
+                <div class="shelf-option">
+                    <p>Choose an archive folder above to use this.</p>
+                </div>
+            }
             <MudRadio T="UnusedClips" Value="UnusedClips.GameFolder" Color="Color.Primary">Move to a folder in the game</MudRadio>
             @if (_settings.UnusedClips == UnusedClips.GameFolder)
             {
@@ -37,21 +61,6 @@
                         <p class="shelf-settings-error" role="alert">@UnusedError</p>
                     }
                     <p>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</p>
-                </div>
-            }
-            <MudRadio T="UnusedClips" Value="UnusedClips.OtherFolder" Color="Color.Primary">Move to another folder or drive</MudRadio>
-            @if (_settings.UnusedClips == UnusedClips.OtherFolder)
-            {
-                <div class="shelf-option">
-                    <div class="shelf-folder">
-                        <span class="shelf-path" title="@_settings.OtherUnusedFolder">@(_settings.OtherUnusedFolder ?? "Not chosen yet")</span>
-                        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseUnusedAsync">Choose folder</MudButton>
-                    </div>
-                    @if (UnusedError is not null || !_canWriteUnused)
-                    {
-                        <p class="shelf-settings-error" role="alert">@(UnusedError ?? NoAccess)</p>
-                    }
-                    <p>Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</p>
                 </div>
             }
             <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">Move to the Recycle Bin</MudRadio>
@@ -65,27 +74,13 @@
     </section>
 
     <section>
-        <h2>Archive</h2>
-        <p>Where a project's recordings go when you archive them. Each game gets its own folder there.@(_settings.ArchiveFolder is null && FootageArchive.GetFolder(_settings) is not null ? " Right now it is the same folder as for unused clips." : "")</p>
-        <div class="shelf-folder">
-            <span class="shelf-path" title="@FootageArchive.GetFolder(_settings)">@(FootageArchive.GetFolder(_settings) ?? "Not chosen yet")</span>
-            @if (_settings.ArchiveFolder is not null && _settings.UnusedClips == UnusedClips.OtherFolder)
-            {
-                <MudButton Size="Size.Small" OnClick="UseUnusedForArchive">Same as unused clips</MudButton>
-            }
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseArchiveAsync">Choose folder</MudButton>
-        </div>
-        @if (ArchiveError is not null || !_canWriteArchive)
-        {
-            <p class="shelf-settings-error" role="alert">@(ArchiveError ?? NoAccess)</p>
-        }
-    </section>
-
-    <section>
         <h2>Video editor</h2>
         <p>The program that a project's start button opens. DaVinci Resolve is found automatically.</p>
         <div class="shelf-folder">
-            <span class="shelf-path" title="@_editor?.Path">@(_editor?.Path ?? "None found")</span>
+            <span class="shelf-item-text">
+                <span class="shelf-file">@(_editor?.Name ?? "None found")</span>
+                <span class="shelf-file shelf-subtitle" title="@_editor?.Path">@_editor?.Path</span>
+            </span>
             @if (_settings.VideoEditorPath is not null)
             {
                 <MudButton Size="Size.Small" OnClick="() => SetEditor(null)">Find automatically</MudButton>
@@ -106,6 +101,10 @@
             <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
             <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="Footage in a project" Variant="Variant.Outlined" Margin="Margin.Dense" />
         </div>
+        @if (!HasDefaultNames)
+        {
+            <MudButton Size="Size.Small" OnClick="UseDefaultNames">Use default names</MudButton>
+        }
         @if (NamesError is not null)
         {
             <p class="shelf-settings-error" role="alert">@NamesError</p>
@@ -122,12 +121,13 @@
     private ClipShelfSettings _saved = new();
     private VideoEditor? _editor;
     private bool _canWriteLibrary = true;
-    private bool _canWriteUnused = true;
     private bool _canWriteArchive = true;
 
     private string? UnusedError => SettingsValidator.GetUnusedFolderError(_settings);
 
     private string? ArchiveError => SettingsValidator.GetArchiveFolderError(_settings);
+
+    private bool HasDefaultNames => _settings == WithDefaultNames(_settings);
 
     private string? NamesError => SettingsValidator.GetFolderNameError(_settings);
 
@@ -159,29 +159,37 @@
         _canWriteLibrary = await Task.Run(() => FolderCheck.CanWrite(folder));
     }
 
-    private async Task ChooseUnusedAsync()
-    {
-        if (await FolderPicker.PickFolderAsync("Choose the folder for unused clips", _settings.OtherUnusedFolder) is not { } folder)
-            return;
-
-        _settings = _settings with { OtherUnusedFolder = folder };
-        _canWriteUnused = await Task.Run(() => FolderCheck.CanWrite(folder));
-    }
-
     private async Task ChooseArchiveAsync()
     {
-        if (await FolderPicker.PickFolderAsync("Choose the folder for archived recordings", FootageArchive.GetFolder(_settings)) is not { } folder)
+        if (await FolderPicker.PickFolderAsync("Choose the archive folder", _settings.ArchiveFolder) is not { } folder)
             return;
 
         _settings = _settings with { ArchiveFolder = folder };
         _canWriteArchive = await Task.Run(() => FolderCheck.CanWrite(folder));
     }
 
-    private void UseUnusedForArchive()
+    private void ClearArchive()
     {
-        _settings = _settings with { ArchiveFolder = null };
+        _settings = _settings with
+        {
+            ArchiveFolder = null,
+            UnusedClips = _settings.UnusedClips == UnusedClips.Archive ? UnusedClips.GameFolder : _settings.UnusedClips,
+        };
         _canWriteArchive = true;
     }
+
+    private static ClipShelfSettings WithDefaultNames(ClipShelfSettings settings)
+    {
+        var defaults = new ClipShelfSettings();
+        return settings with
+        {
+            InboxFolderName = defaults.InboxFolderName,
+            ProjectsFolderName = defaults.ProjectsFolderName,
+            FootageFolderName = defaults.FootageFolderName,
+        };
+    }
+
+    private void UseDefaultNames() => _settings = WithDefaultNames(_settings);
 
     private void Save()
     {

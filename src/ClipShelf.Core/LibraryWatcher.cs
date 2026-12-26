@@ -8,7 +8,7 @@ public sealed class LibraryWatcher : IDisposable
     private readonly Lock _lock = new();
     private readonly Timer _timer;
     private FileSystemWatcher? _watcher;
-    private bool _isScheduled;
+    private DateTime? _dueAt;
 
     public LibraryWatcher()
     {
@@ -47,11 +47,12 @@ public sealed class LibraryWatcher : IDisposable
             watcher = new FileSystemWatcher(folder)
             {
                 IncludeSubdirectories = true,
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite,
             };
-            watcher.Created += OnChanged;
-            watcher.Deleted += OnChanged;
-            watcher.Renamed += OnChanged;
+            watcher.Created += OnListChanged;
+            watcher.Deleted += OnListChanged;
+            watcher.Renamed += OnListChanged;
+            watcher.Changed += OnContentChanged;
             watcher.Error += OnError;
             watcher.EnableRaisingEvents = true;
             return watcher;
@@ -63,10 +64,14 @@ public sealed class LibraryWatcher : IDisposable
         }
     }
 
-    private void OnChanged(object sender, FileSystemEventArgs args)
+    private void OnListChanged(object sender, FileSystemEventArgs args) => Schedule(args, SettleTime);
+
+    private void OnContentChanged(object sender, FileSystemEventArgs args) => Schedule(args, CheckAgainTime);
+
+    private void Schedule(FileSystemEventArgs args, TimeSpan delay)
     {
         if (!Path.GetFileName(args.FullPath).StartsWith(FolderCheck.ProbePrefix, StringComparison.Ordinal))
-            Schedule(SettleTime);
+            Schedule(delay);
     }
 
     private void OnError(object sender, ErrorEventArgs args)
@@ -79,10 +84,11 @@ public sealed class LibraryWatcher : IDisposable
     {
         lock (_lock)
         {
-            if (_isScheduled)
+            var dueAt = DateTime.UtcNow + delay;
+            if (_dueAt <= dueAt)
                 return;
 
-            _isScheduled = true;
+            _dueAt = dueAt;
             _timer.Change(delay, Timeout.InfiniteTimeSpan);
         }
     }
@@ -90,7 +96,7 @@ public sealed class LibraryWatcher : IDisposable
     private void Announce()
     {
         lock (_lock)
-            _isScheduled = false;
+            _dueAt = null;
 
         Changed?.Invoke();
     }

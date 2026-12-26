@@ -252,6 +252,55 @@ public sealed class ProjectLibraryTests : IDisposable
     }
 
     [Fact]
+    public void Counts_every_change_to_a_project_as_use()
+    {
+        var export = _library.AddFile(Folder + "Export.mov");
+        AssertCountsAsUse(() => ProjectEditor.SetState(Project, ProjectState.Editing));
+        AssertCountsAsUse(() => ProjectEditor.SetNotes(Project, "Music"));
+        AssertCountsAsUse(() => _library.AddFile(Folder + "Export.jpg"));
+        AssertCountsAsUse(() => File.WriteAllBytes(export, [1, 2]));
+        AssertCountsAsUse(() => FolderActivity.MarkUsed(Path.Combine(Project.Folder, "Footage")));
+
+        MakeOld();
+        ProjectLibrary.Rename(_settings, Project, "Renamed");
+        Assert.True(ProjectLibrary.GetProject(_settings, "Sekiro", "Renamed").LastUsed > DateTime.UtcNow.AddMinutes(-5));
+    }
+
+    private void AssertCountsAsUse(Action change)
+    {
+        MakeOld();
+        Assert.True(Project.LastUsed < DateTime.UtcNow.AddYears(-1));
+
+        change();
+        Assert.True(Project.LastUsed > DateTime.UtcNow.AddMinutes(-5));
+    }
+
+    private void MakeOld()
+    {
+        var date = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        foreach (var file in Directory.GetFiles(Project.Folder))
+            File.SetLastWriteTimeUtc(file, date);
+
+        Directory.SetLastWriteTimeUtc(Path.Combine(Project.Folder, "Footage"), date);
+        Directory.SetLastWriteTimeUtc(Project.Folder, date);
+    }
+
+    [Fact]
+    public void Waits_until_an_export_is_finished()
+    {
+        var file = _library.AddFile(Folder + "Unfinished.mov");
+        using (new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.Read))
+        {
+            var exporting = Project.Videos.Single(v => v.Name == "Unfinished");
+            Assert.Equal((true, VideoStatus.Planned), (exporting.IsExporting, exporting.Status));
+            Assert.True(Project.IsExporting);
+        }
+
+        var finished = Project.Videos.Single(v => v.Name == "Unfinished");
+        Assert.Equal((false, VideoStatus.Exported), (finished.IsExporting, finished.Status));
+    }
+
+    [Fact]
     public async Task Sends_footage_back_to_the_inbox()
     {
         var sorter = new ClipSorter(new FakeRecycleBin(_library.Path), new TransferQueue(new FileMover()));

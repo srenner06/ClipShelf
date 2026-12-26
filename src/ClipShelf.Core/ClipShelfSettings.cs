@@ -14,8 +14,6 @@ public sealed record ClipShelfSettings
 
     public UnusedClips UnusedClips { get; init; } = UnusedClips.GameFolder;
 
-    public string? OtherUnusedFolder { get; init; }
-
     public string? ArchiveFolder { get; init; }
 
     public string? VideoEditorPath { get; init; }

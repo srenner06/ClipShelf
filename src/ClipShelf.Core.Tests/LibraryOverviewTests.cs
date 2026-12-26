@@ -30,6 +30,9 @@ public sealed class LibraryOverviewTests : IDisposable
     {
         var folder = Path.Combine(_library.Path, game, "Projects", name);
         var date = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc).AddDays(-usedDaysAgo);
+        foreach (var file in Directory.GetFiles(folder))
+            File.SetLastWriteTimeUtc(file, date);
+
         Directory.SetLastWriteTimeUtc(folder, date);
         Directory.SetLastWriteTimeUtc(Path.Combine(folder, "Footage"), date);
     }

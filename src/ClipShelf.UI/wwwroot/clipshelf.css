@@ -501,6 +501,22 @@ html, body {
     flex-direction: column;
 }
 
+.shelf-back {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 8px 0;
+    padding: 8px 12px;
+    border-radius: var(--mud-default-borderradius);
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.875rem;
+}
+
+.shelf-back:hover {
+    background: var(--mud-palette-action-default-hover);
+    color: var(--mud-palette-text-primary);
+}
+
 .shelf-transfers {
     margin-top: auto;
     padding: 14px 16px;
@@ -556,6 +572,10 @@ html, body {
     grid-template-columns: minmax(0, 320px) minmax(0, 420px);
     justify-content: space-between;
     gap: 24px;
+}
+
+.shelf-search {
+    max-width: 360px;
 }
 
 .shelf-grid {
@@ -964,7 +984,13 @@ html, body {
 }
 
 .shelf-home-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin: 32px 0 14px;
+}
+
+.shelf-home-title h2 {
     font-size: 0.95rem;
     font-weight: 600;
 }

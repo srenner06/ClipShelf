@@ -1,6 +1,6 @@
 namespace ClipShelf.Core;
 
-public sealed record ProjectVideo(VideoData Data, Recording? File, ImageFile? Thumbnail)
+public sealed record ProjectVideo(VideoData Data, Recording? File, ImageFile? Thumbnail, bool IsExporting)
 {
     public string Name => Data.Name;
 
