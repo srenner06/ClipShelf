@@ -1,0 +1,15 @@
+@page "/whats-new"
+@inject AppUpdater Updater
+
+<PageHeader Title="What's new" Subtitle="@($"You have ClipShelf {Updater.CurrentVersion}")" />
+
+<div class="shelf-news">
+    <UpdatePanel />
+    @foreach (var entry in ReleaseNotes.Entries)
+    {
+        <section class="shelf-panel" @key="entry.Version">
+            <header class="shelf-panel-header"><h2>Version @entry.Version</h2></header>
+            <MarkdownText Text="@entry.Notes" />
+        </section>
+    }
+</div>

@@ -24,6 +24,7 @@ internal sealed class MainForm : Form
         SuspendLayout();
 
         Text = "ClipShelf";
+        Icon = new Icon(typeof(MainForm), "ClipShelf.ico");
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1280, 800);

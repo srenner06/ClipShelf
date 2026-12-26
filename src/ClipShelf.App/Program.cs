@@ -1,6 +1,7 @@
 using ClipShelf.Core;
 using ClipShelf.UI;
 using Microsoft.Extensions.DependencyInjection;
+using Velopack;
 
 namespace ClipShelf.App;
 
@@ -9,6 +10,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        VelopackApp.Build().OnBeforeUninstallFastCallback(_ => DeleteBrowserData()).Run();
+
         ApplicationConfiguration.Initialize();
         Application.SetColorMode(SystemColorMode.Dark);
 
@@ -26,6 +29,7 @@ internal static class Program
         services.AddSingleton<IVideoInfo, WindowsVideoInfo>();
         services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
+        services.AddSingleton<IUpdateClient, VelopackUpdateClient>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif
@@ -33,7 +37,22 @@ internal static class Program
         using var provider = services.BuildServiceProvider();
         var settings = provider.GetRequiredService<SettingsStore>().Load();
         _ = Task.Run(() => FileMover.DeleteLeftovers(settings));
+        if (settings.ChecksForUpdates)
+            _ = Task.Run(provider.GetRequiredService<AppUpdater>().TryCheckAsync);
+
         Application.Run(new MainForm(provider));
+    }
+
+    private static void DeleteBrowserData()
+    {
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipShelf.WebView2");
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     private static string GetDataFolder() =>

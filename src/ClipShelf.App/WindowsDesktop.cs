@@ -29,6 +29,8 @@ internal sealed class WindowsDesktop : IDesktop
 
     public void OpenLink(Uri link) => Run(() => OpenWithShell(link.AbsoluteUri));
 
+    public void OpenInstalledApps() => Run(() => OpenWithShell("ms-settings:appsfeatures"));
+
     public void CopyText(string text)
     {
         try

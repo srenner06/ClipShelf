@@ -1,0 +1,9 @@
+@using Markdig
+
+<div class="shelf-markdown">@((MarkupString)Markdown.ToHtml(Text, Pipeline))</div>
+
+@code {
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}

@@ -1,0 +1,38 @@
+@implements IDisposable
+@inject AppUpdater Updater
+@inject ErrorNotifier Errors
+
+@if (Updater.Available is { } update)
+{
+    <section class="shelf-panel shelf-update-panel">
+        <header class="shelf-panel-header">
+            <h2>Version @update.Version is available</h2>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="Updater.State != UpdateState.Idle" OnClick="() => Errors.TryAsync(Updater.InstallAsync)">Update and restart</MudButton>
+        </header>
+        @if (Status is not null)
+        {
+            <p class="shelf-hint" role="status">@Status</p>
+        }
+        @if (Updater.State == UpdateState.Downloading)
+        {
+            <MudProgressLinear Value="Updater.DownloadPercent" Color="Color.Primary" Rounded="true" />
+        }
+        <MarkdownText Text="@update.Notes" />
+    </section>
+}
+
+@code {
+    private string? Status => Updater.State switch
+    {
+        UpdateState.Downloading => $"Downloading, {Updater.DownloadPercent}%. ClipShelf restarts when it is done.",
+        UpdateState.WaitingForTransfers => "Downloaded. ClipShelf restarts once your files have been moved.",
+        UpdateState.Restarting => "Restarting…",
+        _ => null,
+    };
+
+    protected override void OnInitialized() => Updater.Changed += OnChanged;
+
+    public void Dispose() => Updater.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

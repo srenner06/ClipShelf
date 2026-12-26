@@ -1,0 +1,52 @@
+@implements IDisposable
+@inject AppUpdater Updater
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+
+<section>
+    <h2>Version and updates</h2>
+    <p>You have ClipShelf @Updater.CurrentVersion. @Status</p>
+    @if (Updater.IsInstalled)
+    {
+        <MudSwitch T="bool" Value="Value.ChecksForUpdates" ValueChanged="value => ValueChanged.InvokeAsync(Value with { ChecksForUpdates = value })" Color="Color.Primary" Size="Size.Small">Check for updates when ClipShelf starts</MudSwitch>
+    }
+    <div class="shelf-actions">
+        @if (Updater.IsInstalled)
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="Updater.State != UpdateState.Idle" OnClick="CheckAsync">Check now</MudButton>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.WhatsNew">What's new</MudButton>
+    </div>
+</section>
+
+@if (Updater.IsInstalled)
+{
+    <section>
+        <h2>Uninstall</h2>
+        <p>Opens the installed apps in Windows, where you can remove ClipShelf. Your recordings, projects and settings stay.</p>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(Desktop.OpenInstalledApps)">Open installed apps</MudButton>
+    </section>
+}
+
+@code {
+    private bool _hasChecked;
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    private string Status => Updater switch
+    {
+        { IsInstalled: false } => "Updates only work if you installed it with the installer.",
+        { State: UpdateState.Checking } => "Checking for updates…",
+        { Available: { } update } => $"Version {update.Version} is available. Open What's new to install it.",
+        _ => _hasChecked ? "This is the newest version." : "",
+    };
+
+    protected override void OnInitialized() => Updater.Changed += OnChanged;
+
+    public void Dispose() => Updater.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task CheckAsync() => _hasChecked = await Errors.TryAsync(Updater.CheckAsync);
+}

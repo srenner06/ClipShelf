@@ -4,11 +4,17 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>ClipShelf</AssemblyName>
+    <ApplicationIcon>ClipShelf.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" />
     <PackageReference Include="Microsoft.Extensions.Validation" VersionOverride="11.0.0" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ClipShelf.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ClipShelf.UI\ClipShelf.UI.csproj" />
@@ -19,4 +25,4 @@
       <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
     </ItemGroup>
   </Target>
-</Project>
+</Project>

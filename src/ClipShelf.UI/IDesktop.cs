@@ -14,5 +14,7 @@ public interface IDesktop
 
     void OpenLink(Uri link);
 
+    void OpenInstalledApps();
+
     void CopyText(string text);
 }

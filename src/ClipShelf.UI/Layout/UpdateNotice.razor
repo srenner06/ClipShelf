@@ -1,0 +1,43 @@
+@implements IDisposable
+@inject AppUpdater Updater
+@inject SettingsStore SettingsStore
+@inject NavigationManager Navigation
+
+@if (Updater.Available is { } update)
+{
+    <a class="shelf-update" href="@LibraryLinks.WhatsNew">
+        <MudIcon Icon="@Icons.Material.Rounded.SystemUpdateAlt" Size="Size.Small" />
+        <span>@(Updater.State == UpdateState.Downloading ? $"Updating, {Updater.DownloadPercent}%" : $"Version {update.Version} is available")</span>
+    </a>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Updater.Changed += OnChanged;
+        ShowNewVersion();
+    }
+
+    public void Dispose() => Updater.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void ShowNewVersion()
+    {
+        var settings = SettingsStore.Load();
+        if (settings.LibraryFolder is null || settings.LastVersion == Updater.CurrentVersion)
+            return;
+
+        try
+        {
+            SettingsStore.Save(settings with { LastVersion = Updater.CurrentVersion });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return;
+        }
+
+        if (settings.LastVersion is not null)
+            Navigation.NavigateTo(LibraryLinks.WhatsNew);
+    }
+}

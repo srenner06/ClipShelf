@@ -8,6 +8,8 @@ internal static class LibraryLinks
 
     public const string Board = "/projects/board";
 
+    public const string WhatsNew = "/whats-new";
+
     public const string ProjectPage = "/project";
 
     public const string AllClips = "/inbox";

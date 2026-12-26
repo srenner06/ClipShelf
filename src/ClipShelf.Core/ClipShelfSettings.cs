@@ -23,6 +23,10 @@ public sealed record ClipShelfSettings
 
     public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;
 
+    public bool ChecksForUpdates { get; init; } = true;
+
+    public string? LastVersion { get; init; }
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Other { get; init; }
 

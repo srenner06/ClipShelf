@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(new PinStore(dataFolder));
         services.AddSingleton<FileMover>();
         services.AddSingleton<TransferQueue>();
+        services.AddSingleton<AppUpdater>();
         services.AddSingleton<ClipSorter>();
         services.AddSingleton<FootageArchive>();
         services.AddSingleton<CoverStore>();

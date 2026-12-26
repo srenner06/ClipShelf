@@ -552,6 +552,63 @@ html, body {
     color: var(--mud-palette-text-primary);
 }
 
+.shelf-update {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    margin: auto 8px 8px;
+    padding: 10px 12px;
+    border-radius: var(--mud-default-borderradius);
+    background: #46371f;
+    color: var(--mud-palette-primary);
+    font-size: 0.85rem;
+}
+
+.shelf-update + .shelf-transfers {
+    margin-top: 0;
+}
+
+.shelf-news {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 720px;
+}
+
+.shelf-update-panel {
+    border: 1px solid var(--mud-palette-primary);
+}
+
+.shelf-markdown {
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.shelf-markdown strong {
+    color: var(--mud-palette-text-primary);
+}
+
+.shelf-markdown h3 {
+    margin: 14px 0 4px;
+    color: var(--mud-palette-text-primary);
+    font-size: 0.9rem;
+}
+
+.shelf-markdown p {
+    margin: 0 0 8px;
+}
+
+.shelf-markdown ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.shelf-markdown li {
+    margin-bottom: 4px;
+}
+
 .shelf-transfers {
     margin-top: auto;
     padding: 14px 16px;

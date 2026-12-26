@@ -30,6 +30,8 @@
         }
     </section>
 
+    <UpdateSection @bind-Value="_settings" />
+
     <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_settings == _saved || UnusedError is not null || ArchiveError is not null || NamesError is not null">Save</MudButton>
 </form>
 
