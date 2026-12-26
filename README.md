@@ -106,11 +106,13 @@ Run the tests with `dotnet test` from the `src` folder.
 2. Push a tag with the same version:
 
 ```powershell
-git tag v0.9.1
+git tag v0.9.1 -m "ClipShelf 0.9.1"
 git push origin v0.9.1
 ```
 
 GitHub then tests, builds and publishes the release. The version comes from the tag, so there is nothing else to change. Without a changelog entry, the release stops before anything is published.
+
+If the tag doesn't start the release, open **Actions > Release > Run workflow** on GitHub and choose the tag there.
 
 `pack.ps1` builds the same installer on your PC, for the newest version in the changelog.
 

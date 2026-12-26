@@ -26,7 +26,7 @@ New-Item $buildFolder -ItemType Directory | Out-Null
 
 Push-Location $sourceFolder
 try {
-    Invoke-Dotnet publish ClipShelf.App --configuration Release --runtime win-x64 --self-contained --output $appFolder -p:Version=$Version
+    Invoke-Dotnet publish ClipShelf.App --configuration Release --runtime win-x64 --self-contained --output $appFolder "-p:Version=$Version"
     Invoke-Dotnet tool restore
     Invoke-Dotnet vpk pack `
         --packId ClipShelf `
