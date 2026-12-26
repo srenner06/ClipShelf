@@ -51,7 +51,93 @@ html, body {
     font-size: 44px;
 }
 
-/* MudBlazor reserves space for a top app bar, which this layout does not have. */
 .mud-main-content {
     padding-top: 0;
+}
+
+.shelf-empty > .mud-typography {
+    max-width: 52ch;
+}
+
+.shelf-empty-actions {
+    margin-top: 16px;
+}
+
+.shelf-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.shelf-path {
+    overflow: hidden;
+    margin-right: auto;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shelf-toolbar .mud-button-root {
+    flex-shrink: 0;
+}
+
+.shelf-group {
+    margin-bottom: 28px;
+}
+
+.shelf-group h2 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.shelf-group h2 span {
+    margin-left: 4px;
+    color: var(--mud-palette-text-secondary);
+    font-weight: 400;
+}
+
+.shelf-group ul {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+    list-style: none;
+}
+
+.shelf-group li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto 80px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+}
+
+.shelf-group li + li {
+    border-top: 1px solid var(--mud-palette-divider);
+}
+
+.shelf-group li .mud-icon-root,
+.shelf-date,
+.shelf-size {
+    color: var(--mud-palette-text-secondary);
+}
+
+.shelf-file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shelf-date,
+.shelf-size {
+    font-variant-numeric: tabular-nums;
+}
+
+.shelf-size {
+    text-align: right;
 }

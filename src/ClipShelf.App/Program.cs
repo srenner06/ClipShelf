@@ -1,3 +1,4 @@
+using ClipShelf.Core;
 using ClipShelf.UI;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,8 @@ internal static class Program
         var services = new ServiceCollection();
         services.AddWindowsFormsBlazorWebView();
         services.AddClipShelfUI();
+        services.AddSingleton(new SettingsStore(GetDataFolder()));
+        services.AddSingleton<IFolderPicker, WindowsFolderPicker>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif
@@ -21,4 +24,9 @@ internal static class Program
         using var provider = services.BuildServiceProvider();
         Application.Run(new MainForm(provider));
     }
+
+    private static string GetDataFolder() =>
+        Environment.GetEnvironmentVariable("CLIPSHELF_DATA") is { Length: > 0 } folder
+            ? folder
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipShelf");
 }

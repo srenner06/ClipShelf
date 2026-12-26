@@ -10,4 +10,7 @@
     <!-- MudBlazor pulls in an older version with a known vulnerability (GHSA-rqwp-67g9-2w53). -->
     <PackageReference Include="Microsoft.Extensions.Validation" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ClipShelf.Core\ClipShelf.Core.csproj" />
+  </ItemGroup>
 </Project>

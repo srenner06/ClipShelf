@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Components.WebView.WindowsForms;
 
 namespace ClipShelf.App;
 
-/// <summary>The only native window. It just hosts the Blazor interface.</summary>
 [System.ComponentModel.DesignerCategory("Code")]
 internal sealed class MainForm : Form
 {
@@ -30,7 +29,6 @@ internal sealed class MainForm : Form
         webView.RootComponents.Add<Routes>("#app");
         Controls.Add(webView);
 
-        // Applies the display scaling to the sizes above.
         ResumeLayout(performLayout: true);
     }
 }

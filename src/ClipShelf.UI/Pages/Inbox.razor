@@ -1,6 +1,104 @@
 @page "/"
+@inject SettingsStore SettingsStore
+@inject IFolderPicker FolderPicker
 
 <PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
-<EmptyState Icon="@Icons.Material.Rounded.Inbox"
-            Title="No recordings folder connected"
-            Text="Choosing a folder comes in the next step." />
+
+@if (_settings.LibraryFolder is null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.CreateNewFolder"
+                Title="Choose your recordings folder"
+                Text="@($"Pick the folder that contains one folder per game. ClipShelf looks for new recordings in each game's \"{_settings.InboxFolderName}\" folder.")">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ChooseFolderAsync">Choose folder</MudButton>
+    </EmptyState>
+}
+else
+{
+    <div class="shelf-toolbar">
+        <MudIcon Icon="@Icons.Material.Rounded.Folder" Size="Size.Small" />
+        <span class="shelf-path" title="@_settings.LibraryFolder">@_settings.LibraryFolder</span>
+        <MudButton Size="Size.Small" OnClick="ChooseFolderAsync">Change folder</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading" OnClick="LoadAsync">Refresh</MudButton>
+    </div>
+
+    @if (_error is not null)
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+    }
+    else if (_recordings is { Count: 0 })
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.Inbox"
+                    Title="Nothing to sort"
+                    Text="@($"There are no videos in any game's \"{_settings.InboxFolderName}\" folder.")" />
+    }
+    else if (_recordings is not null)
+    {
+        @foreach (var game in _recordings.GroupBy(r => r.Game))
+        {
+            <section class="shelf-group" @key="game.Key">
+                <h2>@game.Key <span>@game.Count()</span></h2>
+                <ul>
+                    @foreach (var recording in game)
+                    {
+                        <li @key="recording.FullPath">
+                            <MudIcon Icon="@Icons.Material.Rounded.Movie" />
+                            <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
+                            <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
+                            <span class="shelf-size">@Format.FileSize(recording.SizeInBytes)</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private IReadOnlyList<Recording>? _recordings;
+    private string? _error;
+    private bool _loading;
+
+    protected override Task OnInitializedAsync()
+    {
+        _settings = SettingsStore.Load();
+        return LoadAsync();
+    }
+
+    private async Task ChooseFolderAsync()
+    {
+        var folder = await FolderPicker.PickFolderAsync(_settings.LibraryFolder);
+        if (folder is null)
+            return;
+
+        _settings = _settings with { LibraryFolder = folder };
+        SettingsStore.Save(_settings);
+        _recordings = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_settings.LibraryFolder is not { } folder)
+            return;
+
+        _loading = true;
+        _error = null;
+        try
+        {
+            _recordings = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName));
+        }
+        catch (DirectoryNotFoundException)
+        {
+            _error = "It may have been moved or renamed, or its drive is not connected.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

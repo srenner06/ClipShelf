@@ -9,5 +9,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="ClipShelf.App/ClipShelf.App.csproj" />
+  <Project Path="ClipShelf.Core.Tests/ClipShelf.Core.Tests.csproj" />
+  <Project Path="ClipShelf.Core/ClipShelf.Core.csproj" />
   <Project Path="ClipShelf.UI/ClipShelf.UI.csproj" />
 </Solution>
