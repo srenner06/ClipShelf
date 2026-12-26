@@ -55,6 +55,8 @@ The library shows your games and their projects. Sort them by last use or name, 
 
 The start button on a project page opens DaVinci Resolve if it is installed. You can choose another video editor in the settings.
 
+With DaVinci Resolve, **Create in DaVinci** copies a command for its Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage, with the frame rate of your recordings. This also works in the free edition, which other programs can't control directly.
+
 Settings are stored in `%LOCALAPPDATA%\ClipShelf\settings.json`. You can change them on the settings page.
 
 ## Projects

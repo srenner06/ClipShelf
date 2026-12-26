@@ -1030,6 +1030,15 @@ html, body {
     font-size: 0.85rem;
 }
 
+.shelf-steps {
+    margin: 0 0 12px;
+    padding-left: 20px;
+}
+
+.shelf-steps li {
+    padding: 4px 0;
+}
+
 .shelf-dialog-hint {
     margin: 0 0 12px;
 }

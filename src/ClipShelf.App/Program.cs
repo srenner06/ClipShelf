@@ -22,6 +22,7 @@ internal static class Program
         services.AddSingleton<IProgramPicker, WindowsProgramPicker>();
         services.AddSingleton<IImagePicker, WindowsImagePicker>();
         services.AddSingleton<IDesktop, WindowsDesktop>();
+        services.AddSingleton<IVideoInfo, WindowsVideoInfo>();
         services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
 #if DEBUG

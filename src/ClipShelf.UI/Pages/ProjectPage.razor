@@ -27,6 +27,10 @@ else if (_project is not null)
                 @if (_editor is { } editor)
                 {
                     <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(editor))">Start @editor.Name</MudButton>
+                    if (editor.IsDaVinciResolve)
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.AddToPhotos" OnClick="() => ShowDaVinciAsync(editor)">Create in DaVinci</MudButton>
+                    }
                 }
                 else
                 {
@@ -201,6 +205,16 @@ else if (_project is not null)
             Navigation.NavigateTo(LibraryLinks.Project(_project.Game, name), replace: true);
         else
             await LoadAsync();
+    }
+
+    private Task ShowDaVinciAsync(VideoEditor editor)
+    {
+        var parameters = new DialogParameters<DaVinciDialog>
+        {
+            { d => d.Project, _project },
+            { d => d.Editor, editor },
+        };
+        return Dialogs.ShowAsync<DaVinciDialog>("Create in DaVinci Resolve", parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
     }
 
     private async Task MoveToInboxAsync(Recording clip)
