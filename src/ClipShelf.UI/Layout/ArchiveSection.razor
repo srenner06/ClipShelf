@@ -1,0 +1,48 @@
+@inject IFolderPicker FolderPicker
+
+<section>
+    <h2>Archive</h2>
+    <p>Optional. Where recordings go when you no longer need them here, for example another drive. Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</p>
+    <div class="shelf-folder">
+        <span class="shelf-path" title="@Value.ArchiveFolder">@(Value.ArchiveFolder ?? "Not chosen yet")</span>
+        @if (Value.ArchiveFolder is not null)
+        {
+            <MudButton Size="Size.Small" OnClick="ClearAsync" title="Stops using this folder. The recordings in it stay there.">Use no archive</MudButton>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseAsync">Choose folder</MudButton>
+    </div>
+    @if (Error is not null || !_canWrite)
+    {
+        <p class="shelf-settings-error" role="alert">@(Error ?? NoAccess)</p>
+    }
+</section>
+
+@code {
+    private const string NoAccess = "ClipShelf can't change files in this folder. Check its permissions, and allow ClipShelf if ransomware protection is on.";
+
+    private bool _canWrite = true;
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    private string? Error => SettingsValidator.GetArchiveFolderError(Value);
+
+    private async Task ChooseAsync()
+    {
+        if (await FolderPicker.PickFolderAsync("Choose the archive folder", Value.ArchiveFolder) is not { } folder)
+            return;
+
+        await ValueChanged.InvokeAsync(Value with { ArchiveFolder = folder });
+        _canWrite = await Task.Run(() => FolderCheck.CanWrite(folder));
+    }
+
+    private Task ClearAsync()
+    {
+        _canWrite = true;
+        return ValueChanged.InvokeAsync(Value with
+        {
+            ArchiveFolder = null,
+            UnusedClips = Value.UnusedClips == UnusedClips.Archive ? UnusedClips.GameFolder : Value.UnusedClips,
+        });
+    }
+}

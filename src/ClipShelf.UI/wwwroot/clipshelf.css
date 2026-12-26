@@ -102,6 +102,8 @@ html, body {
 
 .shelf-warning > div {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .shelf-warning > div > div {
@@ -1299,6 +1301,61 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+}
+
+.shelf-setup {
+    max-width: 784px;
+    margin: 0 auto;
+}
+
+.shelf-settings .shelf-setup-title {
+    margin: 28px 0 10px;
+    font-size: 1.05rem;
+}
+
+.shelf-settings .shelf-setup-title:first-child {
+    margin-top: 0;
+}
+
+.shelf-setup-title span {
+    margin-left: 8px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.shelf-setup-finish {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--mud-palette-divider);
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.9rem;
+}
+
+.shelf-setup {
+    padding-bottom: 0;
+}
+
+.shelf-setup-inbox {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.shelf-setup-inbox .mud-input-control {
+    flex: 0 0 240px;
+}
+
+.shelf-settings .shelf-setup-inbox p {
+    margin: 0;
 }
 
 .shelf-option {

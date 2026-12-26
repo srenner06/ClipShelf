@@ -1,0 +1,114 @@
+@page "/setup"
+@layout SetupLayout
+@inject SettingsStore SettingsStore
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageHeader Title="Welcome to ClipShelf" Subtitle="You can change all of this later in the settings." />
+
+@if (SettingsStore.DamagedCopyPath is { } damagedPath)
+{
+    <HomeWarning Title="Your settings couldn't be read" Text="@($"Please set them again. Your recordings and projects are not affected. The old file is kept as {damagedPath}.")" />
+}
+
+<form class="shelf-settings" @onsubmit="Finish">
+    <h2 class="shelf-setup-title">Required</h2>
+    <LibrarySection Value="_settings" ValueChanged="ChangeLibraryAsync">
+        @if (_settings.LibraryFolder is not null)
+        {
+            <div class="shelf-setup-inbox">
+                <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => ChangeLibraryAsync(_settings with { InboxFolderName = value })" DebounceInterval="300" Label="New recordings in each game" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <p role="status">@LibraryText</p>
+            </div>
+        }
+        @if (NamesError is not null)
+        {
+            <p class="shelf-settings-error" role="alert">@NamesError</p>
+        }
+    </LibrarySection>
+    <h2 class="shelf-setup-title">Optional <span>Skip these if you like. They already work as they are.</span></h2>
+    <ArchiveSection @bind-Value="_settings" />
+    <UnusedClipsSection @bind-Value="_settings" />
+    <EditorSection @bind-Value="_settings" />
+
+    <div class="shelf-setup-finish">
+        <span role="status">@(MissingText ?? "Ready to go.")</span>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="MissingText is not null">Start using ClipShelf</MudButton>
+    </div>
+</form>
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private LibrarySummary? _summary;
+    private string? _libraryError;
+
+    private string? NamesError => SettingsValidator.GetFolderNameError(_settings);
+
+    private string? MissingText
+    {
+        get
+        {
+            if (_settings.LibraryFolder is null)
+                return "Choose your recordings folder to continue.";
+
+            if (_libraryError is not null || NamesError is not null)
+                return "Check your recordings folder to continue.";
+
+            if (SettingsValidator.GetArchiveFolderError(_settings) is not null)
+                return "Check the archive folder to continue.";
+
+            return SettingsValidator.GetUnusedFolderError(_settings) is null ? null : "Check the folder for unused clips to continue.";
+        }
+    }
+
+    private string LibraryText => (_libraryError, _summary) switch
+    {
+        ({ } error, _) => error,
+        (_, null) => "",
+        (_, { Games: 0 }) => $"No games yet. Each game gets its own folder here, with new recordings in \"{_settings.InboxFolderName}\".",
+        (_, { GamesWithInbox: 0 }) => $"No game has a \"{_settings.InboxFolderName}\" folder yet. If yours has another name, enter it here.",
+        (_, { } summary) => $"Found {Format.Count(summary.Games, "game")} with {Format.Count(summary.UnsortedClips, "new clip")}.",
+    };
+
+    protected override void OnInitialized() => _settings = SettingsStore.Load();
+
+    private async Task ChangeLibraryAsync(ClipShelfSettings settings)
+    {
+        _settings = settings;
+        _summary = null;
+        _libraryError = null;
+        if (settings.LibraryFolder is not { } folder || NamesError is not null)
+            return;
+
+        try
+        {
+            var summary = await Task.Run(() => LibrarySummary.Load(folder, settings.InboxFolderName.Trim()));
+            if (IsSameLibrary(settings))
+                _summary = summary;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (IsSameLibrary(settings))
+                _libraryError = Format.FolderError(ex);
+        }
+    }
+
+    private bool IsSameLibrary(ClipShelfSettings settings) =>
+        (settings.LibraryFolder, settings.InboxFolderName) == (_settings.LibraryFolder, _settings.InboxFolderName);
+
+    private void Finish()
+    {
+        try
+        {
+            SettingsStore.Save(_settings.Normalize(new ClipShelfSettings()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Snackbar.Add($"The settings could not be saved: {ex.Message}", Severity.Error);
+            return;
+        }
+
+        Navigation.NavigateTo("/", forceLoad: MediaSource.TryChangeFolder(_settings.LibraryFolder!), replace: true);
+    }
+}

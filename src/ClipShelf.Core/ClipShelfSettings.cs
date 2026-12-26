@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace ClipShelf.Core;
 
 public sealed record ClipShelfSettings
@@ -19,4 +22,15 @@ public sealed record ClipShelfSettings
     public string? VideoEditorPath { get; init; }
 
     public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Other { get; init; }
+
+    public ClipShelfSettings Normalize(ClipShelfSettings previous) => this with
+    {
+        InboxFolderName = InboxFolderName.Trim(),
+        ProjectsFolderName = ProjectsFolderName.Trim(),
+        FootageFolderName = FootageFolderName.Trim(),
+        UnusedFolderName = UnusedClips == UnusedClips.GameFolder ? UnusedFolderName.Trim() : previous.UnusedFolderName,
+    };
 }

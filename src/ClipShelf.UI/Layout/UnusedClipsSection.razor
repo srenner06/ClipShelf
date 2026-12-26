@@ -1,0 +1,39 @@
+<section>
+    <h2>Unused clips</h2>
+    <p>What the "Not using it" button in the inbox does.</p>
+    <MudRadioGroup T="UnusedClips" Value="Value.UnusedClips" ValueChanged="value => ValueChanged.InvokeAsync(Value with { UnusedClips = value })">
+        <MudRadio T="UnusedClips" Value="UnusedClips.Archive" Color="Color.Primary" Disabled="Value.ArchiveFolder is null">Move to the archive</MudRadio>
+        @if (Value.ArchiveFolder is null)
+        {
+            <div class="shelf-option">
+                <p>Choose an archive folder above to use this.</p>
+            </div>
+        }
+        <MudRadio T="UnusedClips" Value="UnusedClips.GameFolder" Color="Color.Primary">Move to a folder in the game</MudRadio>
+        @if (Value.UnusedClips == UnusedClips.GameFolder)
+        {
+            <div class="shelf-option">
+                <MudTextField Value="Value.UnusedFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { UnusedFolderName = value })" Immediate="true" Label="Folder name" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                @if (Error is not null)
+                {
+                    <p class="shelf-settings-error" role="alert">@Error</p>
+                }
+                <p>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</p>
+            </div>
+        }
+        <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">Move to the Recycle Bin</MudRadio>
+        @if (Value.UnusedClips == UnusedClips.RecycleBin)
+        {
+            <div class="shelf-option">
+                <p>You can restore clips from there until it is emptied.</p>
+            </div>
+        }
+    </MudRadioGroup>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    private string? Error => SettingsValidator.GetUnusedFolderError(Value);
+}

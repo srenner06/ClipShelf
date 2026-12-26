@@ -11,7 +11,7 @@
 
 @if (_settings.LibraryFolder is null)
 {
-    <ChooseFolder OnChosen="LoadAsync" />
+    <SetupRedirect />
 }
 else if (_error is not null)
 {

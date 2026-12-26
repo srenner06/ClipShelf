@@ -39,5 +39,5 @@ internal static class Program
     private static string GetDataFolder() =>
         Environment.GetEnvironmentVariable("CLIPSHELF_DATA") is { Length: > 0 } folder
             ? folder
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipShelf");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClipShelf");
 }

@@ -1,0 +1,33 @@
+@inject IFolderPicker FolderPicker
+
+<section>
+    <h2>Recordings folder</h2>
+    <p>Contains one folder per game.</p>
+    <div class="shelf-folder">
+        <span class="shelf-path" title="@Value.LibraryFolder">@(Value.LibraryFolder ?? "Not chosen yet")</span>
+        <MudButton Size="Size.Small" Variant="@(Value.LibraryFolder is null ? Variant.Filled : Variant.Outlined)" Color="@(Value.LibraryFolder is null ? Color.Primary : Color.Default)" OnClick="ChooseAsync">Choose folder</MudButton>
+    </div>
+    @if (!_canWrite)
+    {
+        <p class="shelf-settings-error" role="alert">ClipShelf can't change files in this folder. Check its permissions, and allow ClipShelf if ransomware protection is on.</p>
+    }
+    @ChildContent
+</section>
+
+@code {
+    private bool _canWrite = true;
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private async Task ChooseAsync()
+    {
+        var currentFolder = Value.LibraryFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+        if (await FolderPicker.PickFolderAsync("Choose the folder that contains your game folders", currentFolder) is not { } folder)
+            return;
+
+        await ValueChanged.InvokeAsync(Value with { LibraryFolder = folder });
+        _canWrite = await Task.Run(() => FolderCheck.CanWrite(folder));
+    }
+}

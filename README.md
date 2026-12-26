@@ -63,7 +63,9 @@ The start button on a project page opens DaVinci Resolve if it is installed. You
 
 With DaVinci Resolve, **Create in DaVinci** copies a command for its Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage, with the frame rate of your recordings. This also works in the free edition, which other programs can't control directly.
 
-Settings are stored in `%LOCALAPPDATA%\ClipShelf\settings.json`. You can change them on the settings page. The window's size and position are in `window.json` next to it.
+On the first start, ClipShelf asks for your recordings folder. An archive, unused clips and your video editor are optional, and you can change everything later on the settings page.
+
+Settings are stored in `%APPDATA%\ClipShelf\settings.json`. If ClipShelf can't read that file, it keeps a copy as `settings.damaged.json` and asks again. Pins and the window's size and position are in `pins.json` and `window.json` next to it.
 
 ## Projects
 

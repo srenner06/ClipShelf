@@ -15,7 +15,7 @@
 
 @if (_settings.LibraryFolder is null)
 {
-    <ChooseFolder OnChosen="LoadChosenFolderAsync" />
+    <SetupRedirect />
 }
 else
 {
@@ -162,12 +162,6 @@ else
         _marked.Clear();
         Select(null);
         await LoadAsync();
-    }
-
-    private Task LoadChosenFolderAsync()
-    {
-        _settings = SettingsStore.Load();
-        return LoadAsync();
     }
 
     private bool IsRequested(string game) => game.Equals(RequestedGame, StringComparison.OrdinalIgnoreCase);

@@ -1,0 +1,43 @@
+@inject IProgramPicker ProgramPicker
+@inject IDesktop Desktop
+
+<section>
+    <h2>Video editor</h2>
+    <p>The program that a project's start button opens. DaVinci Resolve is found automatically.</p>
+    <div class="shelf-folder">
+        <span class="shelf-item-text">
+            <span class="shelf-file">@(_editor?.Name ?? "None found")</span>
+            <span class="shelf-file shelf-subtitle" title="@_editor?.Path">@_editor?.Path</span>
+        </span>
+        @if (Value.VideoEditorPath is not null)
+        {
+            <MudButton Size="Size.Small" OnClick="() => SetPathAsync(null)">Find automatically</MudButton>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseAsync">Choose program</MudButton>
+    </div>
+    @if (Value.VideoEditorPath is { } path && !File.Exists(path))
+    {
+        <p class="shelf-settings-error" role="alert">This program is no longer there. Choose it again.</p>
+    }
+</section>
+
+@code {
+    private VideoEditor? _editor;
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    protected override void OnInitialized() => _editor = Desktop.FindVideoEditor(Value.VideoEditorPath);
+
+    private async Task ChooseAsync()
+    {
+        if (await ProgramPicker.PickProgramAsync("Choose your video editor", _editor?.Path) is { } path)
+            await SetPathAsync(path);
+    }
+
+    private Task SetPathAsync(string? path)
+    {
+        _editor = Desktop.FindVideoEditor(path);
+        return ValueChanged.InvokeAsync(Value with { VideoEditorPath = path });
+    }
+}
