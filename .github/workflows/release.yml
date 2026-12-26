@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: src/global.json
+
+      - name: Test
+        working-directory: src
+        run: dotnet test --configuration Release
+
+      - name: Download the previous version for a small update
+        working-directory: src
+        run: |
+          dotnet tool restore
+          dotnet vpk download github --repoUrl $env:REPOSITORY_URL --token $env:GITHUB_TOKEN --outputDir ../releases
+
+      - name: Build the installer
+        run: ./pack.ps1 -Version $env:GITHUB_REF_NAME.Substring(1)
+
+      - name: Publish the release
+        working-directory: src
+        run: dotnet vpk upload github --repoUrl $env:REPOSITORY_URL --token $env:GITHUB_TOKEN --outputDir ../releases --tag $env:GITHUB_REF_NAME --releaseName "ClipShelf $env:GITHUB_REF_NAME" --publish

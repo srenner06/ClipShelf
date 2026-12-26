@@ -25,7 +25,7 @@
     private void ShowNewVersion()
     {
         var settings = SettingsStore.Load();
-        if (settings.LibraryFolder is null || settings.LastVersion == Updater.CurrentVersion)
+        if (!Updater.IsInstalled || settings.LibraryFolder is null || settings.LastVersion == Updater.CurrentVersion)
             return;
 
         try

@@ -609,6 +609,32 @@ html, body {
     margin-bottom: 4px;
 }
 
+.shelf-change {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-left: -20px;
+}
+
+.shelf-change > span {
+    flex: 0 0 46px;
+    padding: 1px 0;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.shelf-change-new {
+    background: #46371f;
+    color: var(--mud-palette-primary);
+}
+
+.shelf-change-fixed {
+    background: #21392f;
+    color: #7fd1a4;
+}
+
 .shelf-transfers {
     margin-top: auto;
     padding: 14px 16px;

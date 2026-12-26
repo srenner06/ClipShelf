@@ -1,22 +1,35 @@
 # ClipShelf
 
-A Windows desktop app for organizing game recordings: sort new clips from an inbox into projects, without breaking the links in your video editor.
+A Windows app for organizing game recordings: sort new clips into projects, without breaking the links in your video editor.
 
-> Early development. You can sort new recordings into projects, with undo, browse your games and projects, and see what still needs to be done.
+![The inbox with a clip, its marked moments and the projects it can go to](docs/inbox.png)
 
-## Run from source
+- **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo.
+- **Projects:** see what is still to do, as a list or as a board by status.
+- **DaVinci Resolve:** create a project with its footage and frame rate. This also works in the free edition.
+- **Archive:** move the footage of finished projects to another drive, and bring it back when you need it.
+- **Plain folders:** your files stay normal files in normal folders, also without ClipShelf.
 
-Requires Windows 10 or 11, the .NET 11 SDK and the WebView2 runtime (included with Windows 11).
+## Install
 
-If Windows ransomware protection (Controlled folder access) is on, it stops ClipShelf from changing files in folders such as `Videos`. When that happens, click **Allow ClipShelf** in the message, or allow `ClipShelf.exe` yourself under Windows Security > Virus & threat protection > Manage ransomware protection.
+Download [ClipShelf-win-Setup.exe](https://github.com/srenner06/ClipShelf/releases/latest/download/ClipShelf-win-Setup.exe) and run it. It works on 64-bit Windows 10 and 11 and needs no admin rights.
 
-```powershell
-dotnet run --project src/ClipShelf.App
-```
+**"Windows protected your PC":** the installer isn't signed, so Windows may warn you. Click **More info > Run anyway** if you downloaded it from this page.
 
-Run the tests with `dotnet test` from the `src` folder.
+**Ransomware protection:** if Controlled folder access is on, Windows stops ClipShelf from changing files in folders such as `Videos`. Click **Allow ClipShelf** in the message, or allow it yourself under Windows Security > Virus & threat protection > Manage ransomware protection.
 
-## Folder layout
+ClipShelf looks for updates when it starts and installs them when you say so. You can turn that off in the settings.
+
+To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed apps in Windows. Your recordings, projects and settings stay.
+
+## Pictures
+
+| | |
+|---|---|
+| ![Home page with clips to sort, projects to edit and videos to upload](docs/home.png) | ![Board with projects by status](docs/board.png) |
+| ![Project page with videos, footage, tags and notes](docs/project.png) | |
+
+## How it works
 
 Choose the folder that contains one folder per game. New recordings are expected in each game's `Raw` folder, and ClipShelf sorts them into the others:
 
@@ -39,35 +52,46 @@ OBS Captures\
 
 Sort a recording before importing it into your video editor. It stays in `Footage` from then on, so the editor's links keep working.
 
-A project can have several videos. ClipShelf works out the status from what is there: a video is planned until its export is in the project folder. A project is done once all its videos are exported. If you want a video on YouTube, switch on **Upload to YouTube** for it, and the project waits until you enter the link. `project.json` only appears when you add such details, and a project works without it.
+ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app. Pages update on their own when files change.
 
-ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app.
+### Status
 
-New recordings appear in the inbox on their own once they are finished. Select several clips to sort them together, and one undo puts them all back. The keyboard button in the inbox lists the shortcuts.
+A project can have several videos, and ClipShelf works out the status from the files:
 
-Mark good moments while you watch a clip, and click them later to jump back. They stay with the clip when you sort it. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments.
+| Status | Meaning |
+|---|---|
+| To do | Nothing has been exported yet |
+| Editing | You are working on it, or some of its videos are exported |
+| To upload | Everything is exported, and a video is still meant for YouTube |
+| Done | Everything is exported, and nothing is left to upload |
+| On hold | You paused it |
 
-You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original. Unused clips can go to the archive, to a folder in the game or to the Recycle Bin.
+A video counts as exported once a file with its name is in the project folder. Switch on **Upload to YouTube** for a video if the project should wait for its link.
 
-When a project is finished, **Archive** moves its recordings to the archive too. ClipShelf keeps their new location in `project.json`, shows them on the project page and can bring them back. **Link archived** adds recordings you moved there yourself, without touching them.
+### Unused clips and the archive
 
-The home page shows what needs you next: clips to sort, projects to edit, videos to upload, and any problems with your folders.
+You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 
-The projects page shows the projects of all games, as a list or as a board by status. The games page shows your games and the projects of each one. Sort by last use or name, and filter by what is still to do. Every change to a project counts as use, including its status, notes and marked moments.
+Clips you don't need go to the archive, to a folder in the game or to the Recycle Bin. When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
 
-Pin a game or project to keep it on top, however the list is sorted, and to open it from the sidebar: right-click it, or use the pin next to its name on its page.
+### DaVinci Resolve
 
-Pages update on their own when files change. A video you export into a project folder shows as exporting until your editor has finished writing it.
+**Create in DaVinci** copies a command that you paste into the Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage. You can choose another video editor in the settings, but this button only works with DaVinci Resolve.
 
-The start button on a project page opens DaVinci Resolve if it is installed. You can choose another video editor in the settings.
+### Where ClipShelf keeps its data
 
-With DaVinci Resolve, **Create in DaVinci** copies a command for its Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage, with the frame rate of your recordings. This also works in the free edition, which other programs can't control directly.
+- **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments.
+- **In `%APPDATA%\ClipShelf`:** your settings, pins and the window's size. If ClipShelf can't read `settings.json`, it keeps a copy as `settings.damaged.json` and asks again.
 
-On the first start, ClipShelf asks for your recordings folder. An archive, unused clips and your video editor are optional, and you can change everything later on the settings page.
+## Development
 
-Settings are stored in `%APPDATA%\ClipShelf\settings.json`. If ClipShelf can't read that file, it keeps a copy as `settings.damaged.json` and asks again. Pins and the window's size and position are in `pins.json` and `window.json` next to it.
+You need the .NET 11 SDK and the WebView2 runtime, which is included with Windows 11.
 
-## Projects
+```powershell
+dotnet run --project src/ClipShelf.App
+```
+
+Run the tests with `dotnet test` from the `src` folder.
 
 | Project | Purpose |
 |---|---|
@@ -75,3 +99,21 @@ Settings are stored in `%APPDATA%\ClipShelf\settings.json`. If ClipShelf can't r
 | `ClipShelf.Core.Tests` | Automated tests for `ClipShelf.Core` |
 | `ClipShelf.UI` | The interface: Blazor components, no Windows-specific code |
 | `ClipShelf.App` | The Windows window that hosts the interface |
+
+### Releasing
+
+1. Add the new version to `CHANGELOG.md` and push it to `main`. Start each line with `New:` or `Fixed:`.
+2. Push a tag with the same version:
+
+```powershell
+git tag v0.9.1
+git push origin v0.9.1
+```
+
+GitHub then tests, builds and publishes the release. The version comes from the tag, so there is nothing else to change. Without a changelog entry, the release stops before anything is published.
+
+`pack.ps1` builds the same installer on your PC, for the newest version in the changelog.
+
+## License
+
+[MIT](LICENSE)

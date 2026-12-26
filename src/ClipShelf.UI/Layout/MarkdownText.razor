@@ -1,9 +1,13 @@
 @using Markdig
 
-<div class="shelf-markdown">@((MarkupString)Markdown.ToHtml(Text, Pipeline))</div>
+<div class="shelf-markdown">@((MarkupString)ToHtml(Text))</div>
 
 @code {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
 
     [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    private static string ToHtml(string text) => Markdown.ToHtml(text, Pipeline)
+        .Replace("<li>New: ", """<li class="shelf-change"><span class="shelf-change-new">New</span>""")
+        .Replace("<li>Fixed: ", """<li class="shelf-change"><span class="shelf-change-fixed">Fixed</span>""");
 }

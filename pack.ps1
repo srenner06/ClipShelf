@@ -1,4 +1,7 @@
-param([string]$OutputFolder = (Join-Path $PSScriptRoot 'releases'))
+param(
+    [string]$Version,
+    [string]$OutputFolder = (Join-Path $PSScriptRoot 'releases')
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -12,10 +15,10 @@ $buildFolder = Join-Path $sourceFolder 'obj/release'
 $appFolder = Join-Path $buildFolder 'app'
 $notesPath = Join-Path $buildFolder 'notes.md'
 
-$version = ([xml](Get-Content (Join-Path $sourceFolder 'Directory.Build.props') -Raw)).Project.PropertyGroup.Version
 $changelog = Get-Content (Join-Path $PSScriptRoot 'CHANGELOG.md') -Raw -Encoding UTF8
-$notes = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($version) + '\s*$(.*?)(?=^## |\z)')).Groups[1].Value.Trim()
-if (-not $notes) { throw "CHANGELOG.md has no entry for version $version." }
+if (-not $Version) { $Version = [regex]::Match($changelog, '(?m)^## (\S+)').Groups[1].Value }
+$notes = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($Version) + '\s*$(.*?)(?=^## |\z)')).Groups[1].Value.Trim()
+if (-not $notes) { throw "CHANGELOG.md has no entry for version $Version." }
 
 if (Test-Path $buildFolder) { Remove-Item $buildFolder -Recurse -Force }
 New-Item $buildFolder -ItemType Directory | Out-Null
@@ -23,13 +26,13 @@ New-Item $buildFolder -ItemType Directory | Out-Null
 
 Push-Location $sourceFolder
 try {
-    Invoke-Dotnet publish ClipShelf.App --configuration Release --runtime win-x64 --self-contained --output $appFolder
+    Invoke-Dotnet publish ClipShelf.App --configuration Release --runtime win-x64 --self-contained --output $appFolder -p:Version=$Version
     Invoke-Dotnet tool restore
     Invoke-Dotnet vpk pack `
         --packId ClipShelf `
         --packTitle ClipShelf `
         --packAuthors srenner06 `
-        --packVersion $version `
+        --packVersion $Version `
         --packDir $appFolder `
         --runtime win-x64 `
         --mainExe ClipShelf.exe `

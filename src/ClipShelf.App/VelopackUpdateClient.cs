@@ -1,3 +1,4 @@
+using System.Reflection;
 using ClipShelf.Core;
 using Velopack;
 using Velopack.Sources;
@@ -11,7 +12,8 @@ internal sealed class VelopackUpdateClient : IUpdateClient
     private readonly UpdateManager _manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
     private UpdateInfo? _update;
 
-    public string CurrentVersion { get; } = typeof(VelopackUpdateClient).Assembly.GetName().Version!.ToString(3);
+    public string CurrentVersion { get; } = typeof(VelopackUpdateClient).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
     public bool IsInstalled => _manager.IsInstalled;
 
