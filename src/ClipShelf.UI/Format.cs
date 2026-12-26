@@ -10,4 +10,11 @@ internal static class Format
         >= 1L << 20 => string.Create(CultureInfo.CurrentCulture, $"{bytes / (double)(1L << 20):0} MB"),
         _ => string.Create(CultureInfo.CurrentCulture, $"{Math.Ceiling(bytes / 1024d):0} KB"),
     };
+
+    public static string FolderError(Exception exception) => exception switch
+    {
+        DirectoryNotFoundException => "It may have been moved or renamed, or its drive is not connected.",
+        UnauthorizedAccessException => "You don't have permission to open it. Check the folder's permissions or choose another one.",
+        _ => exception.Message,
+    };
 }

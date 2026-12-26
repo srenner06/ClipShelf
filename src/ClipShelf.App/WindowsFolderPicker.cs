@@ -4,7 +4,7 @@ namespace ClipShelf.App;
 
 internal sealed class WindowsFolderPicker : IFolderPicker
 {
-    public Task<string?> PickFolderAsync(string? currentFolder)
+    public Task<string?> PickFolderAsync(string title, string? currentFolder)
     {
         var owner = Application.OpenForms.OfType<MainForm>().Single();
         var result = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -16,9 +16,9 @@ internal sealed class WindowsFolderPicker : IFolderPicker
             {
                 using var dialog = new FolderBrowserDialog
                 {
-                    Description = "Choose the folder that contains your game folders",
+                    Description = title,
                     UseDescriptionForTitle = true,
-                    ShowNewFolderButton = false,
+                    ShowNewFolderButton = true,
                     SelectedPath = currentFolder ?? "",
                 };
 

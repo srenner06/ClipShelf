@@ -7,6 +7,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddClipShelfCore(this IServiceCollection services, string dataFolder)
     {
         services.AddSingleton(new SettingsStore(dataFolder));
+        services.AddSingleton<FileMover>();
+        services.AddSingleton<TransferQueue>();
         services.AddSingleton<ClipSorter>();
         return services;
     }

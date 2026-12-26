@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace ClipShelf.Core;
 
-public static partial class VideoName
+public static partial class ItemName
 {
     private const int MaxLength = 100;
 

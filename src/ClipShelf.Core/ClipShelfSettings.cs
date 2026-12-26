@@ -6,9 +6,13 @@ public sealed record ClipShelfSettings
 
     public string InboxFolderName { get; init; } = "Raw";
 
-    public string VideosFolderName { get; init; } = "Videos";
+    public string ProjectsFolderName { get; init; } = "Projects";
 
     public string FootageFolderName { get; init; } = "Footage";
 
-    public string KeepFolderName { get; init; } = "Keep";
+    public string UnusedFolderName { get; init; } = "Unused";
+
+    public UnusedClips UnusedClips { get; init; } = UnusedClips.GameFolder;
+
+    public string? OtherUnusedFolder { get; init; }
 }

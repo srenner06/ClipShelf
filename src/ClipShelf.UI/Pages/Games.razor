@@ -1,0 +1,132 @@
+@page "/games"
+@inject SettingsStore SettingsStore
+@inject ISnackbar Snackbar
+@inject ErrorNotifier Errors
+
+<PageHeader Title="Games" Subtitle="Every game in your recordings folder" />
+
+@if (_settings.LibraryFolder is null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.SportsEsports"
+                Title="No recordings folder yet"
+                Text="Choose your recordings folder in the inbox first.">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">Go to inbox</MudButton>
+    </EmptyState>
+}
+else if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+}
+else if (_games is not null)
+{
+    <form class="shelf-new-game" @onsubmit="CreateAsync">
+        <MudTextField @bind-Value="_name"
+                      Immediate="true"
+                      Label="New game"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled="_busy"
+                      HelperText="Use the same name as OBS, or OBS will create a second folder."
+                      Error="_name.Length > 0 && NameError is not null"
+                      ErrorText="@NameError" />
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || NameError is not null">Create game</MudButton>
+    </form>
+
+    @if (_games.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.SportsEsports" Title="No games yet" Text="Record something with OBS, or create a game here." />
+    }
+    else
+    {
+        <section class="shelf-group">
+            <ul>
+                @foreach (var game in _games)
+                {
+                    <li class="shelf-game" @key="game.Name">
+                        <MudIcon Icon="@Icons.Material.Rounded.SportsEsports" />
+                        <span class="shelf-file">@game.Name</span>
+                        <span class="shelf-date">@GetSummary(game)</span>
+                        @if (!game.IsSetUp)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="() => SetUpAsync(game)" title="@SetUpHint">Set up</MudButton>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private IReadOnlyList<Game>? _games;
+    private string? _error;
+    private string _name = "";
+    private bool _busy;
+
+    private string? NameError => ItemName.GetError(_name);
+
+    private string SetUpHint => $"Creates the missing {_settings.InboxFolderName} and {_settings.ProjectsFolderName} folders. Your files stay where they are.";
+
+    protected override Task OnInitializedAsync()
+    {
+        _settings = SettingsStore.Load();
+        return LoadAsync();
+    }
+
+    private static string GetSummary(Game game)
+    {
+        var clips = $"{game.UnsortedClips} unsorted";
+        var projects = game.Projects == 1 ? "1 project" : $"{game.Projects} projects";
+        return $"{clips} · {projects}";
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_busy || NameError is not null)
+            return;
+
+        var name = _name.Trim();
+        if (await RunAsync(() => GameLibrary.Create(_settings, name), $"Created {name}"))
+            _name = "";
+    }
+
+    private Task SetUpAsync(Game game) => RunAsync(() => GameLibrary.SetUp(_settings, game.Name), $"{game.Name} is set up");
+
+    private async Task<bool> RunAsync(Action action, string message)
+    {
+        _busy = true;
+        try
+        {
+            await Task.Run(action);
+            Snackbar.Add(message, Severity.Success);
+            return true;
+        }
+        catch (SortException ex)
+        {
+            Errors.Show(ex);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_settings.LibraryFolder is null)
+            return;
+
+        _error = null;
+        try
+        {
+            _games = await Task.Run(() => GameLibrary.Scan(_settings));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}

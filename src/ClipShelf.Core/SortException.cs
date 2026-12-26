@@ -6,4 +6,6 @@ public sealed class SortException : Exception
         : base(message, innerException)
     {
     }
+
+    public bool IsBlocked { get; init; }
 }

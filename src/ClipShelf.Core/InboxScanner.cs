@@ -13,7 +13,7 @@ public static class InboxScanner
 
     public static IReadOnlyList<Recording> Scan(string libraryFolder, string inboxFolderName)
     {
-        var topLevel = new EnumerationOptions { IgnoreInaccessible = true };
+        var topLevel = new EnumerationOptions { IgnoreInaccessible = false };
         var withSubfolders = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true };
 
         var recordings = new List<Recording>();

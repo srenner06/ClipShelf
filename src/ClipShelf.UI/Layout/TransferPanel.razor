@@ -1,0 +1,51 @@
+@implements IDisposable
+@inject TransferQueue Transfers
+@inject ErrorNotifier Errors
+
+@if (Transfers.Active is { Count: > 0 } active)
+{
+    <section class="shelf-transfers" aria-label="Files being moved">
+        <div class="shelf-transfers-title">Moving @active.Count @(active.Count == 1 ? "file" : "files")</div>
+        <ul>
+            @foreach (var transfer in active)
+            {
+                <li @key="transfer">
+                    <span class="shelf-file" title="@($"To {transfer.Target}")">@transfer.FileName</span>
+                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Cancel(transfer)" aria-label="@($"Cancel moving {transfer.FileName}")" />
+                    <MudProgressLinear Value="transfer.Percent" Color="Color.Primary" Rounded="true" />
+                    <span class="shelf-transfer-state">@GetStatus(transfer)</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Transfers.Changed += OnChanged;
+        Transfers.Finished += OnFinished;
+    }
+
+    public void Dispose()
+    {
+        Transfers.Changed -= OnChanged;
+        Transfers.Finished -= OnFinished;
+    }
+
+    private static string GetStatus(Transfer transfer) => transfer switch
+    {
+        { State: TransferState.Waiting } => "Waiting",
+        { Percent: >= 50 } => $"{transfer.Percent}% · checking the copy",
+        { IsUndo: true } => $"{transfer.Percent}% · putting it back",
+        _ => $"{transfer.Percent}% · copying",
+    };
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnFinished(Transfer transfer)
+    {
+        if (transfer.State == TransferState.Failed)
+            _ = InvokeAsync(() => Errors.Show(transfer));
+    }
+}

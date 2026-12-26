@@ -1,0 +1,42 @@
+namespace ClipShelf.Core;
+
+public sealed class Transfer
+{
+    private readonly Action<Transfer> _onFinished;
+    private readonly CancellationTokenSource _cancellation = new();
+    private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public Transfer(string source, string target, bool isUndo, Action<Transfer> onFinished)
+    {
+        Source = source;
+        Target = target;
+        IsUndo = isUndo;
+        _onFinished = onFinished;
+    }
+
+    public string Source { get; }
+
+    public string Target { get; }
+
+    public bool IsUndo { get; }
+
+    public string FileName => Path.GetFileName(Source);
+
+    public TransferState State { get; internal set; }
+
+    public int Percent { get; internal set; }
+
+    public string? Error { get; internal set; }
+
+    public bool IsBlocked { get; internal set; }
+
+    public Task Completion => _completion.Task;
+
+    internal CancellationToken CancellationToken => _cancellation.Token;
+
+    internal void Cancel() => _cancellation.Cancel();
+
+    internal void RunFinished() => _onFinished(this);
+
+    internal void Complete() => _completion.TrySetResult();
+}

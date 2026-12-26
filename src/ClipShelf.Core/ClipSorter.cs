@@ -3,64 +3,111 @@ namespace ClipShelf.Core;
 public sealed class ClipSorter
 {
     private readonly IRecycleBin _recycleBin;
-    private readonly Stack<SortedClip> _history = new();
+    private readonly TransferQueue _transfers;
+    private readonly Lock _lock = new();
+    private readonly List<SortedClip> _history = [];
 
-    public ClipSorter(IRecycleBin recycleBin)
+    public ClipSorter(IRecycleBin recycleBin, TransferQueue transfers)
     {
         _recycleBin = recycleBin;
+        _transfers = transfers;
     }
 
-    public SortedClip? LastSorted => _history.TryPeek(out var clip) ? clip : null;
-
-    public static IReadOnlyList<string> GetVideoNames(ClipShelfSettings settings, string game)
+    public SortedClip? LastSorted
     {
-        var videos = new DirectoryInfo(Path.Combine(GetGameFolder(settings, game), settings.VideosFolderName));
-        if (!videos.Exists)
+        get
+        {
+            lock (_lock)
+                return _history.LastOrDefault();
+        }
+    }
+
+    public static IReadOnlyList<string> GetProjectNames(ClipShelfSettings settings, string game)
+    {
+        var projects = new DirectoryInfo(Path.Combine(GetGameFolder(settings, game), settings.ProjectsFolderName));
+        if (!projects.Exists)
             return [];
 
-        return videos
+        return projects
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = true })
-            .OrderByDescending(v => v.LastWriteTimeUtc)
-            .Select(v => v.Name)
+            .OrderByDescending(p => p.LastWriteTimeUtc)
+            .Select(p => p.Name)
             .ToArray();
     }
 
-    public void MoveToVideo(ClipShelfSettings settings, Recording recording, string videoName)
+    public void MoveToProject(ClipShelfSettings settings, Recording recording, string projectName)
     {
-        if (VideoName.GetError(videoName) is { } error)
+        if (ItemName.GetError(projectName) is { } error)
             throw new SortException(error);
 
         var gameFolder = GetGameFolder(settings, recording.Game);
-        var videosFolder = Path.Combine(gameFolder, settings.VideosFolderName);
-        var videoFolder = Path.Combine(videosFolder, videoName.Trim());
+        var projectsFolder = Path.Combine(gameFolder, settings.ProjectsFolderName);
+        var projectFolder = Path.Combine(projectsFolder, projectName.Trim());
 
-        MoveTo(recording, [videosFolder, videoFolder, Path.Combine(videoFolder, settings.FootageFolderName)]);
+        MoveTo(recording, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
     }
 
-    public void MoveToKeep(ClipShelfSettings settings, Recording recording) =>
-        MoveTo(recording, [Path.Combine(GetGameFolder(settings, recording.Game), settings.KeepFolderName)]);
+    public void MoveToUnused(ClipShelfSettings settings, Recording recording)
+    {
+        switch (settings.UnusedClips)
+        {
+            case UnusedClips.RecycleBin:
+                MoveToRecycleBin(recording);
+                break;
+            case UnusedClips.OtherFolder:
+                MoveToOtherFolder(settings, recording);
+                break;
+            default:
+                MoveTo(recording, [Path.Combine(GetGameFolder(settings, recording.Game), settings.UnusedFolderName)]);
+                break;
+        }
+    }
 
     public void MoveToRecycleBin(Recording recording)
     {
         EnsureFinished(recording.FullPath);
 
         var recycledPath = Run(recording.FullPath, () => _recycleBin.Recycle(recording.FullPath));
-        _history.Push(new SortedClip(recording.FullPath, recycledPath, [], IsRecycled: true));
+        Remember(new SortedClip(recording.FullPath, recycledPath, [], IsRecycled: true));
     }
 
-    public SortedClip? Undo()
+    public async Task<UndoneClip?> UndoAsync()
     {
-        if (!_history.TryPeek(out var clip))
+        if (LastSorted is not { } clip)
             return null;
+
+        if (clip.Transfer is { } transfer)
+        {
+            _transfers.Cancel(transfer);
+            await transfer.Completion;
+
+            if (transfer.State != TransferState.Completed)
+                return new UndoneClip(clip.OriginalPath, IsBack: true);
+
+            EnsureOtherFolderIsThere(Path.GetDirectoryName(Path.GetDirectoryName(clip.CurrentPath))!);
+        }
 
         if (!File.Exists(clip.CurrentPath))
         {
-            _history.Pop();
+            Forget(clip);
             throw new SortException($"{clip.FileName} can't be restored because it was moved or deleted outside ClipShelf.");
         }
 
         if (File.Exists(clip.OriginalPath))
             throw new SortException($"{clip.FileName} can't be restored because a file with that name is there again.");
+
+        if (clip.Transfer is not null)
+        {
+            Forget(clip);
+            _transfers.Add(new Transfer(clip.CurrentPath, clip.OriginalPath, isUndo: true, t =>
+            {
+                if (t.State == TransferState.Completed)
+                    DeleteIfEmpty(clip.CreatedFolders);
+                else
+                    Remember(clip);
+            }));
+            return new UndoneClip(clip.OriginalPath, IsBack: false);
+        }
 
         Run(clip.OriginalPath, () =>
         {
@@ -74,9 +121,60 @@ public sealed class ClipSorter
             return clip.OriginalPath;
         });
 
-        _history.Pop();
+        Forget(clip);
         DeleteIfEmpty(clip.CreatedFolders);
-        return clip;
+        return new UndoneClip(clip.OriginalPath, IsBack: true);
+    }
+
+    private void Remember(SortedClip clip)
+    {
+        lock (_lock)
+            _history.Add(clip);
+    }
+
+    private void Forget(SortedClip clip)
+    {
+        lock (_lock)
+            _history.Remove(clip);
+    }
+
+    private void MoveToOtherFolder(ClipShelfSettings settings, Recording recording)
+    {
+        if (SettingsValidator.GetUnusedFolderError(settings) is { } error)
+            throw new SortException(error);
+
+        EnsureFinished(recording.FullPath);
+        EnsureOtherFolderIsThere(settings.OtherUnusedFolder!);
+
+        var folder = Path.Combine(settings.OtherUnusedFolder!, recording.Game);
+        var target = Path.Combine(folder, recording.FileName);
+        EnsureFree(target);
+
+        SortedClip? clip = null;
+        var transfer = new Transfer(recording.FullPath, target, isUndo: false, t =>
+        {
+            if (t.State == TransferState.Completed)
+                return;
+
+            Forget(clip!);
+            DeleteIfEmpty(clip!.CreatedFolders);
+        });
+        clip = new SortedClip(recording.FullPath, target, Directory.Exists(folder) ? [] : [folder], Transfer: transfer);
+
+        Remember(clip);
+        _transfers.Add(transfer);
+    }
+
+    private static void EnsureOtherFolderIsThere(string folder)
+    {
+        if (!Directory.Exists(folder))
+            throw new SortException($"{folder} can't be reached. Check that the drive is connected.");
+    }
+
+    private void EnsureFree(string target)
+    {
+        if (File.Exists(target) || _transfers.Contains(target))
+            throw new SortException($"{Path.GetFileName(target)} already exists there. Nothing was moved.");
     }
 
     private static string GetGameFolder(ClipShelfSettings settings, string game) =>
@@ -87,8 +185,7 @@ public sealed class ClipSorter
         EnsureFinished(recording.FullPath);
 
         var target = Path.Combine(folders.Last(), recording.FileName);
-        if (File.Exists(target))
-            throw new SortException($"{recording.FileName} already exists there. Nothing was moved.");
+        EnsureFree(target);
 
         var createdFolders = folders.Where(f => !Directory.Exists(f)).ToArray();
         try
@@ -106,11 +203,14 @@ public sealed class ClipSorter
             throw;
         }
 
-        _history.Push(new SortedClip(recording.FullPath, target, createdFolders, IsRecycled: false));
+        Remember(new SortedClip(recording.FullPath, target, createdFolders));
     }
 
-    private static void EnsureFinished(string path)
+    private void EnsureFinished(string path)
     {
+        if (_transfers.Contains(path))
+            throw new SortException($"{Path.GetFileName(path)} is already being moved.");
+
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
@@ -133,7 +233,7 @@ public sealed class ClipSorter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new SortException($"{Path.GetFileName(path)} could not be moved: {ex.Message}", ex);
+            throw FileError.ToSortException($"{Path.GetFileName(path)} could not be moved", ex);
         }
     }
 

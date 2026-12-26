@@ -2,46 +2,52 @@
     <form class="shelf-sort-new" @onsubmit="SubmitAsync">
         <MudTextField @bind-Value="_name"
                       Immediate="true"
-                      Label="Video name"
+                      Label="Project name"
                       Variant="Variant.Outlined"
                       Margin="Margin.Dense"
                       Disabled="Busy"
                       Error="_name.Length > 0 && NameError is not null"
                       ErrorText="@NameError" />
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || NameError is not null">
-            @(IsExistingVideo ? "Add to video" : "Create video")
+            @(IsExistingProject ? "Add to project" : "Create project")
         </MudButton>
     </form>
 
-    @if (VideoNames.Count > 0)
+    @if (ProjectNames.Count > 0)
     {
-        <div class="shelf-sort-label">Or add to an existing video</div>
-        <div class="shelf-sort-videos">
-            @foreach (var name in VideoNames)
+        <div class="shelf-sort-label">Or add to an existing project</div>
+        <div class="shelf-sort-projects">
+            @foreach (var name in ProjectNames)
             {
-                <MudButton @key="name" Size="Size.Small" Variant="Variant.Outlined" Disabled="Busy" OnClick="() => OnVideo.InvokeAsync(name)">@name</MudButton>
+                <MudButton @key="name" Size="Size.Small" Variant="Variant.Outlined" Disabled="Busy" OnClick="() => OnProject.InvokeAsync(name)">@name</MudButton>
             }
         </div>
     }
 
     <div class="shelf-sort-other">
-        <MudButton StartIcon="@Icons.Material.Rounded.BookmarkBorder" Disabled="Busy" OnClick="OnKeep">Keep without a video</MudButton>
-        <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">Move to Recycle Bin</MudButton>
+        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy" OnClick="OnUnused">Not using it</MudButton>
+        <span class="shelf-sort-target" title="@UnusedTarget">Goes to @UnusedTarget</span>
+        @if (ShowRecycle)
+        {
+            <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">Move to Recycle Bin</MudButton>
+        }
     </div>
 </section>
 
 @code {
     private string _name = "";
 
-    [Parameter, EditorRequired] public IReadOnlyList<string> VideoNames { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<string> ProjectNames { get; set; } = [];
+    [Parameter, EditorRequired] public string UnusedTarget { get; set; } = "";
+    [Parameter] public bool ShowRecycle { get; set; }
     [Parameter] public bool Busy { get; set; }
-    [Parameter] public EventCallback<string> OnVideo { get; set; }
-    [Parameter] public EventCallback OnKeep { get; set; }
+    [Parameter] public EventCallback<string> OnProject { get; set; }
+    [Parameter] public EventCallback OnUnused { get; set; }
     [Parameter] public EventCallback OnRecycle { get; set; }
 
-    private string? NameError => VideoName.GetError(_name);
+    private string? NameError => ItemName.GetError(_name);
 
-    private bool IsExistingVideo => VideoNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase);
+    private bool IsExistingProject => ProjectNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase);
 
-    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnVideo.InvokeAsync(_name.Trim());
+    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnProject.InvokeAsync(_name.Trim());
 }

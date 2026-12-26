@@ -1,4 +1,4 @@
-namespace ClipShelf.Core.Tests;
+namespace ClipShelf.Core.Tests.Helpers;
 
 public sealed class TemporaryFolder : IDisposable
 {

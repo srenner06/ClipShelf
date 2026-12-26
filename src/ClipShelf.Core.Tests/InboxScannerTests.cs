@@ -1,3 +1,5 @@
+using ClipShelf.Core.Tests.Helpers;
+
 namespace ClipShelf.Core.Tests;
 
 public sealed class InboxScannerTests : IDisposable

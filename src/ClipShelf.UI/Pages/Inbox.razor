@@ -1,10 +1,13 @@
 @page "/"
+@implements IDisposable
 @inject SettingsStore SettingsStore
 @inject IFolderPicker FolderPicker
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ClipSorter Sorter
+@inject TransferQueue Transfers
 @inject ISnackbar Snackbar
+@inject ErrorNotifier Errors
 
 <PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
 
@@ -26,8 +29,20 @@ else
             <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@($"Put {last.FileName} back")">Undo</MudButton>
         }
         <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">Change folder</MudButton>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="LoadAsync">Refresh</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="RefreshAsync">Refresh</MudButton>
     </div>
+
+    @if (!_canWrite && _error is null)
+    {
+        <div class="shelf-warning" role="alert">
+            <MudIcon Icon="@Icons.Material.Rounded.Lock" />
+            <div>
+                <strong>ClipShelf can't change files in this folder</strong>
+                <div>You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.</div>
+            </div>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">Allow ClipShelf</MudButton>
+        </div>
+    }
 
     @if (_error is not null)
     {
@@ -69,10 +84,12 @@ else
                 <div class="shelf-detail">
                     <ClipPlayer LibraryFolder="@_settings.LibraryFolder" Recording="_selected" OnClose="() => _selected = null" />
                     <SortPanel @key="_selected.FullPath"
-                               VideoNames="_videoNames"
+                               ProjectNames="_projectNames"
+                               UnusedTarget="@UnusedTarget"
+                               ShowRecycle="_settings.UnusedClips != UnusedClips.RecycleBin"
                                Busy="_busy"
-                               OnVideo="MoveToVideoAsync"
-                               OnKeep="MoveToKeepAsync"
+                               OnProject="MoveToProjectAsync"
+                               OnUnused="MoveToUnusedAsync"
                                OnRecycle="MoveToRecycleBinAsync" />
                 </div>
             }
@@ -81,23 +98,36 @@ else
 }
 
 @code {
+    private const string MessageKey = "sort";
+
     private ClipShelfSettings _settings = new();
     private IReadOnlyList<Recording>? _recordings;
     private Recording? _selected;
     private string? _error;
-    private IReadOnlyList<string> _videoNames = [];
+    private IReadOnlyList<string> _projectNames = [];
     private bool _loading;
     private bool _busy;
+    private bool _canWrite = true;
+
+    private string UnusedTarget => _settings.UnusedClips switch
+    {
+        UnusedClips.RecycleBin => "the Recycle Bin",
+        UnusedClips.OtherFolder => Path.Combine(_settings.OtherUnusedFolder ?? "", _selected?.Game ?? ""),
+        _ => _settings.UnusedFolderName,
+    };
 
     protected override Task OnInitializedAsync()
     {
         _settings = SettingsStore.Load();
-        return LoadAsync();
+        Transfers.Finished += OnTransferFinished;
+        return RefreshAsync();
     }
+
+    public void Dispose() => Transfers.Finished -= OnTransferFinished;
 
     private async Task ChooseFolderAsync()
     {
-        var folder = await FolderPicker.PickFolderAsync(_settings.LibraryFolder);
+        var folder = await FolderPicker.PickFolderAsync("Choose the folder that contains your game folders", _settings.LibraryFolder);
         if (folder is null)
             return;
 
@@ -105,20 +135,28 @@ else
         SettingsStore.Save(_settings);
         _recordings = null;
         _selected = null;
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
         await LoadAsync();
+
+        if (_settings.LibraryFolder is { } folder && _error is null)
+            _canWrite = await Task.Run(() => FolderCheck.CanWrite(folder));
     }
 
     private void Select(Recording? recording)
     {
         _selected = recording;
-        _videoNames = recording is null ? [] : ClipSorter.GetVideoNames(_settings, recording.Game);
+        _projectNames = recording is null ? [] : ClipSorter.GetProjectNames(_settings, recording.Game);
     }
 
-    private Task MoveToVideoAsync(string name) =>
-        SortAsync(clip => Sorter.MoveToVideo(_settings, clip, name), $"Moved to {name}");
+    private Task MoveToProjectAsync(string name) =>
+        SortAsync(clip => Sorter.MoveToProject(_settings, clip, name), $"Moved to {name}");
 
-    private Task MoveToKeepAsync() =>
-        SortAsync(clip => Sorter.MoveToKeep(_settings, clip), $"Moved to {_settings.KeepFolderName}");
+    private Task MoveToUnusedAsync() =>
+        SortAsync(clip => Sorter.MoveToUnused(_settings, clip), _settings.UnusedClips == UnusedClips.OtherFolder ? "Moving in the background" : $"Moved to {UnusedTarget}");
 
     private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, "Moved to the Recycle Bin");
 
@@ -134,38 +172,51 @@ else
         await RunAsync(() =>
         {
             sort(clip);
-            return next?.FullPath;
-        }, message);
+            return Task.FromResult((next?.FullPath, message));
+        });
     }
 
-    private Task UndoAsync() => RunAsync(() => Sorter.Undo()?.OriginalPath, "Put back");
-
-    private async Task RunAsync(Func<string?> action, string message)
+    private Task UndoAsync() => RunAsync(async () =>
     {
-        var selectedPath = _selected?.FullPath;
+        var clip = await Sorter.UndoAsync();
+        return (clip?.OriginalPath, clip is { IsBack: false } ? $"Putting {clip.FileName} back" : "Put back");
+    });
 
-        Snackbar.Clear();
+    private async Task RunAsync(Func<Task<(string? Path, string Message)>> action)
+    {
+        string? pathToSelect = null;
+
+        Snackbar.RemoveByKey(MessageKey);
         _busy = true;
         try
         {
-            selectedPath = await Task.Run(action);
-            Snackbar.Add(message, Severity.Success);
+            (pathToSelect, var message) = await Task.Run(action);
+            Snackbar.Add(message, Severity.Success, key: MessageKey);
         }
         catch (SortException ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Errors.Show(ex, MessageKey);
         }
         finally
         {
             _busy = false;
         }
 
-        await LoadAsync(selectedPath);
+        await LoadAsync(pathToSelect);
     }
 
-    private Task LoadAsync() => LoadAsync(_selected?.FullPath);
+    private void OnTransferFinished(Transfer transfer) => _ = InvokeAsync(async () =>
+    {
+        if (_busy)
+            return;
 
-    private async Task LoadAsync(string? selectedPath)
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private Task LoadAsync() => LoadAsync(null);
+
+    private async Task LoadAsync(string? pathToSelect)
     {
         if (_settings.LibraryFolder is not { } folder)
             return;
@@ -174,23 +225,22 @@ else
         _error = null;
         try
         {
-            var recordings = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName));
+            var recordings = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName)
+                .Where(r => !Transfers.Contains(r.FullPath))
+                .ToArray());
             if (MediaSource.TryChangeFolder(folder))
             {
                 Navigation.Refresh(forceReload: true);
                 return;
             }
 
+            var selectedPath = pathToSelect ?? _selected?.FullPath;
             _recordings = recordings;
             Select(_recordings.FirstOrDefault(r => r.FullPath == selectedPath));
         }
-        catch (DirectoryNotFoundException)
-        {
-            _error = "It may have been moved or renamed, or its drive is not connected.";
-        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _error = ex.Message;
+            _error = Format.FolderError(ex);
         }
         finally
         {

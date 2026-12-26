@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using ClipShelf.Core;
 
@@ -8,6 +9,7 @@ internal sealed class WindowsRecycleBin : IRecycleBin
     private const uint NoUserInterface = 0x0614;
     private const uint AllowUndo = 0x0040;
     private const uint RecycleOnDelete = 0x00080000;
+    private const int ShellAccessDenied = unchecked((int)0x80270021);
 
     public string Recycle(string path)
     {
@@ -28,6 +30,9 @@ internal sealed class WindowsRecycleBin : IRecycleBin
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
+
+        if (error is not null && FileError.IsBlocked(error))
+            ExceptionDispatchInfo.Throw(error);
 
         return recycledPath ?? throw new IOException("Windows can't put this file in the Recycle Bin.", error);
     }
@@ -52,6 +57,10 @@ internal sealed class WindowsRecycleBin : IRecycleBin
         operation.SetOperationFlags(NoUserInterface | AllowUndo | RecycleOnDelete);
         operation.DeleteItem(item, sink);
         operation.PerformOperations();
+        if (sink.Result == ShellAccessDenied)
+            throw new UnauthorizedAccessException();
+
+        Marshal.ThrowExceptionForHR(sink.Result);
 
         return sink.RecycledPath;
     }
@@ -68,11 +77,14 @@ internal sealed class WindowsRecycleBin : IRecycleBin
 
         public string? RecycledPath { get; private set; }
 
+        public int Result { get; private set; }
+
         // Without this flag Windows would delete the file permanently.
         public int PreDeleteItem(uint flags, IShellItem item) => (flags & RecycleIfPossible) != 0 ? Ok : Abort;
 
         public int PostDeleteItem(uint flags, IShellItem item, int result, IShellItem? recycledItem)
         {
+            Result = result;
             if (result >= 0 && recycledItem is not null)
             {
                 recycledItem.GetDisplayName(FileSystemPath, out var path);

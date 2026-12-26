@@ -20,12 +20,15 @@ internal static class Program
         services.AddSingleton<WebViewMediaSource>();
         services.AddSingleton<IMediaSource>(p => p.GetRequiredService<WebViewMediaSource>());
         services.AddSingleton<IFileOpener, WindowsFileOpener>();
+        services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
 #endif
 
         using var provider = services.BuildServiceProvider();
+        var settings = provider.GetRequiredService<SettingsStore>().Load();
+        _ = Task.Run(() => FileMover.DeleteLeftovers(settings));
         Application.Run(new MainForm(provider));
     }
 

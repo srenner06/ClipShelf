@@ -1,3 +1,5 @@
+using ClipShelf.Core.Tests.Helpers;
+
 namespace ClipShelf.Core.Tests;
 
 public sealed class SettingsStoreTests : IDisposable
@@ -19,7 +21,7 @@ public sealed class SettingsStoreTests : IDisposable
     public void Saves_and_overwrites_settings()
     {
         var folder = Path.Combine(_data.Path, "not", "created", "yet");
-        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", InboxFolderName = "New" };
+        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", InboxFolderName = "New", UnusedClips = UnusedClips.OtherFolder, OtherUnusedFolder = @"M:\Backup" };
 
         new SettingsStore(folder).Save(new ClipShelfSettings { LibraryFolder = "old" });
         new SettingsStore(folder).Save(expected);
