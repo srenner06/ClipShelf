@@ -52,6 +52,7 @@ public static class GameLibrary
         var projects = ProjectLibrary.GetProjects(settings, name);
         return new Game(
             name,
+            folder,
             unsortedClips,
             projects.Count,
             projects.Count(p => p.IsOpen),

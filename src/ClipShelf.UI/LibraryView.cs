@@ -6,11 +6,13 @@ namespace ClipShelf.UI;
 public sealed class LibraryView
 {
     private readonly SettingsStore _settingsStore;
+    private readonly PinStore _pins;
     private readonly ISnackbar _snackbar;
 
-    public LibraryView(SettingsStore settingsStore, ISnackbar snackbar)
+    public LibraryView(SettingsStore settingsStore, PinStore pins, ISnackbar snackbar)
     {
         _settingsStore = settingsStore;
+        _pins = pins;
         _snackbar = snackbar;
         Sort = settingsStore.Load().LibrarySort;
     }
@@ -28,8 +30,8 @@ public sealed class LibraryView
         new("Open", project => project.IsOpen),
         new("To do", project => project.Status == ProjectStatus.ToDo),
         new("Editing", project => project.Status == ProjectStatus.Editing),
-        new("Exported", project => project.Status == ProjectStatus.Exported),
-        new("Uploaded", project => project.Status == ProjectStatus.Uploaded),
+        new("To upload", project => project.Status == ProjectStatus.ToUpload),
+        new("Done", project => project.Status == ProjectStatus.Done),
         new("On hold", project => project.Status == ProjectStatus.OnHold),
     ];
 
@@ -41,7 +43,7 @@ public sealed class LibraryView
 
     public string AllProjectsFilter { get; set; } = "All";
 
-    public string LastPage { get; set; } = LibraryLinks.Library;
+    public string LastPage { get; set; } = LibraryLinks.Games;
 
     public OpenedProject? LastProject { get; set; }
 
@@ -65,17 +67,23 @@ public sealed class LibraryView
     }
 
     public IEnumerable<Game> Arrange(IReadOnlyList<Game> games) =>
-        Arrange(games, GetSelected(GameFilters, games, GameFilter), game => game.Name, game => game.LastUsed);
+        Arrange(games, GetSelected(GameFilters, games, GameFilter), game => game.Folder, game => game.Name, game => game.LastUsed);
 
     public IEnumerable<Project> Arrange(IReadOnlyList<Project> projects, string filterName) =>
-        Arrange(projects, GetSelected(ProjectFilters, projects, filterName), project => project.Name, project => project.LastUsed);
+        Arrange(projects, GetSelected(ProjectFilters, projects, filterName), project => project.Folder, project => project.Name, project => project.LastUsed);
 
     public static LibraryFilter<T> GetSelected<T>(IReadOnlyList<LibraryFilter<T>> filters, IReadOnlyList<T> items, string name) =>
         filters.FirstOrDefault(f => f.Name == name && items.Any(f.Matches)) ?? filters[0];
 
-    private IEnumerable<T> Arrange<T>(IEnumerable<T> items, LibraryFilter<T> filter, Func<T, string> getName, Func<T, DateTime> getLastUsed)
+    private IEnumerable<T> Arrange<T>(
+        IEnumerable<T> items,
+        LibraryFilter<T> filter,
+        Func<T, string> getFolder,
+        Func<T, string> getName,
+        Func<T, DateTime> getLastUsed)
     {
-        var byName = items.Where(filter.Matches).OrderBy(getName, StringComparer.CurrentCultureIgnoreCase);
-        return Sort == LibrarySort.Name ? byName : byName.OrderByDescending(getLastUsed);
+        var pinnedFirst = items.Where(filter.Matches).OrderByDescending(item => _pins.IsPinned(getFolder(item)));
+        var sorted = Sort == LibrarySort.Name ? pinnedFirst : pinnedFirst.ThenByDescending(getLastUsed);
+        return sorted.ThenBy(getName, StringComparer.CurrentCultureIgnoreCase);
     }
 }

@@ -11,6 +11,8 @@ public sealed record VideoData
 
     public string Description { get; init; } = "";
 
+    public bool UploadToYouTube { get; init; }
+
     public string YouTubeUrl { get; init; } = "";
 
     [JsonExtensionData]

@@ -4,7 +4,19 @@ public sealed record ProjectVideo(VideoData Data, Recording? File, ImageFile? Th
 {
     public string Name => Data.Name;
 
-    public VideoStatus Status => YouTubeLink.Parse(Data.YouTubeUrl) is not null
-        ? VideoStatus.Uploaded
-        : File is not null ? VideoStatus.Exported : VideoStatus.Planned;
+    public Uri? YouTubeUri => YouTubeLink.Parse(Data.YouTubeUrl);
+
+    public VideoStatus Status
+    {
+        get
+        {
+            if (YouTubeUri is not null)
+                return VideoStatus.Uploaded;
+
+            if (File is null)
+                return VideoStatus.Planned;
+
+            return Data.UploadToYouTube ? VideoStatus.ToUpload : VideoStatus.Exported;
+        }
+    }
 }

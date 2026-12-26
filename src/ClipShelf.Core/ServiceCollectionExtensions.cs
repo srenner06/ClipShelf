@@ -8,6 +8,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton(new SettingsStore(dataFolder));
         services.AddSingleton(new WindowStore(dataFolder));
+        services.AddSingleton(new PinStore(dataFolder));
         services.AddSingleton<FileMover>();
         services.AddSingleton<TransferQueue>();
         services.AddSingleton<ClipSorter>();

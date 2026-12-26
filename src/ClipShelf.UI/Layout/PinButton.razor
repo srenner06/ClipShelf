@@ -1,0 +1,24 @@
+@implements IDisposable
+@inject PinStore Pins
+@inject ErrorNotifier Errors
+
+<MudIconButton Icon="@(IsPinned ? Icons.Material.Rounded.PushPin : Icons.Material.Outlined.PushPin)"
+               Color="@(IsPinned ? Color.Primary : Color.Default)"
+               Size="Size.Small"
+               OnClick="() => Errors.Try(() => Pins.SetPinned(Folder, !IsPinned))"
+               title="@Label"
+               aria-label="@Label" />
+
+@code {
+    [Parameter, EditorRequired] public string Folder { get; set; } = "";
+
+    protected override void OnInitialized() => Pins.Changed += Refresh;
+
+    public void Dispose() => Pins.Changed -= Refresh;
+
+    private bool IsPinned => Pins.IsPinned(Folder);
+
+    private string Label => IsPinned ? "Unpin" : "Pin";
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+}

@@ -37,6 +37,9 @@ public static class ProjectEditor
         }));
     }
 
+    public static void SetUploadToYouTube(Project project, ProjectVideo video, bool uploadToYouTube) =>
+        ProjectStore.Update(project.Folder, data => WithVideo(data, video.Name, video.Data with { UploadToYouTube = uploadToYouTube }));
+
     public static void RemoveVideo(Project project, ProjectVideo video)
     {
         if (video.File is not null)
@@ -72,7 +75,8 @@ public static class ProjectEditor
     private static bool CanMerge(ProjectVideo video, ProjectVideo existing) =>
         (video.File is null) != (existing.File is null) && (IsEmpty(video.Data) || IsEmpty(existing.Data));
 
-    private static bool IsEmpty(VideoData data) => data.Title.Length + data.Description.Length + data.YouTubeUrl.Length == 0;
+    private static bool IsEmpty(VideoData data) =>
+        !data.UploadToYouTube && data.Title.Length + data.Description.Length + data.YouTubeUrl.Length == 0;
 
     private static ProjectVideo? Find(Project project, string name) =>
         project.Videos.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));

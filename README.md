@@ -39,7 +39,7 @@ OBS Captures\
 
 Sort a recording before importing it into your video editor. It stays in `Footage` from then on, so the editor's links keep working.
 
-A project can have several videos. ClipShelf works out the status from what is there: a video is planned until its export is in the project folder, and uploaded once you enter its YouTube link. `project.json` only appears when you add such details, and a project works without it.
+A project can have several videos. ClipShelf works out the status from what is there: a video is planned until its export is in the project folder. A project is done once all its videos are exported. If you want a video on YouTube, switch on **Upload to YouTube** for it, and the project waits until you enter the link. `project.json` only appears when you add such details, and a project works without it.
 
 ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app.
 
@@ -53,7 +53,9 @@ When a project is finished, **Archive** moves its recordings to the archive too.
 
 The home page shows what needs you next: clips to sort, projects to edit, videos to upload, and any problems with your folders.
 
-The projects page shows the projects of all games, as a list or as a board by status. The library shows your games and the projects of each one. Sort by last use or name, and filter by what is still to do. Every change to a project counts as use, including its status, notes and marked moments.
+The projects page shows the projects of all games, as a list or as a board by status. The games page shows your games and the projects of each one. Sort by last use or name, and filter by what is still to do. Every change to a project counts as use, including its status, notes and marked moments.
+
+Pin a game or project to keep it on top, however the list is sorted, and to open it from the sidebar: right-click it, or use the pin next to its name on its page.
 
 Pages update on their own when files change. A video you export into a project folder shows as exporting until your editor has finished writing it.
 

@@ -6,17 +6,17 @@
 
     private string Kind => (Project, Video) switch
     {
-        (ProjectStatus.Uploaded, _) or (_, VideoStatus.Uploaded) => "done",
-        (ProjectStatus.Exported, _) or (_, VideoStatus.Exported) => "ready",
+        (ProjectStatus.Done, _) or (_, VideoStatus.Exported or VideoStatus.Uploaded) => "done",
+        (ProjectStatus.ToUpload, _) or (_, VideoStatus.ToUpload) => "ready",
         (ProjectStatus.Editing, _) => "active",
         _ => "idle",
     };
 
-    private string Text => Project switch
+    private string Text => (Project, Video) switch
     {
-        ProjectStatus.ToDo => "To do",
-        ProjectStatus.OnHold => "On hold",
-        { } status => status.ToString(),
-        _ => Video?.ToString() ?? "",
+        (ProjectStatus.ToDo, _) => "To do",
+        (ProjectStatus.OnHold, _) => "On hold",
+        (ProjectStatus.ToUpload, _) or (_, VideoStatus.ToUpload) => "To upload",
+        _ => Project?.ToString() ?? Video?.ToString() ?? "",
     };
 }

@@ -67,7 +67,7 @@ public static class ProjectLibrary
         FolderActivity.MarkUsed(target);
     }
 
-    private static string GetFolder(ClipShelfSettings settings, string game, string name) =>
+    public static string GetFolder(ClipShelfSettings settings, string game, string name) =>
         Path.Combine(GameLibrary.GetFolder(settings, game), settings.ProjectsFolderName, name);
 
     private static IReadOnlyList<ProjectVideo> GetVideos(string folder, string game, ProjectData data)

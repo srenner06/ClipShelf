@@ -1,0 +1,89 @@
+@implements IDisposable
+@inject PinStore Pins
+@inject SettingsStore SettingsStore
+@inject LibraryWatcher Watcher
+@inject LibraryView View
+@inject NavigationManager Navigation
+
+@if (_items.Count > 0)
+{
+    <nav class="shelf-pinned" aria-label="Pinned">
+        <div class="shelf-pinned-title">Pinned</div>
+        @foreach (var item in _items)
+        {
+            <PinMenu @key="item.Folder" Folder="@item.Folder" ShowsPin="false">
+                <Card>
+                    <a class="shelf-quick" href="@GetLink(item)" title="@item.Name">
+                        <Picture Name="@item.Name" Image="item.Picture" Class="shelf-picture-icon" />
+                        <span class="shelf-item-text">
+                            <span class="shelf-file">@item.Name</span>
+                            @if (item.Project is not null)
+                            {
+                                <span class="shelf-file shelf-subtitle">@item.Game</span>
+                            }
+                        </span>
+                    </a>
+                </Card>
+            </PinMenu>
+        }
+    </nav>
+}
+@if (View.LastProject is { } project && !LibraryLinks.IsProjectPage(Navigation.Uri) && !IsPinned(project))
+{
+    <a class="shelf-quick shelf-back" href="@LibraryLinks.Project(project.Game, project.Name)">
+        <MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />
+        <span class="shelf-item-text">
+            <span class="shelf-file">Back to @project.Name</span>
+            <span class="shelf-file shelf-subtitle">@project.Game</span>
+        </span>
+    </a>
+}
+
+@code {
+    private IReadOnlyList<PinnedItem> _items = [];
+    private int _latestLoad;
+
+    protected override Task OnInitializedAsync()
+    {
+        Pins.Changed += Refresh;
+        Watcher.Changed += Refresh;
+        Navigation.LocationChanged += OnLocationChanged;
+        return LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        Pins.Changed -= Refresh;
+        Watcher.Changed -= Refresh;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private static string GetLink(PinnedItem item) =>
+        item.Project is null ? LibraryLinks.Game(item.Game) : LibraryLinks.Project(item.Game, item.Project);
+
+    private bool IsPinned(OpenedProject project) => _items.Any(i => i.Game == project.Game && i.Project == project.Name);
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => Refresh();
+
+    private void Refresh() => _ = InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task LoadAsync()
+    {
+        var load = ++_latestLoad;
+        var folders = Pins.Folders;
+        try
+        {
+            var items = await Task.Run(() => PinnedItems.Find(SettingsStore.Load(), folders));
+            if (load == _latestLoad)
+                _items = items;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+        }
+    }
+}

@@ -1,10 +1,10 @@
-@page "/library/game"
+@page "/games/game"
 @inject SettingsStore SettingsStore
 @inject IDesktop Desktop
 @inject ErrorNotifier Errors
 @inject LibraryView View
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_projects.Any(p => p.IsExporting)" />
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects.Any(p => p.IsExporting)" />
 <LibraryTrail OnRefresh="LoadAsync" />
 
 @if (_error is not null)
@@ -16,7 +16,10 @@ else if (_game is not null)
     <header class="shelf-hero">
         <PictureMenu Name="@_game.Name" Image="_game.Cover" Class="shelf-picture-game" Folder="@Folder" HasPicture="_game.Cover is not null" OnChanged="LoadAsync" />
         <div class="shelf-hero-text">
-            <h1>@_game.Name</h1>
+            <div class="shelf-hero-title">
+                <h1>@_game.Name</h1>
+                <PinButton Folder="@_game.Folder" />
+            </div>
             <div class="shelf-subtitle">@Format.Count(_game.Projects, "project")@(_game.UnsortedClips > 0 ? $" · {_game.UnsortedClips} unsorted" : "")</div>
             <div class="shelf-actions">
                 @if (_game.UnsortedClips > 0)
@@ -75,6 +78,8 @@ else if (_game is not null)
     private string Folder => GameLibrary.GetFolder(_settings, _game?.Name ?? "");
 
     private string SetUpHint => $"Creates the missing {_settings.InboxFolderName} and {_settings.ProjectsFolderName} folders. Your files stay where they are.";
+
+    protected override void OnInitialized() => View.LastPage = LibraryLinks.Games;
 
     protected override Task OnParametersSetAsync()
     {

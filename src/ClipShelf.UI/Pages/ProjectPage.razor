@@ -1,4 +1,4 @@
-@page "/library/project"
+@page "/project"
 @inject SettingsStore SettingsStore
 @inject ClipSorter Sorter
 @inject FootageArchive Archive
@@ -10,6 +10,7 @@
 @inject ErrorNotifier Errors
 @inject ISnackbar Snackbar
 @inject LibraryView View
+@inject PinStore Pins
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
 <LibraryTrail Game="@Game" OnRefresh="LoadAsync" />
@@ -26,8 +27,12 @@ else if (_project is not null)
             <div class="shelf-hero-title">
                 <h1>@_project.Name</h1>
                 <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="Archive.IsBusy(_project)" OnClick="RenameAsync" title="Rename" aria-label="Rename project" />
+                <PinButton Folder="@_project.Folder" />
             </div>
-            <StatusMenu Project="_project" Disabled="IsLocked" OnChanged="SetStateAsync" />
+            <div class="shelf-hero-status">
+                <StatusMenu Project="_project" Disabled="IsLocked" OnChanged="SetStateAsync" />
+                <YouTubeHint Project="_project" ShowText="true" />
+            </div>
             <div class="shelf-actions">
                 @if (_editor is { } editor)
                 {
@@ -76,6 +81,14 @@ else if (_project is not null)
                                 }
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
+                            @if (video.YouTubeUri is { } link)
+                            {
+                                <MudIconButton Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" Class="shelf-youtube" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" title="Open on YouTube" aria-label="@($"Open {video.Name} on YouTube")" />
+                            }
+                            else if (_project.IsOnYouTube)
+                            {
+                                <span class="shelf-no-youtube"></span>
+                            }
                             @if (_openVideos.Contains(video.Name))
                             {
                                 <RowContent>
@@ -221,9 +234,14 @@ else if (_project is not null)
 
         await ReleaseFilesAsync();
         if (await Errors.TryAsync(() => Task.Run(() => ProjectLibrary.Rename(_settings, _project, name))))
+        {
+            Errors.Try(() => Pins.ChangeFolder(_project.Folder, ProjectLibrary.GetFolder(_settings, _project.Game, name)));
             Navigation.NavigateTo(LibraryLinks.Project(_project.Game, name), replace: true);
+        }
         else
+        {
             await LoadAsync();
+        }
     }
 
     private Task ShowDaVinciAsync(VideoEditor editor)
@@ -261,7 +279,7 @@ else if (_project is not null)
         var pronoun = clips.Count == 1 ? "it" : "them";
         var text = $"{Format.Count(clips.Count, "recording")} ({Format.FileSize(clips.Sum(c => c.SizeInBytes))}) will move to {Path.Combine(archiveFolder, _project.Game)}. ClipShelf remembers {place}. "
             + $"{_editor?.Name ?? "Your video editor"} won't find {pronoun} there until you relink {pronoun} in that program or bring {pronoun} back here."
-            + (_project.Status == ProjectStatus.Uploaded ? "" : " Not all videos of this project are uploaded yet.");
+            + (_project.Status == ProjectStatus.Done ? "" : " This project isn't done yet.");
         if (await Dialogs.ShowMessageBoxAsync("Archive this footage?", text, "Archive", cancelText: "Cancel") != true)
             return;
 

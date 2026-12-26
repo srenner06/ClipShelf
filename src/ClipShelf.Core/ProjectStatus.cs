@@ -4,7 +4,7 @@ public enum ProjectStatus
 {
     ToDo,
     Editing,
-    Exported,
-    Uploaded,
+    ToUpload,
+    Done,
     OnHold,
 }

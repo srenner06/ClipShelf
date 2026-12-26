@@ -63,12 +63,17 @@ public sealed class LibraryOverviewTests : IDisposable
     }
 
     [Fact]
-    public void Lists_exported_videos_without_a_link()
+    public void Lists_exported_videos_chosen_for_upload()
     {
-        var fight = AddProject("Sekiro", "Genichiro", 1, "2026-01-01 10-00-00.mov", "2026-01-02 10-00-00.mov", "Uploaded.mov");
+        var fight = AddProject("Sekiro", "Genichiro", 1, "2026-01-01 10-00-00.mov", "2026-01-02 10-00-00.mov", "Private.mov", "Uploaded.mov");
+        foreach (var video in fight.Videos.Where(v => v.Name != "Private"))
+            ProjectEditor.SetUploadToYouTube(fight, video, true);
+
         ProjectEditor.UpdateVideo(fight, fight.Videos.Single(v => v.Name == "Uploaded"), "", "", "youtu.be/abc");
         ProjectEditor.AddVideo(ProjectLibrary.GetProject(_settings, "Sekiro", "Genichiro"), "Planned");
-        ProjectEditor.SetState(AddProject("Sekiro", "Paused", 0, "Paused.mov"), ProjectState.OnHold);
+        var paused = AddProject("Sekiro", "Paused", 0, "Paused.mov");
+        ProjectEditor.SetUploadToYouTube(paused, paused.Videos.Single(), true);
+        ProjectEditor.SetState(paused, ProjectState.OnHold);
 
         Assert.Equal(["2026-01-02 10-00-00", "2026-01-01 10-00-00"], Overview.VideosToUpload.Select(v => v.Video.Name));
         Assert.All(Overview.VideosToUpload, v => Assert.Equal("Genichiro", v.Project.Name));

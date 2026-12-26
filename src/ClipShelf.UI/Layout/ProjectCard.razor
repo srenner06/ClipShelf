@@ -1,14 +1,19 @@
-<a class="shelf-card" href="@LibraryLinks.Project(Project.Game, Project.Name)">
-    <Picture Name="@Project.Name" Image="Project.Picture" Class="shelf-picture-project" />
-    <span class="shelf-card-name" title="@Project.Name">@Project.Name</span>
-    <span class="shelf-card-info">
-        @if (ShowStatus)
-        {
-            <StatusLabel Project="Project.Status" />
-        }
-        @(ShowGame ? Project.Game : Contents)
-    </span>
-</a>
+<PinMenu Folder="@Project.Folder">
+    <Card>
+        <a class="shelf-card" href="@LibraryLinks.Project(Project.Game, Project.Name)">
+            <Picture Name="@Project.Name" Image="Project.Picture" Class="shelf-picture-project" />
+            <span class="shelf-card-name" title="@Project.Name">@Project.Name</span>
+            <span class="shelf-card-info">
+                @if (ShowStatus)
+                {
+                    <StatusLabel Project="Project.Status" />
+                }
+                @(ShowGame ? Project.Game : Contents)
+                <YouTubeHint Project="Project" />
+            </span>
+        </a>
+    </Card>
+</PinMenu>
 
 @code {
     [Parameter, EditorRequired] public Project Project { get; set; } = null!;

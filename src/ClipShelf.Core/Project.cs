@@ -15,14 +15,14 @@ public sealed record Project(
     {
         get
         {
-            if (Videos.Count > 0 && Videos.All(v => v.Status == VideoStatus.Uploaded))
-                return ProjectStatus.Uploaded;
+            if (Videos.Count > 0 && Videos.All(v => v.Status is VideoStatus.Exported or VideoStatus.Uploaded))
+                return ProjectStatus.Done;
 
             if (Data.State == ProjectState.OnHold)
                 return ProjectStatus.OnHold;
 
             if (Videos.Count > 0 && Videos.All(v => v.Status != VideoStatus.Planned))
-                return ProjectStatus.Exported;
+                return ProjectStatus.ToUpload;
 
             return Data.State == ProjectState.Editing || Videos.Any(v => v.Status != VideoStatus.Planned)
                 ? ProjectStatus.Editing
@@ -32,7 +32,9 @@ public sealed record Project(
 
     public ProjectStatus AutomaticStatus => (this with { Data = Data with { State = ProjectState.Automatic } }).Status;
 
-    public bool IsOpen => Status is ProjectStatus.ToDo or ProjectStatus.Editing or ProjectStatus.Exported;
+    public bool IsOpen => Status is ProjectStatus.ToDo or ProjectStatus.Editing or ProjectStatus.ToUpload;
+
+    public bool IsOnYouTube => Videos.Any(v => v.Status == VideoStatus.Uploaded);
 
     public bool IsExporting => Videos.Any(v => v.IsExporting);
 

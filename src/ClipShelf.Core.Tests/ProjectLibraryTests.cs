@@ -53,7 +53,7 @@ public sealed class ProjectLibraryTests : IDisposable
         Assert.Equal(ProjectStatus.Editing, Project.Status);
 
         _library.AddFile(Folder + "Full fight.mov");
-        Assert.Equal(ProjectStatus.Exported, Project.Status);
+        Assert.Equal((ProjectStatus.Done, false), (Project.Status, Project.IsOpen));
 
         ProjectEditor.AddVideo(Project, "Highlight");
         ProjectEditor.SetState(Project, ProjectState.Automatic);
@@ -64,7 +64,43 @@ public sealed class ProjectLibraryTests : IDisposable
 
         ProjectEditor.UpdateVideo(Project, Video("Full fight"), "", "", "youtu.be/abc");
         ProjectEditor.UpdateVideo(Project, Video("Highlight"), "", "", "https://www.youtube.com/watch?v=def");
-        Assert.Equal(ProjectStatus.Uploaded, Project.Status);
+        Assert.Equal((ProjectStatus.Done, true), (Project.Status, Project.IsOnYouTube));
+    }
+
+    [Fact]
+    public void Waits_for_the_upload_of_chosen_videos()
+    {
+        _library.AddFile(Folder + "Full fight.mov");
+        _library.AddFile(Folder + "Highlight.mov");
+        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "");
+
+        ProjectEditor.SetUploadToYouTube(Project, Video("Highlight"), true);
+        Assert.Equal((VideoStatus.Exported, VideoStatus.ToUpload), (Video("Full fight").Status, Video("Highlight").Status));
+        Assert.Equal((ProjectStatus.ToUpload, true, false), (Project.Status, Project.IsOpen, Project.IsOnYouTube));
+
+        ProjectEditor.SetState(Project, ProjectState.OnHold);
+        Assert.Equal(ProjectStatus.OnHold, Project.Status);
+
+        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "youtu.be/abc");
+        Assert.Equal((ProjectStatus.Done, true), (Project.Status, Project.IsOnYouTube));
+
+        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "");
+        ProjectEditor.SetUploadToYouTube(Project, Video("Highlight"), false);
+        Assert.Equal((ProjectStatus.Done, "My title"), (Project.Status, Video("Highlight").Data.Title));
+    }
+
+    [Theory]
+    [InlineData("Timeline 1", "Full fight")]
+    [InlineData("Full fight", "Timeline 1")]
+    public void Joining_an_export_keeps_the_upload_choice(string from, string to)
+    {
+        ProjectEditor.AddVideo(Project, "Full fight");
+        ProjectEditor.SetUploadToYouTube(Project, Video("Full fight"), true);
+        _library.AddFile(Folder + "Timeline 1.mov");
+
+        ProjectEditor.RenameVideo(Project, Video(from), to);
+
+        Assert.Equal(VideoStatus.ToUpload, Assert.Single(Project.Videos).Status);
     }
 
     [Theory]

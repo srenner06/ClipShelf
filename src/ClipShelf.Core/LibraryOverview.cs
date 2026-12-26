@@ -12,7 +12,7 @@ public sealed record LibraryOverview(IReadOnlyList<Game> Games, IReadOnlyList<Pr
 
     public IReadOnlyList<VideoToUpload> VideosToUpload => Projects
         .Where(p => p.Status != ProjectStatus.OnHold)
-        .SelectMany(p => p.Videos.Where(v => v.Status == VideoStatus.Exported).Select(v => new VideoToUpload(p, v)))
+        .SelectMany(p => p.Videos.Where(v => v.Status == VideoStatus.ToUpload).Select(v => new VideoToUpload(p, v)))
         .OrderByDescending(v => v.Video.File!.RecordedAt)
         .ToArray();
 

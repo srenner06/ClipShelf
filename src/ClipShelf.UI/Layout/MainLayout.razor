@@ -13,20 +13,11 @@
         <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">Home</MudNavLink>
             <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
-            <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie">Projects</MudNavLink>
-            <MudNavLink Href="@LibraryLinks.Library" Icon="@Icons.Material.Rounded.VideoLibrary">Library</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie" Class="@(IsProjectOpen && IsFromProjects ? Current : null)">Projects</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Games" Icon="@Icons.Material.Rounded.SportsEsports" Class="@(IsProjectOpen && !IsFromProjects ? Current : null)">Games</MudNavLink>
             <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings">Settings</MudNavLink>
         </MudNavMenu>
-        @if (View.LastProject is { } project && !IsProjectOpen)
-        {
-            <a class="shelf-back" href="@LibraryLinks.Project(project.Game, project.Name)">
-                <MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />
-                <span class="shelf-item-text">
-                    <span class="shelf-file">Back to @project.Name</span>
-                    <span class="shelf-file shelf-subtitle">@project.Game</span>
-                </span>
-            </a>
-        }
+        <QuickAccess />
         <TransferPanel />
     </MudDrawer>
     <MudMainContent>
@@ -37,5 +28,9 @@
 </MudLayout>
 
 @code {
-    private bool IsProjectOpen => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath == LibraryLinks.ProjectPage;
+    private const string Current = "shelf-nav-current";
+
+    private bool IsProjectOpen => LibraryLinks.IsProjectPage(Navigation.Uri);
+
+    private bool IsFromProjects => View.LastPage is LibraryLinks.Projects or LibraryLinks.Board;
 }

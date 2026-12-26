@@ -1,4 +1,4 @@
-@if (Disabled || Automatic == ProjectStatus.Uploaded)
+@if (Disabled || Automatic == ProjectStatus.Done)
 {
     <StatusLabel Project="Project.Status" />
 }
@@ -18,7 +18,7 @@ else
                     <StatusLabel Project="status" />
                 </MudMenuItem>
             }
-            <p class="shelf-status-hint">ClipShelf sets Exported once every video has been exported, and Uploaded once every video has a YouTube link.</p>
+            <p class="shelf-status-hint">ClipShelf sets Done once every video is exported, and the ones you want on YouTube have their link.</p>
         </ChildContent>
     </MudMenu>
 }

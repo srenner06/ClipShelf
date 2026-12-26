@@ -1,0 +1,25 @@
+@inject PinStore Pins
+@inject ErrorNotifier Errors
+
+<MudMenu ActivationEvent="MouseEvent.RightClick" PositionAtCursor="true" Dense="true" Class="shelf-card-menu">
+    <ActivatorContent>
+        <div class="shelf-card-area" @oncontextmenu="args => context.OpenAsync(args)">
+            @Card
+            @if (ShowsPin && IsPinned)
+            {
+                <span class="shelf-pin" title="Pinned" role="img" aria-label="Pinned"><MudIcon Icon="@Icons.Material.Rounded.PushPin" Size="Size.Small" /></span>
+            }
+        </div>
+    </ActivatorContent>
+    <ChildContent>
+        <MudMenuItem OnClick="() => Errors.Try(() => Pins.SetPinned(Folder, !IsPinned))">@(IsPinned ? "Unpin" : "Pin")</MudMenuItem>
+    </ChildContent>
+</MudMenu>
+
+@code {
+    [Parameter, EditorRequired] public string Folder { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment Card { get; set; } = null!;
+    [Parameter] public bool ShowsPin { get; set; } = true;
+
+    private bool IsPinned => Pins.IsPinned(Folder);
+}

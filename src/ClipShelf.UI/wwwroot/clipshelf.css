@@ -11,6 +11,16 @@ html, body {
     padding: 0 8px;
 }
 
+.shelf-nav .shelf-nav-current .mud-nav-link,
+.shelf-nav .shelf-nav-current .mud-nav-link .mud-nav-link-icon {
+    color: var(--mud-palette-primary);
+}
+
+.shelf-nav .shelf-nav-current .mud-nav-link {
+    background-color: var(--mud-palette-primary-hover);
+    font-weight: 500;
+}
+
 .shelf-brand {
     padding: 22px 20px 18px;
     color: var(--mud-palette-text-primary);
@@ -501,18 +511,41 @@ html, body {
     flex-direction: column;
 }
 
+.shelf-nav .mud-navmenu,
+.shelf-back,
+.shelf-transfers {
+    flex-shrink: 0;
+}
+
+.shelf-pinned {
+    min-height: 90px;
+    margin-top: 14px;
+    padding: 0 8px;
+    overflow-y: auto;
+}
+
+.shelf-pinned-title {
+    padding: 0 12px 4px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 .shelf-back {
+    margin: 12px 8px 0;
+}
+
+.shelf-quick {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 12px 8px 0;
     padding: 8px 12px;
     border-radius: var(--mud-default-borderradius);
     color: var(--mud-palette-text-secondary);
     font-size: 0.875rem;
 }
 
-.shelf-back:hover {
+.shelf-quick:hover {
     background: var(--mud-palette-action-default-hover);
     color: var(--mud-palette-text-primary);
 }
@@ -567,7 +600,7 @@ html, body {
     margin-top: 8px;
 }
 
-.shelf-library-bar {
+.shelf-games-bar {
     display: grid;
     grid-template-columns: minmax(0, 320px) minmax(0, 420px);
     justify-content: space-between;
@@ -606,6 +639,30 @@ html, body {
 
 .shelf-card:focus-visible {
     outline: none;
+}
+
+.shelf-card-menu {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.shelf-card-area {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.shelf-pin {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    padding: 5px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 65%);
+    color: var(--mud-palette-primary);
+    pointer-events: none;
 }
 
 .shelf-card-name {
@@ -755,6 +812,38 @@ html, body {
 .shelf-hero .shelf-actions {
     gap: 10px;
     margin-top: 18px;
+}
+
+.shelf-hero-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.shelf-youtube {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.85rem;
+}
+
+.shelf-youtube .mud-icon-root {
+    color: #ff5c5c;
+}
+
+button.shelf-youtube:hover,
+button.shelf-youtube:focus-visible {
+    color: var(--mud-palette-text-primary);
+}
+
+button.shelf-youtube:hover .mud-icon-root,
+button.shelf-youtube:focus-visible .mud-icon-root {
+    color: #ff8a8a;
+}
+
+.shelf-no-youtube {
+    width: 26px;
 }
 
 .shelf-status-button {

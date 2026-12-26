@@ -6,7 +6,7 @@
 @inject TransferQueue Transfers
 @inject ErrorNotifier Errors
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" />
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" OnPinned="StateHasChanged" />
 <PageHeader Title="Home" Subtitle="What needs you next">
     @if (_settings.LibraryFolder is not null)
     {
@@ -76,7 +76,7 @@ else
                     </a>
                 </ItemTemplate>
             </HomeList>
-            <HomeList Title="To upload" Items="_overview.VideosToUpload" EmptyText="No exported videos without a YouTube link." MoreLink="@LibraryLinks.Board">
+            <HomeList Title="To upload" Items="_overview.VideosToUpload" EmptyText="Nothing to upload. Switch on Upload to YouTube for a video to see it here." MoreLink="@LibraryLinks.Board">
                 <ItemTemplate Context="item">
                     <a class="shelf-item" href="@LibraryLinks.Project(item.Project.Game, item.Project.Name)">
                         <Picture Name="@item.Video.Name" Image="item.Video.Thumbnail ?? item.Project.Cover" Class="shelf-picture-small" />

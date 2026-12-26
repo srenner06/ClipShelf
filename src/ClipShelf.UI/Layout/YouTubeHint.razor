@@ -1,0 +1,44 @@
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+
+@if (Uploaded.Count == 1)
+{
+    <button type="button" class="shelf-youtube" title="@($"Open {Uploaded[0].Name} on YouTube")" @onclick="() => Open(Uploaded[0])" @onclick:preventDefault="true" @onclick:stopPropagation="true">
+        @Content
+    </button>
+}
+else if (Uploaded.Count > 1)
+{
+    <MudMenu Dense="true" AnchorOrigin="Origin.BottomLeft" Class="shelf-youtube-menu">
+        <ActivatorContent>
+            <button type="button" class="shelf-youtube" title="Choose a video to open on YouTube" aria-haspopup="menu" @onclick="args => context.OpenAsync(args)" @onclick:preventDefault="true" @onclick:stopPropagation="true">
+                @Content
+            </button>
+        </ActivatorContent>
+        <ChildContent>
+            @foreach (var video in Uploaded)
+            {
+                <MudMenuItem @key="video.Name" OnClick="() => Open(video)">@video.Name</MudMenuItem>
+            }
+        </ChildContent>
+    </MudMenu>
+}
+
+@code {
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter] public bool ShowText { get; set; }
+
+    private IReadOnlyList<ProjectVideo> Uploaded => Project.Videos.Where(v => v.YouTubeUri is not null).ToArray();
+
+    private RenderFragment Content => @<text>
+        <MudIcon Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" />
+        @if (ShowText)
+        {
+            <span>@Text</span>
+        }
+    </text>;
+
+    private string Text => Uploaded.Count == Project.Videos.Count ? "On YouTube" : $"{Uploaded.Count} of {Project.Videos.Count} videos on YouTube";
+
+    private void Open(ProjectVideo video) => Errors.Try(() => Desktop.OpenLink(video.YouTubeUri!));
+}

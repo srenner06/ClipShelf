@@ -1,12 +1,12 @@
-@page "/library"
+@page "/games"
 @inject SettingsStore SettingsStore
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ErrorNotifier Errors
 @inject LibraryView View
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" />
-<PageHeader Title="Library" Subtitle="Your games and what you made of them" />
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" />
+<PageHeader Title="Games" Subtitle="Each game with its projects" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -18,7 +18,7 @@ else if (_error is not null)
 }
 else if (_games is not null)
 {
-    <div class="shelf-library-bar">
+    <div class="shelf-games-bar">
         <MudTextField @bind-Value="_search" Immediate="true" Label="Search games" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
         <form class="shelf-new" @onsubmit="CreateAsync">
             <MudTextField @bind-Value="_name"
@@ -53,11 +53,15 @@ else if (_games is not null)
         <div class="shelf-grid shelf-grid-games">
             @foreach (var game in Found)
             {
-                <a class="shelf-card" @key="game.Name" href="@LibraryLinks.Game(game.Name)">
-                    <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-game" />
-                    <span class="shelf-card-name" title="@game.Name">@game.Name</span>
-                    <span class="shelf-card-info">@Format.Count(game.Projects, "project")@(game.UnsortedClips > 0 ? $" · {game.UnsortedClips} unsorted" : "")</span>
-                </a>
+                <PinMenu @key="game.Name" Folder="@game.Folder">
+                    <Card>
+                        <a class="shelf-card" href="@LibraryLinks.Game(game.Name)">
+                            <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-game" />
+                            <span class="shelf-card-name" title="@game.Name">@game.Name</span>
+                            <span class="shelf-card-info">@Format.Count(game.Projects, "project")@(game.UnsortedClips > 0 ? $" · {game.UnsortedClips} unsorted" : "")</span>
+                        </a>
+                    </Card>
+                </PinMenu>
             }
         </div>
     }
@@ -77,7 +81,7 @@ else if (_games is not null)
 
     protected override Task OnInitializedAsync()
     {
-        View.LastPage = LibraryLinks.Library;
+        View.LastPage = LibraryLinks.Games;
         return LoadAsync();
     }
 

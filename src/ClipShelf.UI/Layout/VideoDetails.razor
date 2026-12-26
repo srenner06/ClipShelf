@@ -25,25 +25,32 @@
         <p class="shelf-hint">Not exported yet. Export it from your video editor into the project folder as "@Video.Name", or rename the export here.</p>
     }
 
-    <div class="shelf-field">
-        <MudTextField Value="_title" ValueChanged="(string value) => { _title = value; return SaveAsync(); }" Label="YouTube title" Counter="100" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
-        <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy" Size="Size.Small" Disabled="_title.Length == 0" OnClick="@(() => Copy(_title, "Title"))" aria-label="Copy title" />
-    </div>
-    <div class="shelf-field">
-        <MudTextField Value="_description" ValueChanged="(string value) => { _description = value; return SaveAsync(); }" Label="YouTube description" Lines="4" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
-        <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy" Size="Size.Small" Disabled="_description.Length == 0" OnClick="@(() => Copy(_description, "Description"))" aria-label="Copy description" />
-    </div>
-    <div class="shelf-field">
-        <MudTextField Value="_link" ValueChanged="(string value) => { _link = value; return SaveAsync(); }" Label="YouTube link" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="This isn't a YouTube link." HelperText="Paste it after uploading. The video then counts as uploaded." />
-        @if (YouTubeLink.Parse(_link) is { } link)
-        {
-            <MudIconButton Icon="@Icons.Material.Rounded.OpenInNew" Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" aria-label="Open on YouTube" />
-        }
-        else
-        {
-            <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(UploadPage))">Upload page</MudButton>
-        }
-    </div>
+    @if (Video.Status != VideoStatus.Uploaded)
+    {
+        <MudSwitch T="bool" Value="Video.Data.UploadToYouTube" ValueChanged="SetUploadAsync" Disabled="Disabled" Color="Color.Primary" Size="Size.Small">Upload to YouTube</MudSwitch>
+    }
+    @if (Video.Data.UploadToYouTube || Video.Status == VideoStatus.Uploaded)
+    {
+        <div class="shelf-field">
+            <MudTextField Value="_title" ValueChanged="(string value) => { _title = value; return SaveAsync(); }" Label="YouTube title" Counter="100" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
+            <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy" Size="Size.Small" Disabled="_title.Length == 0" OnClick="@(() => Copy(_title, "Title"))" aria-label="Copy title" />
+        </div>
+        <div class="shelf-field">
+            <MudTextField Value="_description" ValueChanged="(string value) => { _description = value; return SaveAsync(); }" Label="YouTube description" Lines="4" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
+            <MudIconButton Icon="@Icons.Material.Rounded.ContentCopy" Size="Size.Small" Disabled="_description.Length == 0" OnClick="@(() => Copy(_description, "Description"))" aria-label="Copy description" />
+        </div>
+        <div class="shelf-field">
+            <MudTextField Value="_link" ValueChanged="(string value) => { _link = value; return SaveAsync(); }" Label="YouTube link" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="This isn't a YouTube link." HelperText="Paste it after uploading. The video then counts as uploaded." />
+            @if (YouTubeLink.Parse(_link) is { } link)
+            {
+                <MudIconButton Icon="@Icons.Material.Rounded.OpenInNew" Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" aria-label="Open on YouTube" />
+            }
+            else
+            {
+                <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(UploadPage))">Upload page</MudButton>
+            }
+        </div>
+    }
 </section>
 
 @code {
@@ -83,6 +90,12 @@
         var link = LinkIsWrong ? Video.Data.YouTubeUrl : _link;
         if (await Errors.TryAsync(() => Task.Run(() => ProjectEditor.UpdateVideo(Project, Video, _title, _description, link))))
             await OnSaved.InvokeAsync();
+    }
+
+    private async Task SetUploadAsync(bool uploadToYouTube)
+    {
+        await Errors.TryAsync(() => Task.Run(() => ProjectEditor.SetUploadToYouTube(Project, Video, uploadToYouTube)));
+        await OnSaved.InvokeAsync();
     }
 
     private async Task RenameAsync()

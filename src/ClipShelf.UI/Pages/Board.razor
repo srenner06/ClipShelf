@@ -1,8 +1,9 @@
 @page "/projects/board"
 @inject SettingsStore SettingsStore
 @inject LibraryView View
+@inject PinStore Pins
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
 <PageHeader Title="Projects" Subtitle="The projects of all your games by status">
     <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
 </PageHeader>
@@ -47,7 +48,7 @@ else if (_projects is not null)
     <div class="shelf-board">
         @foreach (var status in Columns)
         {
-            var projects = Found.Where(p => p.Status == status).OrderByDescending(p => p.LastUsed).ToList();
+            var projects = Found.Where(p => p.Status == status).OrderByDescending(p => Pins.IsPinned(p.Folder)).ThenByDescending(p => p.LastUsed).ToList();
             <section class="shelf-board-column" @key="status">
                 <h2><StatusLabel Project="status" /> <span>@projects.Count</span></h2>
                 @foreach (var project in projects)
