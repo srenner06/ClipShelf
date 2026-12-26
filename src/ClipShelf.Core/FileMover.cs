@@ -20,83 +20,94 @@ public sealed class FileMover
         _isSameDrive = isSameDrive;
     }
 
-    public async Task MoveAsync(string source, string target, Action<double> reportProgress, CancellationToken cancellationToken)
+    public async Task MoveAsync(string sourcePath, string targetPath, Action<double> reportProgress, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (!File.Exists(source))
+        if (!File.Exists(sourcePath))
             throw new IOException("It is no longer there.");
 
-        if (File.Exists(target))
+        if (File.Exists(targetPath))
             throw new IOException("A file with that name already exists there.");
 
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
 
-        if (_isSameDrive(source, target))
-            File.Move(source, target);
+        if (_isSameDrive(sourcePath, targetPath))
+            File.Move(sourcePath, targetPath);
         else
-            await CopyAndDeleteAsync(source, target, reportProgress, cancellationToken);
+            await CopyAndDeleteAsync(sourcePath, targetPath, reportProgress, cancellationToken);
     }
 
     public static void DeleteLeftovers(ClipShelfSettings settings)
     {
-        if (settings.LibraryFolder is { } library)
-            DeleteLeftovers(library, settings.InboxFolderName);
+        if (settings.LibraryFolder is { } libraryFolder)
+        {
+            DeleteLeftovers(libraryFolder, settings.InboxFolderName);
+            if (Directory.Exists(libraryFolder))
+            {
+                foreach (var gameFolder in Directory.EnumerateDirectories(libraryFolder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
+                    DeleteLeftovers(Path.Combine(gameFolder, settings.ProjectsFolderName), settings.FootageFolderName);
+            }
+        }
 
-        if (settings.OtherUnusedFolder is { } unused)
-            DeleteLeftovers(unused, "");
+        if (settings.OtherUnusedFolder is { } unusedFolder)
+            DeleteLeftovers(unusedFolder, "");
+
+        if (settings.ArchiveFolder is { } archiveFolder)
+            DeleteLeftovers(archiveFolder, "");
     }
 
-    private static void DeleteLeftovers(string folder, string subfolder)
+    private static void DeleteLeftovers(string parentFolder, string clipsFolderName)
     {
-        if (!Directory.Exists(folder))
+        if (!Directory.Exists(parentFolder))
             return;
 
         var options = new EnumerationOptions { IgnoreInaccessible = true };
-        foreach (var gameFolder in Directory.EnumerateDirectories(folder, "*", options))
+        foreach (var childFolder in Directory.EnumerateDirectories(parentFolder, "*", options))
         {
-            var leftovers = Path.Combine(gameFolder, subfolder);
-            if (!Directory.Exists(leftovers))
+            var clipsFolder = Path.Combine(childFolder, clipsFolderName);
+            if (!Directory.Exists(clipsFolder))
                 continue;
 
-            foreach (var file in Directory.EnumerateFiles(leftovers, "*" + PartialExtension, options))
-                TryDelete(file);
+            foreach (var leftover in Directory.EnumerateFiles(clipsFolder, "*" + PartialExtension, options))
+                TryDelete(leftover);
         }
     }
 
-    private static bool IsSameDrive(string source, string target) =>
-        string.Equals(Path.GetPathRoot(Path.GetFullPath(source)), Path.GetPathRoot(Path.GetFullPath(target)), StringComparison.OrdinalIgnoreCase);
+    private static bool IsSameDrive(string firstPath, string secondPath) =>
+        string.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)), StringComparison.OrdinalIgnoreCase);
 
-    private static async Task CopyAndDeleteAsync(string source, string target, Action<double> reportProgress, CancellationToken cancellationToken)
+    private static async Task CopyAndDeleteAsync(string sourcePath, string targetPath, Action<double> reportProgress, CancellationToken cancellationToken)
     {
-        var partial = target + PartialExtension;
+        var partialPath = targetPath + PartialExtension;
         try
         {
-            await using (var input = Open(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            await using (var input = Open(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
             {
-                var sourceHash = await CopyAsync(input, partial, reportProgress, cancellationToken);
+                var sourceHash = await CopyAsync(input, partialPath, reportProgress, cancellationToken);
                 reportProgress(0.5);
 
-                var copyHash = await HashAsync(partial, reportProgress, cancellationToken);
+                var copyHash = await HashAsync(partialPath, reportProgress, cancellationToken);
                 if (!sourceHash.SequenceEqual(copyHash))
                     throw new IOException("The copy was damaged on the way.");
 
-                File.SetLastWriteTimeUtc(partial, File.GetLastWriteTimeUtc(source));
-                File.Move(partial, target);
+                File.SetCreationTimeUtc(partialPath, File.GetCreationTimeUtc(sourcePath));
+                File.SetLastWriteTimeUtc(partialPath, File.GetLastWriteTimeUtc(sourcePath));
+                File.Move(partialPath, targetPath);
             }
 
-            DeleteSource(source, target);
+            DeleteOriginal(sourcePath, targetPath);
         }
         catch
         {
-            TryDelete(partial);
+            TryDelete(partialPath);
             throw;
         }
     }
 
-    private static async Task<byte[]> CopyAsync(FileStream input, string partial, Action<double> reportProgress, CancellationToken cancellationToken)
+    private static async Task<byte[]> CopyAsync(FileStream input, string outputPath, Action<double> reportProgress, CancellationToken cancellationToken)
     {
-        await using var output = Open(partial, FileMode.Create, FileAccess.Write, FileShare.None);
+        await using var output = Open(outputPath, FileMode.Create, FileAccess.Write, FileShare.None);
         output.SetLength(input.Length);
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -132,28 +143,28 @@ public sealed class FileMover
     private static FileStream Open(string path, FileMode mode, FileAccess access, FileShare share) =>
         new(path, mode, access, share, bufferSize: 0, FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-    private static void DeleteSource(string source, string target)
+    private static void DeleteOriginal(string originalPath, string copyPath)
     {
         try
         {
-            File.Delete(source);
+            File.Delete(originalPath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DeleteCopyIfOriginalIsThere(source, target);
+            DeleteCopyIfOriginalIsThere(originalPath, copyPath);
             throw;
         }
 
-        if (DeleteCopyIfOriginalIsThere(source, target))
+        if (DeleteCopyIfOriginalIsThere(originalPath, copyPath))
             throw new UnauthorizedAccessException("The original could not be removed.");
     }
 
-    private static bool DeleteCopyIfOriginalIsThere(string source, string target)
+    private static bool DeleteCopyIfOriginalIsThere(string originalPath, string copyPath)
     {
         try
         {
-            using var original = Open(source, FileMode.Open, FileAccess.Read, FileShare.Read);
-            TryDelete(target);
+            using var original = Open(originalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            TryDelete(copyPath);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

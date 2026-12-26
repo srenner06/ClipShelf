@@ -22,11 +22,11 @@ public sealed class ErrorNotifier
 
     public void Show(Transfer transfer) => Show(transfer.Error ?? "", transfer.IsBlocked, true, null);
 
-    private void Show(string message, bool isBlocked, bool stay, string? key)
+    private void Show(string message, bool isBlocked, bool staysOpen, string? key)
     {
         if (!isBlocked)
         {
-            _snackbar.Add(message, Severity.Error, options => options.RequireInteraction = stay, key);
+            _snackbar.Add(message, Severity.Error, options => options.RequireInteraction = staysOpen, key);
             return;
         }
 

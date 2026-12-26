@@ -1,0 +1,94 @@
+@implements IDisposable
+@inject FootageArchive Archive
+@inject TransferQueue Transfers
+@inject IDesktop Desktop
+@inject IDialogService Dialogs
+@inject ErrorNotifier Errors
+@inject ISnackbar Snackbar
+
+@if (Project.ArchivedFootage.Count > 0)
+{
+    <h3 class="shelf-list-title">Archived</h3>
+    <ul class="shelf-list">
+        @foreach (var clip in _clips)
+        {
+            var isMoving = Transfers.Contains(clip.FullPath);
+            <li @key="clip.FullPath">
+                <div class="shelf-item shelf-item-static">
+                    <MudIcon Icon="@Icons.Material.Rounded.Archive" />
+                    <span class="shelf-item-text">
+                        <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
+                        <span class="shelf-file shelf-subtitle">@Path.GetDirectoryName(clip.FullPath)</span>
+                    </span>
+                    <span class="shelf-size">@(isMoving ? "Bringing back…" : _isChecking ? "Checking…" : clip.SizeInBytes is { } size ? Format.FileSize(size) : "Not found")</span>
+                </div>
+                <MudIconButton Icon="@Icons.Material.Rounded.OpenInNew" Size="Size.Small" Disabled="isMoving || !clip.IsAvailable" OnClick="() => Errors.Try(() => Desktop.OpenWithDefaultApp(clip.FullPath))" title="Open in player" aria-label="@($"Open {clip.FileName} in your player")" />
+                <MudIconButton Icon="@Icons.Material.Rounded.Unarchive" Size="Size.Small" Disabled="isMoving || !clip.IsAvailable || Disabled" OnClick="() => BringBackAsync(clip)" title="Bring back" aria-label="@($"Bring {clip.FileName} back")" />
+                <MudIconButton Icon="@Icons.Material.Rounded.LinkOff" Size="Size.Small" Disabled="isMoving || Disabled" OnClick="() => UnlinkAsync(clip)" title="Remove from project" aria-label="@($"Remove {clip.FileName} from the project")" />
+            </li>
+        }
+    </ul>
+    @if (!_isChecking && _clips.Any(c => !c.IsAvailable))
+    {
+        <p class="shelf-hint">Some recordings weren't found. Check that their drive is connected, or whether they were moved or renamed.</p>
+    }
+}
+
+@code {
+    private Project? _checkedProject;
+    private IReadOnlyList<ArchivedClip> _clips = [];
+    private bool _isChecking;
+
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter, EditorRequired] public ClipShelfSettings Settings { get; set; } = null!;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override void OnInitialized() => Transfers.Finished += OnTransferFinished;
+
+    public void Dispose() => Transfers.Finished -= OnTransferFinished;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(_checkedProject, Project))
+            return;
+
+        var project = Project;
+        _checkedProject = project;
+        _clips = project.ArchivedFootage.Select(p => _clips.FirstOrDefault(c => c.FullPath == p) ?? new ArchivedClip(p, null)).ToArray();
+        _isChecking = _clips.Any(c => !c.IsAvailable);
+
+        var clips = await Task.Run(() => FootageArchive.GetClips(project));
+        if (!ReferenceEquals(_checkedProject, project))
+            return;
+
+        _clips = clips;
+        _isChecking = false;
+    }
+
+    private void OnTransferFinished(Transfer transfer)
+    {
+        if (FootageArchive.IsPartOf(transfer, Project))
+            _ = InvokeAsync(OnChanged.InvokeAsync);
+    }
+
+    private async Task BringBackAsync(ArchivedClip clip)
+    {
+        if (await Dialogs.ShowMessageBoxAsync("Bring this recording back?", $"{clip.FileName} moves from {Path.GetDirectoryName(clip.FullPath)} into this project's footage. If your video editor uses it from there, you have to relink it.", "Bring back", cancelText: "Cancel") != true)
+            return;
+
+        if (await Errors.TryAsync(() => Task.Run(() => Archive.BringBack(Settings, Project, clip))))
+            Snackbar.Add("Bringing it back in the background", Severity.Success);
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task UnlinkAsync(ArchivedClip clip)
+    {
+        if (await Dialogs.ShowMessageBoxAsync("Remove from this project?", $"ClipShelf forgets that {clip.FileName} belongs to this project. The recording itself stays where it is.", "Remove", cancelText: "Cancel") != true)
+            return;
+
+        await Errors.TryAsync(() => Task.Run(() => FootageArchive.Unlink(Project, clip)));
+        await OnChanged.InvokeAsync();
+    }
+}

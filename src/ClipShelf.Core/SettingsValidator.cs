@@ -2,6 +2,8 @@ namespace ClipShelf.Core;
 
 public static class SettingsValidator
 {
+    private const string OutsideLibrary = "Choose a folder outside your recordings folder.";
+
     public static string? GetFolderNameError(ClipShelfSettings settings)
     {
         var names = new[] { settings.InboxFolderName, settings.ProjectsFolderName, settings.FootageFolderName };
@@ -19,6 +21,12 @@ public static class SettingsValidator
         _ => null,
     };
 
+    public static string? GetArchiveFolderError(ClipShelfSettings settings) =>
+        settings.ArchiveFolder is { } folder && IsInLibrary(settings, folder) ? OutsideLibrary : null;
+
+    internal static bool IsInLibrary(ClipShelfSettings settings, string path) =>
+        settings.LibraryFolder is { } library && IsSameOrInside(path, library);
+
     private static string? GetGameFolderError(ClipShelfSettings settings) =>
         ItemName.GetError(settings.UnusedFolderName)
         ?? (IsSameName(settings.UnusedFolderName, settings.InboxFolderName) || IsSameName(settings.UnusedFolderName, settings.ProjectsFolderName)
@@ -30,16 +38,14 @@ public static class SettingsValidator
         if (string.IsNullOrWhiteSpace(settings.OtherUnusedFolder))
             return "Choose a folder for unused clips.";
 
-        return settings.LibraryFolder is { } library && IsSameOrInside(settings.OtherUnusedFolder, library)
-            ? "Choose a folder outside your recordings folder."
-            : null;
+        return IsInLibrary(settings, settings.OtherUnusedFolder) ? OutsideLibrary : null;
     }
 
     private static bool IsSameName(string first, string second) => first.Trim().Equals(second.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsSameOrInside(string folder, string parent)
+    internal static bool IsSameOrInside(string path, string folder)
     {
-        var relative = Path.GetRelativePath(parent, folder);
+        var relative = Path.GetRelativePath(folder, path);
         return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 }

@@ -16,7 +16,7 @@ public static class ProjectLibrary
         if (!Directory.Exists(folder))
             throw new SortException($"{name} is no longer there. It may have been moved or renamed.");
 
-        var footage = Path.Combine(folder, settings.FootageFolderName);
+        var footageFolder = Path.Combine(folder, settings.FootageFolderName);
         var data = new ProjectData();
         string? error = null;
         try
@@ -35,8 +35,8 @@ public static class ProjectLibrary
             CoverStore.Find(folder),
             data,
             GetVideos(folder, game, data),
-            MediaFiles.FindRecordings(footage, game),
-            FolderActivity.GetLastUsed(folder, footage),
+            MediaFiles.FindRecordings(footageFolder, game),
+            FolderActivity.GetLastUsed(folder, footageFolder),
             error);
     }
 
@@ -72,8 +72,8 @@ public static class ProjectLibrary
     private static IReadOnlyList<ProjectVideo> GetVideos(string folder, string game, ProjectData data)
     {
         var files = new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true }).ToList();
-        var exports = ByName(files.Where(MediaFiles.IsVideo));
-        var images = ByName(files.Where(MediaFiles.IsImage));
+        var exports = ToDictionaryByName(files.Where(MediaFiles.IsVideo));
+        var images = ToDictionaryByName(files.Where(MediaFiles.IsImage));
 
         var planned = data.Videos.DistinctBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ToList();
         var others = exports.Keys
@@ -90,7 +90,7 @@ public static class ProjectLibrary
             .ToArray();
     }
 
-    private static Dictionary<string, FileInfo> ByName(IEnumerable<FileInfo> files) =>
+    private static Dictionary<string, FileInfo> ToDictionaryByName(IEnumerable<FileInfo> files) =>
         files
             .GroupBy(f => Path.GetFileNameWithoutExtension(f.Name), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.MaxBy(f => f.LastWriteTimeUtc)!, StringComparer.OrdinalIgnoreCase);

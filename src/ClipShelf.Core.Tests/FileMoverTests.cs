@@ -35,13 +35,16 @@ public sealed class FileMoverTests : IDisposable
     public async Task Copies_to_another_drive_and_removes_the_original()
     {
         var date = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var created = date.AddHours(-1);
         File.SetLastWriteTimeUtc(_source, date);
+        File.SetCreationTimeUtc(_source, created);
         var progress = new List<double>();
 
         await MoveAsync(progress.Add);
 
         Assert.Equal(_content, File.ReadAllBytes(_target));
         Assert.Equal(date, File.GetLastWriteTimeUtc(_target));
+        Assert.Equal(created, File.GetCreationTimeUtc(_target));
         Assert.False(File.Exists(_source));
         Assert.False(File.Exists(Partial));
         Assert.Equal(progress.Order(), progress);

@@ -115,18 +115,18 @@ public sealed class ClipSorter
         ThrowIfAny(failures, $"{moved} of {recordings.Count} clips were moved.", recordings.Count);
     }
 
-    private static void ThrowIfAny(List<SortException> failures, string summary, int total)
+    private static void ThrowIfAny(List<SortException> failures, string summary, int clipCount)
     {
         if (failures.Count == 0)
             return;
 
-        var first = failures.First();
-        throw total == 1 ? first : new SortException($"{summary} {first.Message}", first) { IsBlocked = failures.Any(f => f.IsBlocked) };
+        var firstFailure = failures.First();
+        throw clipCount == 1 ? firstFailure : new SortException($"{summary} {firstFailure.Message}", firstFailure) { IsBlocked = failures.Any(f => f.IsBlocked) };
     }
 
     private void Recycle(Recording recording, Guid batch)
     {
-        EnsureFinished(recording.FullPath);
+        _transfers.EnsureCanMove(recording.FullPath);
 
         var recycledPath = Run(recording.FullPath, () => _recycleBin.Recycle(recording.FullPath));
         Remember(new SortedClip(batch, recording.FullPath, recycledPath, [], IsRecycled: true));
@@ -142,7 +142,7 @@ public sealed class ClipSorter
             if (transfer.State != TransferState.Completed)
                 return new UndoneClip(clip.OriginalPath, IsBack: true);
 
-            EnsureOtherFolderIsThere(Path.GetDirectoryName(Path.GetDirectoryName(clip.CurrentPath))!);
+            TransferQueue.EnsureFolderIsThere(Path.GetDirectoryName(Path.GetDirectoryName(clip.CurrentPath))!);
         }
 
         if (!File.Exists(clip.CurrentPath))
@@ -201,12 +201,12 @@ public sealed class ClipSorter
         if (SettingsValidator.GetUnusedFolderError(settings) is { } error)
             throw new SortException(error);
 
-        EnsureFinished(recording.FullPath);
-        EnsureOtherFolderIsThere(settings.OtherUnusedFolder!);
+        _transfers.EnsureCanMove(recording.FullPath);
+        TransferQueue.EnsureFolderIsThere(settings.OtherUnusedFolder!);
 
         var folder = Path.Combine(settings.OtherUnusedFolder!, recording.Game);
         var target = Path.Combine(folder, recording.FileName);
-        EnsureFree(target);
+        _transfers.EnsureFree(target);
 
         SortedClip? clip = null;
         var transfer = new Transfer(recording.FullPath, target, isUndo: false, t =>
@@ -223,24 +223,12 @@ public sealed class ClipSorter
         _transfers.Add(transfer);
     }
 
-    private static void EnsureOtherFolderIsThere(string folder)
-    {
-        if (!Directory.Exists(folder))
-            throw new SortException($"{folder} can't be reached. Check that the drive is connected.");
-    }
-
-    private void EnsureFree(string target)
-    {
-        if (File.Exists(target) || _transfers.Contains(target))
-            throw new SortException($"{Path.GetFileName(target)} already exists there. Nothing was moved.");
-    }
-
     private void MoveTo(Recording recording, Guid batch, IReadOnlyList<string> folders)
     {
-        EnsureFinished(recording.FullPath);
+        _transfers.EnsureCanMove(recording.FullPath);
 
         var target = Path.Combine(folders.Last(), recording.FileName);
-        EnsureFree(target);
+        _transfers.EnsureFree(target);
 
         var createdFolders = folders.Where(f => !Directory.Exists(f)).ToArray();
         try
@@ -259,25 +247,6 @@ public sealed class ClipSorter
         }
 
         Remember(new SortedClip(batch, recording.FullPath, target, createdFolders));
-    }
-
-    private void EnsureFinished(string path)
-    {
-        if (_transfers.Contains(path))
-            throw new SortException($"{Path.GetFileName(path)} is already being moved.");
-
-        try
-        {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            throw new SortException($"{Path.GetFileName(path)} is no longer there. Refresh the list.", ex);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            throw new SortException($"{Path.GetFileName(path)} is in use. If it is still recording, stop the recording first.", ex);
-        }
     }
 
     private static string Run(string path, Func<string> action)

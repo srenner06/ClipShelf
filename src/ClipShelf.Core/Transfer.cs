@@ -6,21 +6,21 @@ public sealed class Transfer
     private readonly CancellationTokenSource _cancellation = new();
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public Transfer(string source, string target, bool isUndo, Action<Transfer> onFinished)
+    public Transfer(string sourcePath, string targetPath, bool isUndo, Action<Transfer> onFinished)
     {
-        Source = source;
-        Target = target;
+        SourcePath = sourcePath;
+        TargetPath = targetPath;
         IsUndo = isUndo;
         _onFinished = onFinished;
     }
 
-    public string Source { get; }
+    public string SourcePath { get; }
 
-    public string Target { get; }
+    public string TargetPath { get; }
 
     public bool IsUndo { get; }
 
-    public string FileName => Path.GetFileName(Source);
+    public string FileName => Path.GetFileName(SourcePath);
 
     public TransferState State { get; internal set; }
 

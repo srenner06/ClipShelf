@@ -20,12 +20,12 @@ public static class MomentStore
 
     private static MomentData Load(string gameFolder)
     {
-        var file = Path.Combine(gameFolder, FileName);
-        var data = JsonFile.Load<MomentData>(file) ?? new MomentData();
+        var path = Path.Combine(gameFolder, FileName);
+        var data = JsonFile.Load<MomentData>(path) ?? new MomentData();
         if (data.Clips.Values.Any(moments => moments is null || moments.Contains(null!)))
-            throw JsonFile.Damaged(file);
+            throw JsonFile.Damaged(path);
 
-        return data.Version > MomentData.CurrentVersion ? throw JsonFile.Newer(file) : data;
+        return data.Version > MomentData.CurrentVersion ? throw JsonFile.Newer(path) : data;
     }
 
     private static IReadOnlyList<Moment> Find(MomentData data, string clipName) => data.Clips.GetValueOrDefault(clipName, []);

@@ -1030,6 +1030,10 @@ html, body {
     font-size: 0.85rem;
 }
 
+.mud-dialog-content {
+    overflow-wrap: anywhere;
+}
+
 .shelf-steps {
     margin: 0 0 12px;
     padding-left: 20px;
@@ -1110,6 +1114,19 @@ html, body {
     background: var(--mud-palette-action-default-hover);
 }
 
+.shelf-item-static:hover,
+.shelf-item:disabled {
+    background: none;
+    cursor: default;
+}
+
+.shelf-list-title {
+    margin: 16px 0 4px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
 .shelf-item:focus-visible {
     outline: 2px solid var(--mud-palette-primary);
     outline-offset: -2px;
@@ -1170,7 +1187,8 @@ html, body {
 }
 
 .shelf-option {
-    align-self: stretch;
+    align-self: flex-start;
+    width: calc(100% - 42px);
     margin: 0 0 8px 42px;
 }
 

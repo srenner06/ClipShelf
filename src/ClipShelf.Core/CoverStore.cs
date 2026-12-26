@@ -25,17 +25,17 @@ public sealed class CoverStore
             throw new SortException(TooLargeMessage);
 
         var extension = GetExtension(image) ?? throw new SortException("This file isn't a JPG, PNG or WebP picture.");
-        var target = Path.Combine(folder, FileName + extension);
-        var temporary = target + ".tmp";
+        var picturePath = Path.Combine(folder, FileName + extension);
+        var temporaryPath = picturePath + ".tmp";
         try
         {
-            File.WriteAllBytes(temporary, image);
+            File.WriteAllBytes(temporaryPath, image);
             RecycleOld(folder);
-            File.Move(temporary, target);
+            File.Move(temporaryPath, picturePath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            FileMover.TryDelete(temporary);
+            FileMover.TryDelete(temporaryPath);
             throw FileError.ToSortException("The picture could not be saved", ex);
         }
     }

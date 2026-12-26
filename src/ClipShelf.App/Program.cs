@@ -20,6 +20,7 @@ internal static class Program
         services.AddSingleton<WebViewMediaSource>();
         services.AddSingleton<IMediaSource>(p => p.GetRequiredService<WebViewMediaSource>());
         services.AddSingleton<IProgramPicker, WindowsProgramPicker>();
+        services.AddSingleton<IVideoPicker, WindowsVideoPicker>();
         services.AddSingleton<IImagePicker, WindowsImagePicker>();
         services.AddSingleton<IDesktop, WindowsDesktop>();
         services.AddSingleton<IVideoInfo, WindowsVideoInfo>();

@@ -35,5 +35,5 @@ public sealed class DaVinciCommandTests
     [InlineData(144d, null)]
     [InlineData(null, null)]
     public void Uses_a_frame_rate_that_DaVinci_offers(double? clip, string? expected) =>
-        Assert.Equal(expected, DaVinciCommand.GetFrameRate(clip));
+        Assert.Equal(expected, DaVinciCommand.FindSupportedFrameRate(clip));
 }

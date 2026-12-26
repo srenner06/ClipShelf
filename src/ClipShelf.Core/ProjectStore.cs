@@ -8,12 +8,12 @@ public static class ProjectStore
 
     public static ProjectData Load(string projectFolder)
     {
-        var file = Path.Combine(projectFolder, FileName);
-        var data = JsonFile.Load<ProjectData>(file) ?? new ProjectData();
-        if (data.Tags.Contains(null!) || data.Videos.Contains(null!))
-            throw JsonFile.Damaged(file);
+        var path = Path.Combine(projectFolder, FileName);
+        var data = JsonFile.Load<ProjectData>(path) ?? new ProjectData();
+        if (data.Tags.Contains(null!) || data.ArchivedFootage.Contains(null!) || data.Videos.Contains(null!))
+            throw JsonFile.Damaged(path);
 
-        return data.Version > ProjectData.CurrentVersion ? throw JsonFile.Newer(file) : data;
+        return data.Version > ProjectData.CurrentVersion ? throw JsonFile.Newer(path) : data;
     }
 
     public static void Update(string projectFolder, Func<ProjectData, ProjectData> change)

@@ -44,14 +44,14 @@ internal sealed class WindowsImagePicker : IImagePicker
         }
     }
 
-    private static byte[] Read(string file)
+    private static byte[] Read(string path)
     {
         try
         {
-            if (new FileInfo(file).Length > CoverStore.MaxSizeInBytes)
+            if (new FileInfo(path).Length > CoverStore.MaxSizeInBytes)
                 throw new SortException(CoverStore.TooLargeMessage);
 
-            return File.ReadAllBytes(file);
+            return File.ReadAllBytes(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

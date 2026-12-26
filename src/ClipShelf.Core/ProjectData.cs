@@ -17,6 +17,8 @@ public sealed record ProjectData
 
     public IReadOnlyList<VideoData> Videos { get; init; } = [];
 
+    public IReadOnlyList<string> ArchivedFootage { get; init; } = [];
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Other { get; init; }
 }

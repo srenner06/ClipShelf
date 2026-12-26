@@ -12,7 +12,7 @@
         </ol>
         @if (Project.Footage.Count == 0)
         {
-            <p class="shelf-hint">This project has no footage yet. Sort its clips first if you want them added too.</p>
+            <p class="shelf-hint">@(Project.ArchivedFootage.Count > 0 ? "Archived recordings aren't added. Bring them back first if you want them in the project." : "This project has no footage yet. Sort its clips first if you want them added too.")</p>
         }
         else if (_frameRate is null)
         {
@@ -37,7 +37,7 @@
     protected override void OnInitialized()
     {
         if (DaVinciCommand.GetClips(Project).FirstOrDefault() is { } clip)
-            _frameRate = DaVinciCommand.GetFrameRate(VideoInfo.GetFrameRate(clip.FullPath));
+            _frameRate = DaVinciCommand.FindSupportedFrameRate(VideoInfo.GetFrameRate(clip.FullPath));
     }
 
     private void Copy() => _isCopied = Errors.Try(() => Desktop.CopyText(DaVinciCommand.Create(Project, _frameRate)));

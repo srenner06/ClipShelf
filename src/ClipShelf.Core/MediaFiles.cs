@@ -16,6 +16,8 @@ public static class MediaFiles
         ".jpg", ".jpeg", ".png", ".webp",
     };
 
+    public static string VideoPattern => string.Join(';', VideoExtensions.Select(e => "*" + e));
+
     public static bool IsVideo(FileInfo file) => VideoExtensions.Contains(file.Extension);
 
     public static bool IsImage(FileInfo file) => ImageExtensions.Contains(file.Extension);

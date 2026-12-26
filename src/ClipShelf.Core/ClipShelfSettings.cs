@@ -16,6 +16,8 @@ public sealed record ClipShelfSettings
 
     public string? OtherUnusedFolder { get; init; }
 
+    public string? ArchiveFolder { get; init; }
+
     public string? VideoEditorPath { get; init; }
 
     public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;

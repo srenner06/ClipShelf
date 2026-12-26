@@ -7,22 +7,22 @@ public sealed class SettingsStore
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private readonly string _dataFolder;
-    private readonly string _file;
+    private readonly string _settingsPath;
 
     public SettingsStore(string dataFolder)
     {
         _dataFolder = dataFolder;
-        _file = Path.Combine(dataFolder, "settings.json");
+        _settingsPath = Path.Combine(dataFolder, "settings.json");
     }
 
     public ClipShelfSettings Load()
     {
-        if (!File.Exists(_file))
+        if (!File.Exists(_settingsPath))
             return new ClipShelfSettings();
 
         try
         {
-            return JsonSerializer.Deserialize<ClipShelfSettings>(File.ReadAllText(_file)) ?? new ClipShelfSettings();
+            return JsonSerializer.Deserialize<ClipShelfSettings>(File.ReadAllText(_settingsPath)) ?? new ClipShelfSettings();
         }
         catch (JsonException)
         {
@@ -34,8 +34,8 @@ public sealed class SettingsStore
     {
         Directory.CreateDirectory(_dataFolder);
 
-        var temporary = _file + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(settings, JsonOptions));
-        File.Move(temporary, _file, overwrite: true);
+        var temporaryPath = _settingsPath + ".tmp";
+        File.WriteAllText(temporaryPath, JsonSerializer.Serialize(settings, JsonOptions));
+        File.Move(temporaryPath, _settingsPath, overwrite: true);
     }
 }

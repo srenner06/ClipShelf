@@ -12,33 +12,33 @@ internal static class JsonFile
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static T? Load<T>(string file)
+    public static T? Load<T>(string path)
         where T : class
     {
-        if (!File.Exists(file))
+        if (!File.Exists(path))
             return null;
 
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(file), JsonOptions) ?? throw Damaged(file);
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonOptions) ?? throw Damaged(path);
         }
         catch (JsonException ex)
         {
-            throw Damaged(file, ex);
+            throw Damaged(path, ex);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new SortException($"{Path.GetFileName(file)} could not be read: {ex.Message}", ex);
+            throw new SortException($"{Path.GetFileName(path)} could not be read: {ex.Message}", ex);
         }
     }
 
-    public static void Save<T>(string file, T data, string problem)
+    public static void Save<T>(string path, T data, string problem)
     {
-        var temporary = file + ".tmp";
+        var temporaryPath = path + ".tmp";
         try
         {
-            File.WriteAllText(temporary, JsonSerializer.Serialize(data, JsonOptions));
-            File.Move(temporary, file, overwrite: true);
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(data, JsonOptions));
+            File.Move(temporaryPath, path, overwrite: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -46,9 +46,9 @@ internal static class JsonFile
         }
     }
 
-    public static SortException Damaged(string file, Exception? exception = null) =>
-        new($"{Path.GetFileName(file)} is damaged. Repair or delete it to make changes.", exception);
+    public static SortException Damaged(string path, Exception? exception = null) =>
+        new($"{Path.GetFileName(path)} is damaged. Repair or delete it to make changes.", exception);
 
-    public static SortException Newer(string file) =>
-        new($"{Path.GetFileName(file)} was saved by a newer version of ClipShelf.");
+    public static SortException Newer(string path) =>
+        new($"{Path.GetFileName(path)} was saved by a newer version of ClipShelf.");
 }

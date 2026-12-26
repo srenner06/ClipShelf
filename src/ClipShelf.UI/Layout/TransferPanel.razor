@@ -10,7 +10,7 @@
             @foreach (var transfer in active)
             {
                 <li @key="transfer">
-                    <span class="shelf-file" title="@($"To {transfer.Target}")">@transfer.FileName</span>
+                    <span class="shelf-file" title="@($"To {transfer.TargetPath}")">@transfer.FileName</span>
                     <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Cancel(transfer)" aria-label="@($"Cancel moving {transfer.FileName}")" />
                     <MudProgressLinear Value="transfer.Percent" Color="Color.Primary" Rounded="true" />
                     <span class="shelf-transfer-state">@GetStatus(transfer)</span>

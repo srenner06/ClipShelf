@@ -13,7 +13,7 @@ internal static class Format
 
     public static string Time(TimeSpan time) => time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
 
-    public static string Count(int count, string name) => $"{count} {name}{(count == 1 ? "" : "s")}";
+    public static string Count(int count, string singular) => $"{count} {singular}{(count == 1 ? "" : "s")}";
 
     public static string FolderError(Exception exception) => exception switch
     {

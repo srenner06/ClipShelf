@@ -34,5 +34,9 @@ public sealed record Project(
 
     public bool IsOpen => Status is ProjectStatus.ToDo or ProjectStatus.Editing or ProjectStatus.Exported;
 
+    public IReadOnlyList<string> ArchivedFootage => Data.ArchivedFootage
+        .Where(p => !Footage.Any(c => string.Equals(c.FileName, Path.GetFileName(p), StringComparison.OrdinalIgnoreCase)))
+        .ToArray();
+
     public ImageFile? Picture => Cover ?? Videos.Select(v => v.Thumbnail).FirstOrDefault(t => t is not null);
 }

@@ -1,6 +1,9 @@
 @page "/library/project"
 @inject SettingsStore SettingsStore
 @inject ClipSorter Sorter
+@inject FootageArchive Archive
+@inject TransferQueue Transfers
+@inject IVideoPicker VideoPicker
 @inject IDesktop Desktop
 @inject IDialogService Dialogs
 @inject NavigationManager Navigation
@@ -20,7 +23,7 @@ else if (_project is not null)
         <div class="shelf-hero-text">
             <div class="shelf-hero-title">
                 <h1>@_project.Name</h1>
-                <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" OnClick="RenameAsync" title="Rename" aria-label="Rename project" />
+                <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="Archive.IsBusy(_project)" OnClick="RenameAsync" title="Rename" aria-label="Rename project" />
             </div>
             <StatusMenu Project="_project" Disabled="IsLocked" OnChanged="SetStateAsync" />
             <div class="shelf-actions">
@@ -86,23 +89,29 @@ else if (_project is not null)
             <section class="shelf-panel">
                 <header class="shelf-panel-header">
                     <h2>Footage</h2>
+                    @if (_project.Footage.Count > 0)
+                    {
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Archive" Disabled="IsLocked || Archive.IsBusy(_project)" OnClick="ArchiveAsync">Archive</MudButton>
+                    }
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLink" Disabled="IsLocked" OnClick="LinkAsync">Link archived</MudButton>
                     <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inbox" Href="@LibraryLinks.Inbox(_project.Game)">Go to inbox</MudButton>
                 </header>
-                @if (_project.Footage.Count == 0)
+                @if (_project.Footage.Count + _project.ArchivedFootage.Count == 0)
                 {
-                    <p class="shelf-hint">No clips yet. @(_game?.UnsortedClips > 0 ? $"{_project.Game} has {Format.Count(_game.UnsortedClips, "unsorted clip")} in the inbox." : $"{_project.Game} has no unsorted clips in the inbox either.")</p>
+                    <p class="shelf-hint">No clips yet. @(_game?.UnsortedClips > 0 ? $"{_project.Game} has {Format.Count(_game.UnsortedClips, "unsorted clip")} in the inbox." : $"{_project.Game} has no unsorted clips in the inbox either.") If its recordings are stored somewhere else, link them here.</p>
                 }
                 <ul class="shelf-list">
                     @foreach (var clip in _project.Footage)
                     {
+                        var isMoving = Transfers.Contains(clip.FullPath);
                         <li @key="clip.FullPath">
-                            <button type="button" class="shelf-item" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
+                            <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
                                 <MudIcon Icon="@Icons.Material.Rounded.Movie" />
                                 <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
-                                <span class="shelf-size">@Format.FileSize(clip.SizeInBytes)</span>
+                                <span class="shelf-size">@(isMoving ? "Moving…" : Format.FileSize(clip.SizeInBytes))</span>
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
-                            <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" OnClick="() => MoveToInboxAsync(clip)" title="Back to inbox" aria-label="@($"Move {clip.FileName} back to the inbox")" />
+                            <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="Back to inbox" aria-label="@($"Move {clip.FileName} back to the inbox")" />
                             @if (_openClips.Contains(clip.FullPath))
                             {
                                 <RowContent>
@@ -115,6 +124,7 @@ else if (_project is not null)
                         </li>
                     }
                 </ul>
+                <ArchivedFootage Project="_project" Settings="_settings" Disabled="IsLocked" OnChanged="LoadAsync" />
             </section>
         </div>
 
@@ -157,10 +167,10 @@ else if (_project is not null)
         return LoadAsync();
     }
 
-    private static void Toggle(HashSet<string> open, string key)
+    private static void Toggle(HashSet<string> openItems, string key)
     {
-        if (!open.Remove(key))
-            open.Add(key);
+        if (!openItems.Remove(key))
+            openItems.Add(key);
     }
 
     private Task SetStateAsync(ProjectState state) => ChangeAsync(() => ProjectEditor.SetState(_project!, state));
@@ -225,6 +235,38 @@ else if (_project is not null)
         await ReleaseFilesAsync();
         if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, clip)))
             Snackbar.Add("Moved back to the inbox", Severity.Success);
+    }
+
+    private async Task ArchiveAsync()
+    {
+        if (FootageArchive.GetFolder(_settings) is not { } archiveFolder)
+        {
+            if (await Dialogs.ShowMessageBoxAsync("Choose an archive folder first", "Archived recordings move to a folder of your choice, for example on another drive.", "Open settings", cancelText: "Cancel") == true)
+                Navigation.NavigateTo("/settings");
+
+            return;
+        }
+
+        var clips = _project!.Footage;
+        var place = clips.Count == 1 ? "where it is" : "where they are";
+        var pronoun = clips.Count == 1 ? "it" : "them";
+        var text = $"{Format.Count(clips.Count, "recording")} ({Format.FileSize(clips.Sum(c => c.SizeInBytes))}) will move to {Path.Combine(archiveFolder, _project.Game)}. ClipShelf remembers {place}. "
+            + $"{_editor?.Name ?? "Your video editor"} won't find {pronoun} there until you relink {pronoun} in that program or bring {pronoun} back here."
+            + (_project.Status == ProjectStatus.Uploaded ? "" : " Not all videos of this project are uploaded yet.");
+        if (await Dialogs.ShowMessageBoxAsync("Archive this footage?", text, "Archive", cancelText: "Cancel") != true)
+            return;
+
+        await ReleaseFilesAsync();
+        _openClips.Clear();
+        if (await ChangeAsync(() => Archive.Archive(_settings, _project)))
+            Snackbar.Add("Archiving in the background", Severity.Success);
+    }
+
+    private async Task LinkAsync()
+    {
+        var paths = await VideoPicker.PickVideosAsync("Choose recordings that belong to this project", FootageArchive.GetFolder(_settings) is { } archiveFolder ? Path.Combine(archiveFolder, _project!.Game) : null);
+        if (paths.Count > 0)
+            await ChangeAsync(() => FootageArchive.Link(_settings, _project!, paths));
     }
 
     private async Task ReleaseFilesAsync()

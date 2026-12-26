@@ -16,5 +16,8 @@
     [Parameter] public bool ShowStatus { get; set; } = true;
 
     private string Contents =>
-        Format.Count(Project.Footage.Count, "clip") + (Project.Videos.Count > 0 ? $" · {Format.Count(Project.Videos.Count, "video")}" : "");
+        (Project.ArchivedFootage.Count == 0 ? Format.Count(Project.Footage.Count, "clip")
+            : Project.Footage.Count == 0 ? $"{Project.ArchivedFootage.Count} archived"
+            : $"{Format.Count(Project.Footage.Count, "clip")} · {Project.ArchivedFootage.Count} archived")
+        + (Project.Videos.Count > 0 ? $" · {Format.Count(Project.Videos.Count, "video")}" : "");
 }

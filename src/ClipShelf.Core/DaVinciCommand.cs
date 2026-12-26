@@ -8,13 +8,13 @@ public static class DaVinciCommand
 
     public static IReadOnlyList<Recording> GetClips(Project project) => project.Footage.OrderBy(c => c.RecordedAt).ToArray();
 
-    public static string? GetFrameRate(double? clipFrameRate)
+    public static string? FindSupportedFrameRate(double? clipFrameRate)
     {
         if (clipFrameRate is not { } rate)
             return null;
 
-        var closest = FrameRates.MinBy(r => Math.Abs(r - rate));
-        return Math.Abs(closest - rate) < 0.01 ? closest.ToString(CultureInfo.InvariantCulture) : null;
+        var closestRate = FrameRates.MinBy(r => Math.Abs(r - rate));
+        return Math.Abs(closestRate - rate) < 0.01 ? closestRate.ToString(CultureInfo.InvariantCulture) : null;
     }
 
     public static string Create(Project project, string? frameRate)
