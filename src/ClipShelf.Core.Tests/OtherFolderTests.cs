@@ -47,16 +47,16 @@ public sealed class OtherFolderTests : IDisposable
     {
         var clip = AddClip();
 
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
         Assert.True(File.Exists(BackupPath()));
         Assert.False(File.Exists(clip.FullPath));
 
-        Assert.False((await _sorter.UndoAsync())!.IsBack);
+        Assert.False(Assert.Single(await _sorter.UndoAsync()).IsBack);
         await WaitAsync();
         Assert.True(File.Exists(clip.FullPath));
         Assert.False(Directory.Exists(Path.Combine(_backup.Path, "Sekiro")));
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Fact]
@@ -65,17 +65,17 @@ public sealed class OtherFolderTests : IDisposable
         _gate.Reset();
         var first = AddClip("first.mp4");
         var second = AddClip("second.mp4");
-        _sorter.MoveToUnused(_settings, first);
-        _sorter.MoveToUnused(_settings, second);
+        _sorter.MoveToUnused(_settings, [first]);
+        _sorter.MoveToUnused(_settings, [second]);
 
-        var undone = await _sorter.UndoAsync();
+        var undone = Assert.Single(await _sorter.UndoAsync());
         Assert.Equal(new UndoneClip(second.FullPath, IsBack: true), undone);
 
         _gate.Set();
         await WaitAsync();
         Assert.True(File.Exists(BackupPath("first.mp4")));
         Assert.True(File.Exists(second.FullPath));
-        Assert.Equal("first.mp4", _sorter.LastSorted?.FileName);
+        Assert.Equal("first.mp4", _sorter.LastSorted.Single().FileName);
     }
 
     [Fact]
@@ -83,19 +83,19 @@ public sealed class OtherFolderTests : IDisposable
     {
         var clip = AddClip();
         File.SetAttributes(clip.FullPath, FileAttributes.ReadOnly);
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
         Assert.Equal("a.mp4", Assert.Single(_transfers.Failed).FileName);
 
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
         _transfers.Dismiss(Assert.Single(_transfers.Failed));
         Assert.Empty(_transfers.Failed);
 
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
         File.SetAttributes(clip.FullPath, FileAttributes.Normal);
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
         Assert.Empty(_transfers.Failed);
     }
@@ -105,11 +105,11 @@ public sealed class OtherFolderTests : IDisposable
     {
         _gate.Reset();
         var clip = AddClip();
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
 
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, clip));
-        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, clip, "Genichiro"));
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin(clip));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
+        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [clip], "Genichiro"));
+        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
 
         _gate.Set();
         await WaitAsync();
@@ -121,7 +121,7 @@ public sealed class OtherFolderTests : IDisposable
     {
         _gate.Reset();
         var clip = AddClip();
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         var transfer = _transfers.Active.Single();
         _backup.AddFile("Sekiro/a.mp4", size: 9);
 
@@ -132,14 +132,14 @@ public sealed class OtherFolderTests : IDisposable
         Assert.NotNull(transfer.Error);
         Assert.True(File.Exists(clip.FullPath));
         Assert.Equal(9, new FileInfo(BackupPath()).Length);
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Fact]
     public async Task Can_undo_again_when_putting_back_was_cancelled()
     {
         var clip = AddClip();
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
 
         _gate.Reset();
@@ -148,7 +148,7 @@ public sealed class OtherFolderTests : IDisposable
         _gate.Set();
         await stopping.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         Assert.True(File.Exists(BackupPath()));
-        Assert.Equal("a.mp4", _sorter.LastSorted?.FileName);
+        Assert.Equal("a.mp4", _sorter.LastSorted.Single().FileName);
 
         await _sorter.UndoAsync();
         await WaitAsync();
@@ -161,7 +161,7 @@ public sealed class OtherFolderTests : IDisposable
         _backup.AddFile("Sekiro/a.mp4", size: 9);
         var clip = AddClip();
 
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, clip));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
 
         Assert.True(File.Exists(clip.FullPath));
         Assert.Equal(9, new FileInfo(BackupPath()).Length);
@@ -173,18 +173,18 @@ public sealed class OtherFolderTests : IDisposable
         var clip = AddClip();
         var missing = Path.Combine(_backup.Path, "offline");
 
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings with { OtherUnusedFolder = missing }, clip));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings with { OtherUnusedFolder = missing }, [clip]));
 
         Assert.True(File.Exists(clip.FullPath));
         Assert.False(Directory.Exists(missing));
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Fact]
     public async Task Undo_waits_for_the_folder_to_be_reachable_again()
     {
         var clip = AddClip();
-        _sorter.MoveToUnused(_settings, clip);
+        _sorter.MoveToUnused(_settings, [clip]);
         await WaitAsync();
 
         var offline = _backup.Path + "-offline";
@@ -202,9 +202,9 @@ public sealed class OtherFolderTests : IDisposable
     {
         var clip = AddClip();
 
-        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.RecycleBin }, clip);
+        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.RecycleBin }, [clip]);
 
         Assert.False(File.Exists(clip.FullPath));
-        Assert.True(_sorter.LastSorted?.IsRecycled);
+        Assert.True(_sorter.LastSorted.Single().IsRecycled);
     }
 }

@@ -13,12 +13,12 @@ public sealed class ClipSorter
         _transfers = transfers;
     }
 
-    public SortedClip? LastSorted
+    public IReadOnlyList<SortedClip> LastSorted
     {
         get
         {
             lock (_lock)
-                return _history.LastOrDefault();
+                return _history.Where(c => c.Batch == _history.Last().Batch).ToArray();
         }
     }
 
@@ -35,50 +35,105 @@ public sealed class ClipSorter
             .ToArray();
     }
 
-    public void MoveToProject(ClipShelfSettings settings, Recording recording, string projectName)
+    public void MoveToProject(ClipShelfSettings settings, IReadOnlyList<Recording> recordings, string projectName)
     {
         if (ItemName.GetError(projectName) is { } error)
             throw new SortException(error);
 
-        var gameFolder = GameLibrary.GetFolder(settings, recording.Game);
-        var projectsFolder = Path.Combine(gameFolder, settings.ProjectsFolderName);
-        var projectFolder = Path.Combine(projectsFolder, projectName.Trim());
+        SortEach(recordings, (recording, batch) =>
+        {
+            var projectsFolder = Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.ProjectsFolderName);
+            var projectFolder = Path.Combine(projectsFolder, projectName.Trim());
 
-        MoveTo(recording, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
+            MoveTo(recording, batch, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
+        });
     }
 
     public void MoveToInbox(ClipShelfSettings settings, Recording recording) =>
-        MoveTo(recording, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.InboxFolderName)]);
+        MoveTo(recording, Guid.NewGuid(), [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.InboxFolderName)]);
 
-    public void MoveToUnused(ClipShelfSettings settings, Recording recording)
-    {
-        switch (settings.UnusedClips)
+    public void MoveToUnused(ClipShelfSettings settings, IReadOnlyList<Recording> recordings) =>
+        SortEach(recordings, (recording, batch) =>
         {
-            case UnusedClips.RecycleBin:
-                MoveToRecycleBin(recording);
-                break;
-            case UnusedClips.OtherFolder:
-                MoveToOtherFolder(settings, recording);
-                break;
-            default:
-                MoveTo(recording, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.UnusedFolderName)]);
-                break;
+            switch (settings.UnusedClips)
+            {
+                case UnusedClips.RecycleBin:
+                    Recycle(recording, batch);
+                    break;
+                case UnusedClips.OtherFolder:
+                    MoveToOtherFolder(settings, recording, batch);
+                    break;
+                default:
+                    MoveTo(recording, batch, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.UnusedFolderName)]);
+                    break;
+            }
+        });
+
+    public void MoveToRecycleBin(IReadOnlyList<Recording> recordings) => SortEach(recordings, Recycle);
+
+    public async Task<IReadOnlyList<UndoneClip>> UndoAsync()
+    {
+        var clips = LastSorted;
+        var undone = new List<UndoneClip>();
+        var failures = new List<SortException>();
+        foreach (var clip in clips.Reverse())
+        {
+            try
+            {
+                undone.Add(await UndoAsync(clip));
+            }
+            catch (SortException ex)
+            {
+                failures.Add(ex);
+            }
         }
+
+        ThrowIfAny(failures, $"{undone.Count} of {clips.Count} clips were put back.", clips.Count);
+        return undone;
     }
 
-    public void MoveToRecycleBin(Recording recording)
+    private static void SortEach(IReadOnlyList<Recording> recordings, Action<Recording, Guid> sort)
+    {
+        var batch = Guid.NewGuid();
+        var moved = 0;
+        var failures = new List<SortException>();
+        foreach (var recording in recordings)
+        {
+            try
+            {
+                sort(recording, batch);
+                moved++;
+            }
+            catch (SortException ex)
+            {
+                failures.Add(ex);
+                if (ex.IsBlocked)
+                    break;
+            }
+        }
+
+        ThrowIfAny(failures, $"{moved} of {recordings.Count} clips were moved.", recordings.Count);
+    }
+
+    private static void ThrowIfAny(List<SortException> failures, string summary, int total)
+    {
+        if (failures.Count == 0)
+            return;
+
+        var first = failures.First();
+        throw total == 1 ? first : new SortException($"{summary} {first.Message}", first) { IsBlocked = failures.Any(f => f.IsBlocked) };
+    }
+
+    private void Recycle(Recording recording, Guid batch)
     {
         EnsureFinished(recording.FullPath);
 
         var recycledPath = Run(recording.FullPath, () => _recycleBin.Recycle(recording.FullPath));
-        Remember(new SortedClip(recording.FullPath, recycledPath, [], IsRecycled: true));
+        Remember(new SortedClip(batch, recording.FullPath, recycledPath, [], IsRecycled: true));
     }
 
-    public async Task<UndoneClip?> UndoAsync()
+    private async Task<UndoneClip> UndoAsync(SortedClip clip)
     {
-        if (LastSorted is not { } clip)
-            return null;
-
         if (clip.Transfer is { } transfer)
         {
             _transfers.Cancel(transfer);
@@ -141,7 +196,7 @@ public sealed class ClipSorter
             _history.Remove(clip);
     }
 
-    private void MoveToOtherFolder(ClipShelfSettings settings, Recording recording)
+    private void MoveToOtherFolder(ClipShelfSettings settings, Recording recording, Guid batch)
     {
         if (SettingsValidator.GetUnusedFolderError(settings) is { } error)
             throw new SortException(error);
@@ -162,7 +217,7 @@ public sealed class ClipSorter
             Forget(clip!);
             DeleteIfEmpty(clip!.CreatedFolders);
         });
-        clip = new SortedClip(recording.FullPath, target, Directory.Exists(folder) ? [] : [folder], Transfer: transfer);
+        clip = new SortedClip(batch, recording.FullPath, target, Directory.Exists(folder) ? [] : [folder], Transfer: transfer);
 
         Remember(clip);
         _transfers.Add(transfer);
@@ -180,7 +235,7 @@ public sealed class ClipSorter
             throw new SortException($"{Path.GetFileName(target)} already exists there. Nothing was moved.");
     }
 
-    private void MoveTo(Recording recording, IReadOnlyList<string> folders)
+    private void MoveTo(Recording recording, Guid batch, IReadOnlyList<string> folders)
     {
         EnsureFinished(recording.FullPath);
 
@@ -203,7 +258,7 @@ public sealed class ClipSorter
             throw;
         }
 
-        Remember(new SortedClip(recording.FullPath, target, createdFolders));
+        Remember(new SortedClip(batch, recording.FullPath, target, createdFolders));
     }
 
     private void EnsureFinished(string path)

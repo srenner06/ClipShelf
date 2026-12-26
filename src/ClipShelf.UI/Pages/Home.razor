@@ -4,6 +4,7 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject TransferQueue Transfers
+@inject LibraryWatcher Watcher
 @inject ErrorNotifier Errors
 
 <PageHeader Title="Home" Subtitle="What needs you next">
@@ -113,6 +114,7 @@ else
     {
         Transfers.Changed += OnTransfersChanged;
         Transfers.Finished += OnTransferFinished;
+        Watcher.Changed += Reload;
         return LoadAsync();
     }
 
@@ -120,6 +122,7 @@ else
     {
         Transfers.Changed -= OnTransfersChanged;
         Transfers.Finished -= OnTransferFinished;
+        Watcher.Changed -= Reload;
     }
 
     private static string GetPlace(VideoToUpload item) =>
@@ -127,7 +130,9 @@ else
 
     private void OnTransfersChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void OnTransferFinished(Transfer transfer) => _ = InvokeAsync(async () =>
+    private void OnTransferFinished(Transfer transfer) => Reload();
+
+    private void Reload() => _ = InvokeAsync(async () =>
     {
         await LoadAsync();
         StateHasChanged();
@@ -139,6 +144,7 @@ else
         if (_settings.LibraryFolder is not { } folder)
             return;
 
+        Watcher.Watch(folder);
         _loading = true;
         _error = null;
         try

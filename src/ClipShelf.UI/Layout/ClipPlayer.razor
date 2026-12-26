@@ -24,6 +24,11 @@
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">Open in player</MudButton>
         <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="Close preview" />
     </div>
+
+    @if (GameFolder is not null && !_failed)
+    {
+        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipName="@Recording.FileName" />
+    }
 </section>
 
 @code {
@@ -31,6 +36,7 @@
     private bool _failed;
 
     [Parameter, EditorRequired] public Recording Recording { get; set; } = null!;
+    [Parameter] public string? GameFolder { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
     protected override void OnParametersSet()

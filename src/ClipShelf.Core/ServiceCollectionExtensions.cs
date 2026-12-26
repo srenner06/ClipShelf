@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TransferQueue>();
         services.AddSingleton<ClipSorter>();
         services.AddSingleton<CoverStore>();
+        services.AddSingleton<LibraryWatcher>();
         return services;
     }
 }

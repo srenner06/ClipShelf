@@ -24,6 +24,7 @@ Choose the folder that contains one folder per game. New recordings are expected
 OBS Captures\
 └─ Elden Ring\
    ├─ cover.jpg                     picture of the game, optional
+   ├─ moments.json                  moments you marked in its recordings
    ├─ Raw\                          new recordings
    ├─ Unused\                       clips you don't need for a project
    └─ Projects\
@@ -41,6 +42,10 @@ Sort a recording before importing it into your video editor. It stays in `Footag
 A project can have several videos. ClipShelf works out the status from what is there: a video is planned until its export is in the project folder, and uploaded once you enter its YouTube link. `project.json` only appears when you add such details, and a project works without it.
 
 ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app.
+
+New recordings appear in the inbox on their own once they are finished. Select several clips to sort them together, and one undo puts them all back. The keyboard button in the inbox lists the shortcuts.
+
+Mark good moments while you watch a clip, and click them later to jump back. They stay with the clip when you sort it. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments.
 
 Unused clips can also go to the Recycle Bin or to another folder or drive, with one folder per game. When a clip goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 

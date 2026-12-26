@@ -36,7 +36,7 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public void Moves_a_clip_into_a_new_project()
     {
-        _sorter.MoveToProject(_settings, AddClip(), " Genichiro ");
+        _sorter.MoveToProject(_settings, [AddClip()], " Genichiro ");
 
         Assert.False(Exists(Clip));
         Assert.Equal(3, new FileInfo(FullPath(Footage)).Length);
@@ -46,12 +46,12 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public async Task Undo_restores_the_clip_and_removes_the_new_folders()
     {
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
         await _sorter.UndoAsync();
 
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class ClipSorterTests : IDisposable
     {
         Directory.CreateDirectory(FullPath("Sekiro/Projects/Genichiro/Footage"));
 
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
         await _sorter.UndoAsync();
 
         Assert.True(Exists("Sekiro/Projects/Genichiro/Footage"));
@@ -68,7 +68,7 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public async Task Undo_keeps_new_folders_that_contain_other_files()
     {
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
         _library.AddFile("Sekiro/Projects/Genichiro/Thumbnail.jpg");
         await _sorter.UndoAsync();
 
@@ -80,23 +80,23 @@ public sealed class ClipSorterTests : IDisposable
     public async Task Undoes_several_steps_in_reverse_order()
     {
         var second = "Sekiro/Raw/second.mp4";
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
-        _sorter.MoveToProject(_settings, AddClip(second), "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip(second)], "Genichiro");
 
-        Assert.Equal("second.mp4", (await _sorter.UndoAsync())?.FileName);
+        Assert.Equal("second.mp4", Assert.Single(await _sorter.UndoAsync()).FileName);
         Assert.True(Exists(second));
         Assert.True(Exists(Footage));
 
         await _sorter.UndoAsync();
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));
-        Assert.Null(await _sorter.UndoAsync());
+        Assert.Empty(await _sorter.UndoAsync());
     }
 
     [Fact]
     public async Task Moves_an_unused_clip_and_restores_it()
     {
-        _sorter.MoveToUnused(_settings, AddClip());
+        _sorter.MoveToUnused(_settings, [AddClip()]);
         Assert.True(Exists("Sekiro/Unused/2026-01-01 10-00-00.mp4"));
 
         await _sorter.UndoAsync();
@@ -107,7 +107,7 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public async Task Recycles_and_restores_a_clip()
     {
-        _sorter.MoveToRecycleBin(AddClip());
+        _sorter.MoveToRecycleBin([AddClip()]);
         Assert.False(Exists(Clip));
 
         await _sorter.UndoAsync();
@@ -119,36 +119,36 @@ public sealed class ClipSorterTests : IDisposable
     {
         _library.AddFile(Footage, size: 9);
 
-        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, AddClip(), "Genichiro"));
+        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [AddClip()], "Genichiro"));
 
         Assert.Equal(9, new FileInfo(FullPath(Footage)).Length);
         Assert.True(Exists(Clip));
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Fact]
     public async Task Never_overwrites_a_file_when_undoing()
     {
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
         _library.AddFile(Clip, size: 9);
 
         await Assert.ThrowsAsync<SortException>(_sorter.UndoAsync);
 
         Assert.Equal(9, new FileInfo(FullPath(Clip)).Length);
         Assert.True(Exists(Footage));
-        Assert.NotNull(_sorter.LastSorted);
+        Assert.NotEmpty(_sorter.LastSorted);
     }
 
     [Fact]
     public async Task Skips_an_undo_that_is_no_longer_possible()
     {
-        _sorter.MoveToUnused(_settings, AddClip("Sekiro/Raw/first.mp4"));
-        _sorter.MoveToProject(_settings, AddClip(), "Genichiro");
+        _sorter.MoveToUnused(_settings, [AddClip("Sekiro/Raw/first.mp4")]);
+        _sorter.MoveToProject(_settings, [AddClip()], "Genichiro");
         File.Delete(FullPath(Footage));
 
         await Assert.ThrowsAsync<SortException>(_sorter.UndoAsync);
 
-        Assert.Equal("first.mp4", (await _sorter.UndoAsync())?.FileName);
+        Assert.Equal("first.mp4", Assert.Single(await _sorter.UndoAsync()).FileName);
     }
 
     [Fact]
@@ -157,9 +157,9 @@ public sealed class ClipSorterTests : IDisposable
         var clip = AddClip();
         using var recorder = new FileStream(clip.FullPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
 
-        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, clip, "Genichiro"));
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, clip));
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin(clip));
+        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [clip], "Genichiro"));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
+        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
 
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));
@@ -171,7 +171,7 @@ public sealed class ClipSorterTests : IDisposable
         var clip = AddClip();
         using var reader = new FileStream(clip.FullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
 
-        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, clip, "Genichiro"));
+        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [clip], "Genichiro"));
 
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));
@@ -183,7 +183,7 @@ public sealed class ClipSorterTests : IDisposable
         var clip = AddClip();
         File.Delete(clip.FullPath);
 
-        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, clip));
+        Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
     }
 
     [Fact]
@@ -191,10 +191,10 @@ public sealed class ClipSorterTests : IDisposable
     {
         _recycleBin.Fails = true;
 
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin(AddClip()));
+        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([AddClip()]));
 
         Assert.True(Exists(Clip));
-        Assert.Null(_sorter.LastSorted);
+        Assert.Empty(_sorter.LastSorted);
     }
 
     [Theory]
@@ -209,7 +209,7 @@ public sealed class ClipSorterTests : IDisposable
     [InlineData("COM1.old")]
     public void Rejects_invalid_project_names(string name)
     {
-        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, AddClip(), name));
+        Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [AddClip()], name));
 
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));

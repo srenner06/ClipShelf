@@ -151,18 +151,47 @@ html, body {
     font: inherit;
     text-align: left;
     cursor: pointer;
-    grid-template-columns: 24px minmax(0, 1fr) auto 80px;
+    grid-template-columns: minmax(0, 1fr) auto 80px;
     align-items: center;
     gap: 14px;
-    padding: 12px 16px;
+    padding: 12px 16px 12px 0;
     font-size: 0.9rem;
+}
+
+.shelf-group li {
+    display: flex;
+}
+
+.shelf-check {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 14px 0 16px;
+    cursor: pointer;
+}
+
+.shelf-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--mud-palette-primary);
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.shelf-check input:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.shelf-group h2 .shelf-check {
+    padding-right: 6px;
 }
 
 .shelf-group li + li {
     border-top: 1px solid var(--mud-palette-divider);
 }
 
-.shelf-row .mud-icon-root,
 .shelf-date,
 .shelf-size {
     color: var(--mud-palette-text-secondary);
@@ -183,7 +212,7 @@ html, body {
     text-align: right;
 }
 
-.shelf-row:hover {
+.shelf-group li:hover {
     background: var(--mud-palette-action-default-hover);
 }
 
@@ -192,11 +221,12 @@ html, body {
     outline-offset: -2px;
 }
 
-.shelf-row[aria-pressed="true"] {
+.shelf-group li.shelf-marked,
+.shelf-group li:has([aria-pressed="true"]) {
     background: var(--mud-palette-primary-hover);
 }
 
-.shelf-row[aria-pressed="true"] .mud-icon-root {
+.shelf-row[aria-pressed="true"] .shelf-file {
     color: var(--mud-palette-primary);
 }
 
@@ -208,7 +238,7 @@ html, body {
 }
 
 .shelf-split-open .shelf-row {
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .shelf-split-open .shelf-date {
@@ -234,7 +264,7 @@ html, body {
 .shelf-player-failed {
     display: flex;
     width: 100%;
-    max-height: calc(100vh - 470px);
+    max-height: calc(100vh - 520px);
     aspect-ratio: 16 / 9;
     background: #000;
 }
@@ -268,6 +298,121 @@ html, body {
     padding: 16px;
     border-radius: var(--mud-default-borderradius);
     background: var(--mud-palette-surface);
+}
+
+.shelf-moments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px 12px;
+    font-size: 0.85rem;
+}
+
+.shelf-row-content .shelf-moments {
+    padding: 0;
+}
+
+.shelf-moments strong {
+    color: var(--mud-palette-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.shelf-moment strong {
+    margin-right: 6px;
+}
+
+.shelf-moment {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    border-radius: 999px;
+    background: var(--mud-palette-action-default-hover);
+}
+
+.shelf-moment button:first-child {
+    overflow: hidden;
+    padding: 4px 0 4px 12px;
+    border-radius: 999px;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.shelf-moment button:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+}
+
+.shelf-moment-new {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 10px;
+}
+
+.shelf-shortcuts {
+    position: relative;
+}
+
+.shelf-shortcuts summary {
+    display: flex;
+    padding: 4px;
+    border-radius: var(--mud-default-borderradius);
+    list-style: none;
+    cursor: pointer;
+}
+
+.shelf-shortcuts summary:hover {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.shelf-shortcuts dl {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 10;
+    width: 270px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    font-size: 0.85rem;
+}
+
+.shelf-shortcuts dl > div {
+    display: flex;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.shelf-shortcuts dt {
+    width: 90px;
+}
+
+.shelf-shortcuts dd {
+    margin: 0;
+}
+
+.shelf-shortcuts kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 4px;
+    font: inherit;
+}
+
+.shelf-sort-selection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.shelf-sort-selection .mud-button-root {
+    margin-left: auto;
 }
 
 .shelf-sort-new {

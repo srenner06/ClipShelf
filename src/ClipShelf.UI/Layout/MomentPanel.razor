@@ -1,0 +1,121 @@
+@inject IJSRuntime JS
+@inject ErrorNotifier Errors
+@inject ISnackbar Snackbar
+
+<div class="shelf-moments" @ref="_element">
+    @if (_error is not null)
+    {
+        <span class="shelf-subtitle">@_error</span>
+    }
+    else
+    {
+        @foreach (var moment in _moments)
+        {
+            <span class="shelf-moment" @key="moment">
+                <button type="button" title="Jump to this moment" @onclick="() => JumpToAsync(moment)"><strong>@Format.Time(moment.At)</strong> @moment.Text</button>
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => RemoveAsync(moment)" aria-label="@($"Remove the moment at {Format.Time(moment.At)}")" />
+            </span>
+        }
+
+        @if (_newAt is { } at)
+        {
+            <form class="shelf-moment-new" @onsubmit="SaveAsync">
+                <strong>@Format.Time(at)</strong>
+                <MudTextField @bind-Value="_text" Immediate="true" AutoFocus="true" Placeholder="What happens? (optional)" Variant="Variant.Outlined" Margin="Margin.Dense" OnKeyDown="OnKeyDown" autocomplete="off" aria-label="What happens at this moment" />
+                <MudButton Size="Size.Small" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Save</MudButton>
+                <MudButton Size="Size.Small" OnClick="Cancel">Cancel</MudButton>
+            </form>
+        }
+        else
+        {
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.BookmarkAdd" OnClick="MarkAsync" data-shortcut="m">Mark moment</MudButton>
+        }
+    }
+</div>
+
+@code {
+    private ElementReference _element;
+    private IReadOnlyList<Moment> _moments = [];
+    private TimeSpan? _newAt;
+    private string _text = "";
+    private string? _error;
+
+    [Parameter, EditorRequired] public string GameFolder { get; set; } = "";
+    [Parameter, EditorRequired] public string ClipName { get; set; } = "";
+
+    protected override void OnInitialized() => Load();
+
+    private void Load()
+    {
+        try
+        {
+            _moments = MomentStore.Load(GameFolder, ClipName);
+            _error = null;
+        }
+        catch (SortException ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    private async Task MarkAsync()
+    {
+        try
+        {
+            _newAt = TimeSpan.FromSeconds(Math.Floor(await JS.InvokeAsync<double>("clipShelf.getTime", _element)));
+            _text = "";
+        }
+        catch (JSException)
+        {
+            _newAt = null;
+        }
+    }
+
+    private async Task JumpToAsync(Moment moment)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("clipShelf.jumpTo", _element, moment.At.TotalSeconds);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_newAt is { } at && await ChangeAsync(() => MomentStore.Add(GameFolder, ClipName, new Moment(at, _text))))
+            Cancel();
+    }
+
+    private async Task RemoveAsync(Moment moment)
+    {
+        if (!await ChangeAsync(() => MomentStore.Remove(GameFolder, ClipName, moment)))
+            return;
+
+        Snackbar.Add("Moment removed", Severity.Normal, options =>
+        {
+            options.Action = "Undo";
+            options.OnClick = _ => InvokeAsync(async () =>
+            {
+                await ChangeAsync(() => MomentStore.Add(GameFolder, ClipName, moment));
+                StateHasChanged();
+            });
+        });
+    }
+
+    private async Task<bool> ChangeAsync(Action change)
+    {
+        var changed = await Errors.TryAsync(() => Task.Run(change));
+        Load();
+        return changed;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+            Cancel();
+    }
+
+    private void Cancel() => _newAt = null;
+}

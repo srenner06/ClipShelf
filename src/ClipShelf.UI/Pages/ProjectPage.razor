@@ -104,7 +104,7 @@ else if (_project is not null)
                                 <RowContent>
                                     @if (!_isReleasingFiles)
                                     {
-                                        <ClipPlayer Recording="clip" OnClose="() => Toggle(_openClips, clip.FullPath)" />
+                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" />
                                     }
                                 </RowContent>
                             }
