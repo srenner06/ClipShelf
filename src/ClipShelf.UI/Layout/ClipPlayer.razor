@@ -1,7 +1,6 @@
-@using System.ComponentModel
 @inject IMediaSource MediaSource
-@inject IFileOpener FileOpener
-@inject ISnackbar Snackbar
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
 
 <section class="shelf-player" aria-label="Preview">
     @if (_failed)
@@ -31,13 +30,12 @@
     private string? _url;
     private bool _failed;
 
-    [Parameter, EditorRequired] public string LibraryFolder { get; set; } = "";
     [Parameter, EditorRequired] public Recording Recording { get; set; } = null!;
     [Parameter] public EventCallback OnClose { get; set; }
 
     protected override void OnParametersSet()
     {
-        var url = MediaSource.GetUrl(LibraryFolder, Recording);
+        var url = MediaSource.GetUrl(Recording.FullPath);
         if (url == _url)
             return;
 
@@ -45,15 +43,5 @@
         _failed = false;
     }
 
-    private void Open()
-    {
-        try
-        {
-            FileOpener.OpenWithDefaultApp(Recording.FullPath);
-        }
-        catch (Win32Exception ex)
-        {
-            Snackbar.Add(ex.Message, Severity.Error);
-        }
-    }
+    private void Open() => Errors.Try(() => Desktop.OpenWithDefaultApp(Recording.FullPath));
 }

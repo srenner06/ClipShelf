@@ -1,0 +1,22 @@
+<span class="shelf-status shelf-status-@Kind">@Text</span>
+
+@code {
+    [Parameter] public ProjectStatus? Project { get; set; }
+    [Parameter] public VideoStatus? Video { get; set; }
+
+    private string Kind => (Project, Video) switch
+    {
+        (ProjectStatus.Uploaded, _) or (_, VideoStatus.Uploaded) => "done",
+        (ProjectStatus.Exported, _) or (_, VideoStatus.Exported) => "ready",
+        (ProjectStatus.Editing, _) => "active",
+        _ => "idle",
+    };
+
+    private string Text => Project switch
+    {
+        ProjectStatus.ToDo => "To do",
+        ProjectStatus.OnHold => "On hold",
+        { } status => status.ToString(),
+        _ => Video?.ToString() ?? "",
+    };
+}

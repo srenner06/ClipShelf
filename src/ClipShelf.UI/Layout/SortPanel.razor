@@ -1,25 +1,24 @@
 <section class="shelf-sort" aria-label="Sort this clip">
     <form class="shelf-sort-new" @onsubmit="SubmitAsync">
-        <MudTextField @bind-Value="_name"
-                      Immediate="true"
-                      Label="Project name"
-                      Variant="Variant.Outlined"
-                      Margin="Margin.Dense"
-                      Disabled="Busy"
-                      Error="_name.Length > 0 && NameError is not null"
-                      ErrorText="@NameError" />
+        <ProjectField @bind-Value="_name" Projects="Projects" Disabled="Busy" Error="@(_name.Length > 0 ? NameError : null)" />
         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || NameError is not null">
-            @(IsExistingProject ? "Add to project" : "Create project")
+            @(ExistingProject is not null ? "Add to project" : "Create project")
         </MudButton>
     </form>
 
-    @if (ProjectNames.Count > 0)
+    @if (Projects.Count > 0)
     {
-        <div class="shelf-sort-label">Or add to an existing project</div>
+        <div class="shelf-sort-label">Or add to a recent project@(Projects.Count > RecentCount ? $". Type above to find the other {Projects.Count - RecentCount}." : "")</div>
         <div class="shelf-sort-projects">
-            @foreach (var name in ProjectNames)
+            @foreach (var project in Projects.Take(RecentCount))
             {
-                <MudButton @key="name" Size="Size.Small" Variant="Variant.Outlined" Disabled="Busy" OnClick="() => OnProject.InvokeAsync(name)">@name</MudButton>
+                <MudButton @key="project.Name" Size="Size.Small" Variant="Variant.Outlined" Disabled="Busy" OnClick="() => OnProject.InvokeAsync(project.Name)">
+                    @if (project.Cover is not null)
+                    {
+                        <Picture Name="@project.Name" Image="project.Cover" Class="shelf-picture-icon" />
+                    }
+                    @project.Name
+                </MudButton>
             }
         </div>
     }
@@ -35,9 +34,11 @@
 </section>
 
 @code {
+    private const int RecentCount = 3;
+
     private string _name = "";
 
-    [Parameter, EditorRequired] public IReadOnlyList<string> ProjectNames { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<ProjectChoice> Projects { get; set; } = [];
     [Parameter, EditorRequired] public string UnusedTarget { get; set; } = "";
     [Parameter] public bool ShowRecycle { get; set; }
     [Parameter] public bool Busy { get; set; }
@@ -47,7 +48,7 @@
 
     private string? NameError => ItemName.GetError(_name);
 
-    private bool IsExistingProject => ProjectNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase);
+    private ProjectChoice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnProject.InvokeAsync(_name.Trim());
+    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnProject.InvokeAsync(ExistingProject?.Name ?? _name.Trim());
 }

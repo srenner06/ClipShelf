@@ -20,6 +20,21 @@ public sealed class SettingsValidatorTests
         Assert.NotNull(SettingsValidator.GetFolderNameError(new ClipShelfSettings { ProjectsFolderName = name }));
 
     [Theory]
+    [InlineData("")]
+    [InlineData("a/b")]
+    [InlineData("raw")]
+    [InlineData(" Projects ")]
+    public void Checks_the_unused_folder_name_only_when_it_is_used(string name)
+    {
+        var settings = new ClipShelfSettings { UnusedFolderName = name };
+
+        Assert.NotNull(SettingsValidator.GetUnusedFolderError(settings));
+        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.RecycleBin }));
+        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.OtherFolder, OtherUnusedFolder = @"M:\Backup" }));
+        Assert.Null(SettingsValidator.GetFolderNameError(settings));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData(@"C:\OBS")]
     [InlineData(@"c:\obs\")]

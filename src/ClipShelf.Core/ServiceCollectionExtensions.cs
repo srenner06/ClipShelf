@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<FileMover>();
         services.AddSingleton<TransferQueue>();
         services.AddSingleton<ClipSorter>();
+        services.AddSingleton<CoverStore>();
         return services;
     }
 }

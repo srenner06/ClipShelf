@@ -1,0 +1,139 @@
+namespace ClipShelf.Core;
+
+public static class ProjectEditor
+{
+    public static void SetState(Project project, ProjectState state) =>
+        ProjectStore.Update(project.Folder, data => data with { State = state });
+
+    public static void SetNotes(Project project, string notes) =>
+        ProjectStore.Update(project.Folder, data => data with { Notes = notes });
+
+    public static void SetTags(Project project, IEnumerable<string> tags)
+    {
+        var cleaned = tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        ProjectStore.Update(project.Folder, data => data with { Tags = cleaned });
+    }
+
+    public static void AddVideo(Project project, string name)
+    {
+        var trimmed = GetValidName(name);
+        if (Find(project, trimmed) is not null)
+            throw new SortException($"{trimmed} already exists in this project.");
+
+        ProjectStore.Update(project.Folder, data => Save(data, trimmed, new VideoData { Name = trimmed }));
+    }
+
+    public static void UpdateVideo(Project project, ProjectVideo video, string title, string description, string youTubeUrl)
+    {
+        var link = YouTubeLink.Parse(youTubeUrl);
+        if (link is null && !string.IsNullOrWhiteSpace(youTubeUrl))
+            throw new SortException("This isn't a YouTube link.");
+
+        ProjectStore.Update(project.Folder, data => Save(data, video.Name, video.Data with
+        {
+            Title = title.Trim(),
+            Description = description.Trim(),
+            YouTubeUrl = link?.AbsoluteUri ?? "",
+        }));
+    }
+
+    public static void RemoveVideo(Project project, ProjectVideo video)
+    {
+        if (video.File is not null)
+            throw new SortException($"{video.Name} has an exported file. Delete the file first.");
+
+        ProjectStore.Update(project.Folder, data => data with { Videos = Without(data, video.Name) });
+    }
+
+    public static void RenameVideo(Project project, ProjectVideo video, string newName)
+    {
+        var name = GetValidName(newName);
+        var existing = string.Equals(video.Name, name, StringComparison.OrdinalIgnoreCase) ? null : Find(project, name);
+        if (existing is not null && !CanMerge(video, existing))
+            throw new SortException($"{name} already exists in this project.");
+
+        ProjectStore.Load(project.Folder);
+        var renamed = RenameFiles(project.Folder, video.Name, name);
+        try
+        {
+            var details = existing is not null && IsEmpty(video.Data) ? existing.Data : video.Data;
+            ProjectStore.Update(project.Folder, data => Save(
+                existing is null ? data : data with { Videos = Without(data, name) },
+                video.Name,
+                details with { Name = name }));
+        }
+        catch
+        {
+            Restore(renamed);
+            throw;
+        }
+    }
+
+    private static bool CanMerge(ProjectVideo video, ProjectVideo existing) =>
+        (video.File is null) != (existing.File is null) && (IsEmpty(video.Data) || IsEmpty(existing.Data));
+
+    private static bool IsEmpty(VideoData data) => data.Title.Length + data.Description.Length + data.YouTubeUrl.Length == 0;
+
+    private static ProjectVideo? Find(Project project, string name) =>
+        project.Videos.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    private static string GetValidName(string name)
+    {
+        if (ItemName.GetError(name) is { } error)
+            throw new SortException(error);
+
+        var trimmed = name.Trim();
+        return trimmed.Equals(CoverStore.FileName, StringComparison.OrdinalIgnoreCase)
+            ? throw new SortException("This name is reserved for the project's picture.")
+            : trimmed;
+    }
+
+    private static ProjectData Save(ProjectData data, string oldName, VideoData video)
+    {
+        var videos = data.Videos.ToList();
+        var index = videos.FindIndex(v => string.Equals(v.Name, oldName, StringComparison.OrdinalIgnoreCase));
+        if (index < 0)
+            videos.Add(video);
+        else
+            videos[index] = video;
+
+        return data with { Videos = videos };
+    }
+
+    private static VideoData[] Without(ProjectData data, string name) =>
+        data.Videos.Where(v => !string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    private static List<(string From, string To)> RenameFiles(string folder, string oldName, string newName)
+    {
+        var renamed = new List<(string From, string To)>();
+        if (oldName == newName)
+            return renamed;
+
+        var files = new DirectoryInfo(folder)
+            .GetFiles()
+            .Where(f => MediaFiles.IsVideo(f) || MediaFiles.IsImage(f))
+            .Where(f => string.Equals(Path.GetFileNameWithoutExtension(f.Name), oldName, StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            foreach (var file in files)
+            {
+                var target = Path.Combine(folder, newName + file.Extension);
+                File.Move(file.FullName, target);
+                renamed.Add((file.FullName, target));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Restore(renamed);
+            throw FileError.ToSortException("The video could not be renamed", ex);
+        }
+
+        return renamed;
+    }
+
+    private static void Restore(List<(string From, string To)> renamed)
+    {
+        foreach (var (from, to) in renamed)
+            File.Move(to, from);
+    }
+}

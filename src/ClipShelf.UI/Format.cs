@@ -11,6 +11,8 @@ internal static class Format
         _ => string.Create(CultureInfo.CurrentCulture, $"{Math.Ceiling(bytes / 1024d):0} KB"),
     };
 
+    public static string Count(int count, string name) => $"{count} {name}{(count == 1 ? "" : "s")}";
+
     public static string FolderError(Exception exception) => exception switch
     {
         DirectoryNotFoundException => "It may have been moved or renamed, or its drive is not connected.",

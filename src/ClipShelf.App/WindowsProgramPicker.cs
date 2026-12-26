@@ -1,0 +1,18 @@
+using ClipShelf.UI;
+
+namespace ClipShelf.App;
+
+internal sealed class WindowsProgramPicker : IProgramPicker
+{
+    public Task<string?> PickProgramAsync(string title, string? currentPath) => NativeDialog.ShowAsync(owner =>
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = title,
+            Filter = "Programs (*.exe)|*.exe",
+            InitialDirectory = Path.GetDirectoryName(currentPath) ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        };
+
+        return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.FileName : null;
+    });
+}

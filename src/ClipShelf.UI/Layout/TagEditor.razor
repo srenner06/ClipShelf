@@ -1,0 +1,35 @@
+<div class="shelf-tags">
+    @foreach (var tag in Tags)
+    {
+        <MudChip T="string" @key="tag" Size="Size.Small" Disabled="Disabled" OnClose="() => OnChanged.InvokeAsync(Tags.Where(t => t != tag).ToArray())">@tag</MudChip>
+    }
+    @foreach (var tag in Suggestions.Except(Tags, StringComparer.OrdinalIgnoreCase))
+    {
+        <MudChip T="string" @key="@($"add-{tag}")" Size="Size.Small" Variant="Variant.Outlined" Icon="@Icons.Material.Rounded.Add" Disabled="Disabled" OnClick="() => AddAsync(tag)">@tag</MudChip>
+    }
+</div>
+<form @onsubmit="SubmitAsync">
+    <MudTextField @bind-Value="_name" Immediate="true" Label="New tag" MaxLength="40" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
+</form>
+
+@code {
+    private static readonly string[] Suggestions = ["Boss", "Funny", "Bug", "Guide"];
+
+    private string _name = "";
+
+    [Parameter, EditorRequired] public IReadOnlyList<string> Tags { get; set; } = [];
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<string>> OnChanged { get; set; }
+
+    private Task AddAsync(string tag) => OnChanged.InvokeAsync(Tags.Append(tag).ToArray());
+
+    private async Task SubmitAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+            return;
+
+        var tag = _name;
+        _name = "";
+        await AddAsync(tag);
+    }
+}

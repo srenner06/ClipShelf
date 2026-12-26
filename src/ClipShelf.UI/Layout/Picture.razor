@@ -1,0 +1,38 @@
+@inject IMediaSource MediaSource
+
+<div class="shelf-picture @Class">
+    @if (_url is not null && !_failed)
+    {
+        <img class="shelf-picture-backdrop" src="@_url" alt="" loading="lazy" />
+        <img src="@_url" alt="" loading="lazy" @onerror="() => _failed = true" />
+    }
+    else
+    {
+        <span aria-hidden="true">@Initials</span>
+    }
+</div>
+
+@code {
+    private string? _url;
+    private bool _failed;
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public ImageFile? Image { get; set; }
+    [Parameter] public string Class { get; set; } = "";
+
+    private string Initials => string.Concat(Name
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Where(word => char.IsLetterOrDigit(word[0]))
+        .Take(2)
+        .Select(word => char.ToUpperInvariant(word[0])));
+
+    protected override void OnParametersSet()
+    {
+        var url = Image is null ? null : MediaSource.GetUrl(Image.FullPath, Image.ModifiedAt.Ticks);
+        if (url == _url)
+            return;
+
+        _url = url;
+        _failed = false;
+    }
+}

@@ -1,0 +1,36 @@
+@typeparam T
+@inject LibraryView View
+
+<div class="shelf-arrange">
+    <div class="shelf-filters" role="group" aria-label="Filter">
+        @foreach (var filter in Filters)
+        {
+            var count = Items.Count(filter.Matches);
+            @if (count > 0)
+            {
+                <button type="button" class="shelf-filter" @key="filter.Name" aria-pressed="@(filter == Current ? "true" : "false")" @onclick="() => SelectedChanged.InvokeAsync(filter.Name)">@filter.Name <span>@count</span></button>
+            }
+        }
+    </div>
+    <div class="shelf-filters" role="group" aria-label="Sort by">
+        <span class="shelf-arrange-label">Sort by</span>
+        <button type="button" class="shelf-filter" aria-pressed="@(View.Sort == LibrarySort.LastUsed ? "true" : "false")" @onclick="() => SortAsync(LibrarySort.LastUsed)">Last used</button>
+        <button type="button" class="shelf-filter" aria-pressed="@(View.Sort == LibrarySort.Name ? "true" : "false")" @onclick="() => SortAsync(LibrarySort.Name)">Name</button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<T> Items { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<LibraryFilter<T>> Filters { get; set; } = [];
+    [Parameter, EditorRequired] public string Selected { get; set; } = "";
+    [Parameter] public EventCallback<string> SelectedChanged { get; set; }
+    [Parameter] public EventCallback OnSorted { get; set; }
+
+    private LibraryFilter<T> Current => LibraryView.GetSelected(Filters, Items, Selected);
+
+    private Task SortAsync(LibrarySort sort)
+    {
+        View.ChangeSort(sort);
+        return OnSorted.InvokeAsync();
+    }
+}

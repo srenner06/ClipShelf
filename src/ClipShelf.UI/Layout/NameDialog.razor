@@ -1,0 +1,40 @@
+<MudDialog>
+    <DialogContent>
+        @if (Hint is not null)
+        {
+            <p class="shelf-dialog-hint">@Hint</p>
+        }
+        <form id="name-form" @onsubmit="Submit">
+            <MudTextField @bind-Value="_name"
+                          Immediate="true"
+                          AutoFocus="true"
+                          Label="Name"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Error="_name.Length > 0 && Error is not null"
+                          ErrorText="@Error" />
+        </form>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">Cancel</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">Rename</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string _name = "";
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string? Hint { get; set; }
+
+    private string? Error => ItemName.GetError(_name);
+
+    protected override void OnInitialized() => _name = Name;
+
+    private void Submit()
+    {
+        if (Error is null)
+            Dialog.Close(DialogResult.Ok(_name.Trim()));
+    }
+}

@@ -1,0 +1,125 @@
+@page "/library/game"
+@inject SettingsStore SettingsStore
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+@inject LibraryView View
+
+<LibraryTrail OnRefresh="LoadAsync" />
+
+@if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This game can't be opened" Text="@_error" />
+}
+else if (_game is not null)
+{
+    <header class="shelf-hero">
+        <PictureMenu Name="@_game.Name" Image="_game.Cover" Class="shelf-picture-game" Folder="@Folder" HasPicture="_game.Cover is not null" OnChanged="LoadAsync" />
+        <div class="shelf-hero-text">
+            <h1>@_game.Name</h1>
+            <div class="shelf-subtitle">@Format.Count(_game.Projects, "project")@(_game.UnsortedClips > 0 ? $" · {_game.UnsortedClips} unsorted" : "")</div>
+            <div class="shelf-actions">
+                @if (_game.UnsortedClips > 0)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" Href="@LibraryLinks.Inbox(_game.Name)">Sort @Format.Count(_game.UnsortedClips, "clip")</MudButton>
+                }
+                @if (!_game.IsSetUp)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="SetUpAsync" title="@SetUpHint">Set up</MudButton>
+                }
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.OpenFolder(Folder))">Open folder</MudButton>
+            </div>
+        </div>
+    </header>
+
+    <form class="shelf-new" @onsubmit="CreateAsync">
+        <MudTextField @bind-Value="_name"
+                      Immediate="true"
+                      Label="New project"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Disabled="_busy"
+                      Error="_name.Length > 0 && NameError is not null"
+                      ErrorText="@NameError" />
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || NameError is not null">Create project</MudButton>
+    </form>
+
+    @if (_projects.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="No projects yet" Text="Sort a clip into a project in the inbox, or create one here." />
+    }
+    else
+    {
+        <ArrangeBar Items="_projects" Filters="LibraryView.ProjectFilters" @bind-Selected="View.ProjectFilter" OnSorted="StateHasChanged" />
+        <div class="shelf-grid shelf-grid-projects">
+            @foreach (var project in View.Arrange(_projects))
+            {
+                <a class="shelf-card" @key="project.Name" href="@LibraryLinks.Project(project.Game, project.Name)">
+                    <Picture Name="@project.Name" Image="project.Picture" Class="shelf-picture-project" />
+                    <span class="shelf-card-name" title="@project.Name">@project.Name</span>
+                    <span class="shelf-card-info">
+                        <StatusLabel Project="project.Status" />
+                        @Format.Count(project.Footage.Count, "clip")@(project.Videos.Count > 0 ? $" · {Format.Count(project.Videos.Count, "video")}" : "")
+                    </span>
+                </a>
+            }
+        </div>
+    }
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private Game? _game;
+    private IReadOnlyList<Project> _projects = [];
+    private string? _error;
+    private string _name = "";
+    private bool _busy;
+
+    [SupplyParameterFromQuery] private string? Name { get; set; }
+
+    private string? NameError => ItemName.GetError(_name);
+
+    private string Folder => GameLibrary.GetFolder(_settings, _game?.Name ?? "");
+
+    private string SetUpHint => $"Creates the missing {_settings.InboxFolderName} and {_settings.ProjectsFolderName} folders. Your files stay where they are.";
+
+    protected override Task OnParametersSetAsync()
+    {
+        _settings = SettingsStore.Load();
+        return LoadAsync();
+    }
+
+    private Task SetUpAsync() => ChangeAsync(() => GameLibrary.SetUp(_settings, _game!.Name));
+
+    private async Task CreateAsync()
+    {
+        if (_busy || NameError is not null)
+            return;
+
+        var name = _name.Trim();
+        if (await ChangeAsync(() => ProjectLibrary.Create(_settings, _game!.Name, name)))
+            _name = "";
+    }
+
+    private async Task<bool> ChangeAsync(Action change)
+    {
+        _busy = true;
+        var changed = await Errors.TryAsync(() => Task.Run(change));
+        _busy = false;
+        await LoadAsync();
+        return changed;
+    }
+
+    private async Task LoadAsync()
+    {
+        var name = Name ?? "";
+        _error = null;
+        try
+        {
+            (_game, _projects) = await Task.Run(() => (GameLibrary.GetGame(_settings, name), ProjectLibrary.GetProjects(_settings, name)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}

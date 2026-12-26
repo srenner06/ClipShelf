@@ -9,21 +9,28 @@ public static class GameLibrary
 
         return new DirectoryInfo(library)
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = false })
-            .Select(folder => new Game(
-                folder.Name,
-                unsortedClips[folder.Name].Count(),
-                ClipSorter.GetProjectNames(settings, folder.Name).Count,
-                GetGameFolders(settings, folder.FullName).All(Directory.Exists)))
+            .Select(folder => ToGame(settings, folder.Name, unsortedClips[folder.Name].Count()))
             .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
     }
+
+    public static Game GetGame(ClipShelfSettings settings, string name)
+    {
+        var folder = GetFolder(settings, name);
+        if (!Directory.Exists(folder))
+            throw new SortException($"{name} is no longer there. It may have been moved or renamed.");
+
+        return ToGame(settings, name, MediaFiles.FindRecordings(Path.Combine(folder, settings.InboxFolderName), name).Count);
+    }
+
+    public static string GetFolder(ClipShelfSettings settings, string game) => Path.Combine(GetLibraryFolder(settings), game);
 
     public static void Create(ClipShelfSettings settings, string name)
     {
         if (ItemName.GetError(name) is { } error)
             throw new SortException(error);
 
-        var folder = Path.Combine(GetLibraryFolder(settings), name.Trim());
+        var folder = GetFolder(settings, name.Trim());
         if (Path.Exists(folder))
             throw new SortException($"{name.Trim()} already exists.");
 
@@ -32,11 +39,25 @@ public static class GameLibrary
 
     public static void SetUp(ClipShelfSettings settings, string game)
     {
-        var folder = Path.Combine(GetLibraryFolder(settings), game);
+        var folder = GetFolder(settings, game);
         if (!Directory.Exists(folder))
             throw new SortException($"{game} is no longer there. Refresh the list.");
 
         CreateFolders(settings, folder);
+    }
+
+    private static Game ToGame(ClipShelfSettings settings, string name, int unsortedClips)
+    {
+        var folder = GetFolder(settings, name);
+        var projects = ProjectLibrary.GetProjects(settings, name);
+        return new Game(
+            name,
+            unsortedClips,
+            projects.Count,
+            projects.Count(p => p.IsOpen),
+            GetGameFolders(settings, folder).All(Directory.Exists),
+            projects.Select(p => p.LastUsed).Append(FolderActivity.GetLastUsed(folder, Path.Combine(folder, settings.InboxFolderName))).Max(),
+            CoverStore.Find(folder));
     }
 
     private static string GetLibraryFolder(ClipShelfSettings settings) =>

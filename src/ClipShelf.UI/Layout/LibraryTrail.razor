@@ -1,0 +1,14 @@
+<nav class="shelf-trail" aria-label="Where you are">
+    <a href="@LibraryLinks.Library">Library</a>
+    @if (Game is not null)
+    {
+        <span aria-hidden="true">/</span>
+        <a href="@LibraryLinks.Game(Game)">@Game</a>
+    }
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="OnRefresh" title="Refresh" aria-label="Refresh" />
+</nav>
+
+@code {
+    [Parameter] public string? Game { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+}

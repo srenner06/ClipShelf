@@ -34,6 +34,34 @@ public sealed class ErrorNotifier
         ShowWithButton(message, Severity.Error, "Allow ClipShelf", AllowAsync);
     }
 
+    public bool Try(Action action)
+    {
+        try
+        {
+            action();
+            return true;
+        }
+        catch (SortException ex)
+        {
+            Show(ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> TryAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+            return true;
+        }
+        catch (SortException ex)
+        {
+            Show(ex);
+            return false;
+        }
+    }
+
     public async Task AllowAsync()
     {
         switch (await _folderAccess.AllowAsync())

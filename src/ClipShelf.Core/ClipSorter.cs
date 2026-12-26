@@ -24,13 +24,13 @@ public sealed class ClipSorter
 
     public static IReadOnlyList<string> GetProjectNames(ClipShelfSettings settings, string game)
     {
-        var projects = new DirectoryInfo(Path.Combine(GetGameFolder(settings, game), settings.ProjectsFolderName));
+        var projects = new DirectoryInfo(Path.Combine(GameLibrary.GetFolder(settings, game), settings.ProjectsFolderName));
         if (!projects.Exists)
             return [];
 
         return projects
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = true })
-            .OrderByDescending(p => p.LastWriteTimeUtc)
+            .OrderByDescending(p => FolderActivity.GetLastUsed(p.FullName, Path.Combine(p.FullName, settings.FootageFolderName)))
             .Select(p => p.Name)
             .ToArray();
     }
@@ -40,12 +40,15 @@ public sealed class ClipSorter
         if (ItemName.GetError(projectName) is { } error)
             throw new SortException(error);
 
-        var gameFolder = GetGameFolder(settings, recording.Game);
+        var gameFolder = GameLibrary.GetFolder(settings, recording.Game);
         var projectsFolder = Path.Combine(gameFolder, settings.ProjectsFolderName);
         var projectFolder = Path.Combine(projectsFolder, projectName.Trim());
 
         MoveTo(recording, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
     }
+
+    public void MoveToInbox(ClipShelfSettings settings, Recording recording) =>
+        MoveTo(recording, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.InboxFolderName)]);
 
     public void MoveToUnused(ClipShelfSettings settings, Recording recording)
     {
@@ -58,7 +61,7 @@ public sealed class ClipSorter
                 MoveToOtherFolder(settings, recording);
                 break;
             default:
-                MoveTo(recording, [Path.Combine(GetGameFolder(settings, recording.Game), settings.UnusedFolderName)]);
+                MoveTo(recording, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.UnusedFolderName)]);
                 break;
         }
     }
@@ -176,9 +179,6 @@ public sealed class ClipSorter
         if (File.Exists(target) || _transfers.Contains(target))
             throw new SortException($"{Path.GetFileName(target)} already exists there. Nothing was moved.");
     }
-
-    private static string GetGameFolder(ClipShelfSettings settings, string game) =>
-        Path.Combine(settings.LibraryFolder ?? throw new SortException("Choose a recordings folder first."), game);
 
     private void MoveTo(Recording recording, IReadOnlyList<string> folders)
     {

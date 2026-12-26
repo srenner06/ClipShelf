@@ -4,35 +4,16 @@ namespace ClipShelf.App;
 
 internal sealed class WindowsFolderPicker : IFolderPicker
 {
-    public Task<string?> PickFolderAsync(string title, string? currentFolder)
+    public Task<string?> PickFolderAsync(string title, string? currentFolder) => NativeDialog.ShowAsync(owner =>
     {
-        var owner = Application.OpenForms.OfType<MainForm>().Single();
-        var result = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        // WebView2 can freeze if a dialog opens inside one of its events.
-        owner.BeginInvoke(() =>
+        using var dialog = new FolderBrowserDialog
         {
-            try
-            {
-                using var dialog = new FolderBrowserDialog
-                {
-                    Description = title,
-                    UseDescriptionForTitle = true,
-                    ShowNewFolderButton = true,
-                    SelectedPath = currentFolder ?? "",
-                };
+            Description = title,
+            UseDescriptionForTitle = true,
+            ShowNewFolderButton = true,
+            SelectedPath = currentFolder ?? "",
+        };
 
-                if (dialog.ShowDialog(owner) == DialogResult.OK)
-                    result.SetResult(dialog.SelectedPath);
-                else
-                    result.SetResult(null);
-            }
-            catch (Exception ex)
-            {
-                result.SetException(ex);
-            }
-        });
-
-        return result.Task;
-    }
+        return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.SelectedPath : null;
+    });
 }

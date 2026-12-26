@@ -12,6 +12,9 @@ public sealed class GameLibraryTests : IDisposable
         _settings = new ClipShelfSettings { LibraryFolder = _library.Path };
     }
 
+    private IEnumerable<(string Name, int UnsortedClips, int Projects, bool IsSetUp)> Summaries =>
+        GameLibrary.Scan(_settings).Select(g => (g.Name, g.UnsortedClips, g.Projects, g.IsSetUp));
+
     public void Dispose() => _library.Dispose();
 
     [Fact]
@@ -22,7 +25,26 @@ public sealed class GameLibraryTests : IDisposable
         _library.AddFile("Sekiro/Projects/Genichiro/Footage/c.mp4");
         _library.AddFile("Inari/Raw/d.mp4");
 
-        Assert.Equal([new Game("Inari", 1, 0, IsSetUp: false), new Game("Sekiro", 2, 1, IsSetUp: true)], GameLibrary.Scan(_settings));
+        Assert.Equal([("Inari", 1, 0, false), ("Sekiro", 2, 1, true)], Summaries);
+    }
+
+    [Theory]
+    [InlineData("Sekiro/Raw")]
+    [InlineData("Sekiro/Projects/Owl/Footage")]
+    [InlineData("Sekiro")]
+    public void Any_change_to_a_game_counts_as_used(string changedFolder)
+    {
+        _library.AddFile("Sekiro/Raw/a.mp4");
+        _library.AddFile("Sekiro/Projects/Owl/Footage/b.mp4");
+        var longAgo = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        foreach (var folder in Directory.GetDirectories(_library.Path, "*", SearchOption.AllDirectories))
+            Directory.SetLastWriteTimeUtc(folder, longAgo);
+
+        Assert.Equal(longAgo, GameLibrary.GetGame(_settings, "Sekiro").LastUsed);
+
+        Directory.SetLastWriteTimeUtc(Path.Combine(_library.Path, changedFolder), longAgo.AddDays(5));
+
+        Assert.Equal(longAgo.AddDays(5), GameLibrary.GetGame(_settings, "Sekiro").LastUsed);
     }
 
     [Fact]
@@ -30,7 +52,7 @@ public sealed class GameLibraryTests : IDisposable
     {
         GameLibrary.Create(_settings, " Hades ");
 
-        Assert.Equal([new Game("Hades", 0, 0, IsSetUp: true)], GameLibrary.Scan(_settings));
+        Assert.Equal([("Hades", 0, 0, true)], Summaries);
     }
 
     [Fact]
@@ -40,7 +62,7 @@ public sealed class GameLibraryTests : IDisposable
 
         GameLibrary.SetUp(_settings, "Inari");
 
-        Assert.Equal([new Game("Inari", 1, 0, IsSetUp: true)], GameLibrary.Scan(_settings));
+        Assert.Equal([("Inari", 1, 0, true)], Summaries);
         Assert.Equal(5, new FileInfo(clip).Length);
     }
 

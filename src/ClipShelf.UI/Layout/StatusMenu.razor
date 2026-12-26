@@ -1,0 +1,45 @@
+@if (Disabled || Automatic == ProjectStatus.Uploaded)
+{
+    <StatusLabel Project="Project.Status" />
+}
+else
+{
+    <MudMenu Dense="true" AnchorOrigin="Origin.BottomLeft" ListClass="shelf-status-menu">
+        <ActivatorContent>
+            <span class="shelf-status-button" title="Change status" @onclick="args => context.OpenAsync(args)">
+                <StatusLabel Project="Project.Status" />
+                <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Size="Size.Small" />
+            </span>
+        </ActivatorContent>
+        <ChildContent>
+            @foreach (var (status, state) in Choices)
+            {
+                <MudMenuItem @key="status" OnClick="() => OnChanged.InvokeAsync(state)" Icon="@(status == Project.Status ? Icons.Material.Rounded.Check : Icons.Material.Rounded.HorizontalRule)" Class="@(status == Project.Status ? "" : "shelf-unchecked")">
+                    <StatusLabel Project="status" />
+                </MudMenuItem>
+            }
+            <p class="shelf-status-hint">ClipShelf sets Exported once every video has been exported, and Uploaded once every video has a YouTube link.</p>
+        </ChildContent>
+    </MudMenu>
+}
+
+@code {
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<ProjectState> OnChanged { get; set; }
+
+    private ProjectStatus Automatic => Project.AutomaticStatus;
+
+    private IEnumerable<(ProjectStatus Status, ProjectState State)> Choices
+    {
+        get
+        {
+            yield return (Automatic, ProjectState.Automatic);
+
+            if (Automatic == ProjectStatus.ToDo)
+                yield return (ProjectStatus.Editing, ProjectState.Editing);
+
+            yield return (ProjectStatus.OnHold, ProjectState.OnHold);
+        }
+    }
+}

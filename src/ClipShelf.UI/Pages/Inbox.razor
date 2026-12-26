@@ -8,6 +8,7 @@
 @inject TransferQueue Transfers
 @inject ISnackbar Snackbar
 @inject ErrorNotifier Errors
+@inject IScrollManager ScrollManager
 
 <PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
 
@@ -60,8 +61,8 @@ else
             <div>
                 @foreach (var game in _recordings.GroupBy(r => r.Game))
                 {
-                    <section class="shelf-group" @key="game.Key">
-                        <h2>@game.Key <span>@game.Count()</span></h2>
+                    <section class="shelf-group" @key="game.Key" id="@(IsRequested(game.Key) ? RequestedGameId : null)">
+                        <h2><Picture Name="@game.Key" Image="_covers.GetValueOrDefault(game.Key)" Class="shelf-picture-icon" />@game.Key <span>@game.Count()</span></h2>
                         <ul>
                             @foreach (var recording in game)
                             {
@@ -82,9 +83,9 @@ else
             @if (_selected is not null)
             {
                 <div class="shelf-detail">
-                    <ClipPlayer LibraryFolder="@_settings.LibraryFolder" Recording="_selected" OnClose="() => _selected = null" />
+                    <ClipPlayer Recording="_selected" OnClose="() => _selected = null" />
                     <SortPanel @key="_selected.FullPath"
-                               ProjectNames="_projectNames"
+                               Projects="_projects"
                                UnusedTarget="@UnusedTarget"
                                ShowRecycle="_settings.UnusedClips != UnusedClips.RecycleBin"
                                Busy="_busy"
@@ -99,15 +100,20 @@ else
 
 @code {
     private const string MessageKey = "sort";
+    private const string RequestedGameId = "requested-game";
 
     private ClipShelfSettings _settings = new();
     private IReadOnlyList<Recording>? _recordings;
     private Recording? _selected;
     private string? _error;
-    private IReadOnlyList<string> _projectNames = [];
+    private IReadOnlyList<ProjectChoice> _projects = [];
+    private Dictionary<string, ImageFile?> _covers = [];
     private bool _loading;
     private bool _busy;
     private bool _canWrite = true;
+    private bool _hasScrolled;
+
+    [SupplyParameterFromQuery(Name = "game")] private string? RequestedGame { get; set; }
 
     private string UnusedTarget => _settings.UnusedClips switch
     {
@@ -121,6 +127,15 @@ else
         _settings = SettingsStore.Load();
         Transfers.Finished += OnTransferFinished;
         return RefreshAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_hasScrolled || _recordings is null || !_recordings.Any(r => IsRequested(r.Game)))
+            return;
+
+        _hasScrolled = true;
+        await ScrollManager.ScrollIntoViewAsync($"#{RequestedGameId}", ScrollBehavior.Smooth);
     }
 
     public void Dispose() => Transfers.Finished -= OnTransferFinished;
@@ -146,10 +161,12 @@ else
             _canWrite = await Task.Run(() => FolderCheck.CanWrite(folder));
     }
 
+    private bool IsRequested(string game) => game.Equals(RequestedGame, StringComparison.OrdinalIgnoreCase);
+
     private void Select(Recording? recording)
     {
         _selected = recording;
-        _projectNames = recording is null ? [] : ClipSorter.GetProjectNames(_settings, recording.Game);
+        _projects = recording is null ? [] : ProjectLibrary.GetChoices(_settings, recording.Game);
     }
 
     private Task MoveToProjectAsync(string name) =>
@@ -235,6 +252,7 @@ else
             }
 
             var selectedPath = pathToSelect ?? _selected?.FullPath;
+            _covers = recordings.Select(r => r.Game).Distinct().ToDictionary(g => g, g => CoverStore.Find(GameLibrary.GetFolder(_settings, g)));
             _recordings = recordings;
             Select(_recordings.FirstOrDefault(r => r.FullPath == selectedPath));
         }

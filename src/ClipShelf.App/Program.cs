@@ -19,7 +19,9 @@ internal static class Program
         services.AddSingleton<IFolderPicker, WindowsFolderPicker>();
         services.AddSingleton<WebViewMediaSource>();
         services.AddSingleton<IMediaSource>(p => p.GetRequiredService<WebViewMediaSource>());
-        services.AddSingleton<IFileOpener, WindowsFileOpener>();
+        services.AddSingleton<IProgramPicker, WindowsProgramPicker>();
+        services.AddSingleton<IImagePicker, WindowsImagePicker>();
+        services.AddSingleton<IDesktop, WindowsDesktop>();
         services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
 #if DEBUG

@@ -15,4 +15,8 @@ public sealed record ClipShelfSettings
     public UnusedClips UnusedClips { get; init; } = UnusedClips.GameFolder;
 
     public string? OtherUnusedFolder { get; init; }
+
+    public string? VideoEditorPath { get; init; }
+
+    public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;
 }

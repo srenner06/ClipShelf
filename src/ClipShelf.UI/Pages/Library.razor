@@ -1,0 +1,121 @@
+@page "/library"
+@inject SettingsStore SettingsStore
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
+@inject ErrorNotifier Errors
+@inject LibraryView View
+
+<PageHeader Title="Library" Subtitle="Your games and what you made of them" />
+
+@if (_settings.LibraryFolder is null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.SportsEsports"
+                Title="No recordings folder yet"
+                Text="Choose your recordings folder in the inbox first.">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">Go to inbox</MudButton>
+    </EmptyState>
+}
+else if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+}
+else if (_games is not null)
+{
+    <div class="shelf-library-bar">
+        <MudTextField @bind-Value="_search" Immediate="true" Label="Search games" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
+        <form class="shelf-new" @onsubmit="CreateAsync">
+            <MudTextField @bind-Value="_name"
+                          Immediate="true"
+                          Label="New game"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense"
+                          Disabled="_busy"
+                          HelperText="Use the same name as OBS, or OBS will create a second folder."
+                          HelperTextOnFocus="true"
+                          Error="_name.Length > 0 && NameError is not null"
+                          ErrorText="@NameError" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || NameError is not null">Create game</MudButton>
+        </form>
+    </div>
+
+    @if (_games.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.SportsEsports" Title="No games yet" Text="Record something with OBS, or create a game here." />
+    }
+    else
+    {
+        <ArrangeBar Items="_games" Filters="LibraryView.GameFilters" @bind-Selected="View.GameFilter" OnSorted="StateHasChanged" />
+    }
+
+    @if (_games.Count > 0 && !Found.Any())
+    {
+        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="No game found" Text="@($"No game here contains \"{_search.Trim()}\".")" />
+    }
+    else if (_games.Count > 0)
+    {
+        <div class="shelf-grid shelf-grid-games">
+            @foreach (var game in Found)
+            {
+                <a class="shelf-card" @key="game.Name" href="@LibraryLinks.Game(game.Name)">
+                    <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-game" />
+                    <span class="shelf-card-name" title="@game.Name">@game.Name</span>
+                    <span class="shelf-card-info">@Format.Count(game.Projects, "project")@(game.UnsortedClips > 0 ? $" · {game.UnsortedClips} unsorted" : "")</span>
+                </a>
+            }
+        </div>
+    }
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private IReadOnlyList<Game>? _games;
+    private string? _error;
+    private string _search = "";
+    private string _name = "";
+    private bool _busy;
+
+    private string? NameError => ItemName.GetError(_name);
+
+    private IEnumerable<Game> Found => View.Arrange(_games ?? []).Where(g => g.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    protected override Task OnInitializedAsync()
+    {
+        _settings = SettingsStore.Load();
+        return LoadAsync();
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_busy || NameError is not null)
+            return;
+
+        var name = _name.Trim();
+        _busy = true;
+        if (await Errors.TryAsync(() => Task.Run(() => GameLibrary.Create(_settings, name))))
+        {
+            _name = "";
+            _search = "";
+        }
+
+        _busy = false;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_settings.LibraryFolder is not { } folder)
+            return;
+
+        _error = null;
+        try
+        {
+            _games = await Task.Run(() => GameLibrary.Scan(_settings));
+            if (MediaSource.TryChangeFolder(folder))
+                Navigation.Refresh(forceReload: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}

@@ -1,0 +1,23 @@
+@inject IJSRuntime JS
+
+<div class="shelf-row-content" @ref="_element">@ChildContent</div>
+
+@code {
+    private ElementReference _element;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("clipShelf.revealRow", _element);
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddMudServices(config => config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight);
         services.AddScoped<ErrorNotifier>();
+        services.AddScoped<LibraryView>();
         return services;
     }
 }

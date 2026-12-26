@@ -1,9 +1,13 @@
 @page "/settings"
 @inject SettingsStore SettingsStore
 @inject IFolderPicker FolderPicker
+@inject IProgramPicker ProgramPicker
+@inject IDesktop Desktop
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
-<PageHeader Title="Settings" Subtitle="Where your recordings live and what happens to unused clips" />
+<PageHeader Title="Settings" Subtitle="Folders, unused clips and your video editor" />
 
 <form class="shelf-settings" @onsubmit="Save">
     <section>
@@ -24,24 +28,56 @@
         <p>What the "Not using it" button in the inbox does.</p>
         <MudRadioGroup T="UnusedClips" Value="_settings.UnusedClips" ValueChanged="value => _settings = _settings with { UnusedClips = value }">
             <MudRadio T="UnusedClips" Value="UnusedClips.GameFolder" Color="Color.Primary">Move to a folder in the game</MudRadio>
+            @if (_settings.UnusedClips == UnusedClips.GameFolder)
+            {
+                <div class="shelf-option">
+                    <MudTextField Value="_settings.UnusedFolderName" ValueChanged="(string value) => _settings = _settings with { UnusedFolderName = value }" Immediate="true" Label="Folder name" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    @if (UnusedError is not null)
+                    {
+                        <p class="shelf-settings-error" role="alert">@UnusedError</p>
+                    }
+                    <p>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</p>
+                </div>
+            }
             <MudRadio T="UnusedClips" Value="UnusedClips.OtherFolder" Color="Color.Primary">Move to another folder or drive</MudRadio>
+            @if (_settings.UnusedClips == UnusedClips.OtherFolder)
+            {
+                <div class="shelf-option">
+                    <div class="shelf-folder">
+                        <span class="shelf-path" title="@_settings.OtherUnusedFolder">@(_settings.OtherUnusedFolder ?? "Not chosen yet")</span>
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseUnusedAsync">Choose folder</MudButton>
+                    </div>
+                    @if (UnusedError is not null || !_canWriteUnused)
+                    {
+                        <p class="shelf-settings-error" role="alert">@(UnusedError ?? NoAccess)</p>
+                    }
+                    <p>Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</p>
+                </div>
+            }
             <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">Move to the Recycle Bin</MudRadio>
+            @if (_settings.UnusedClips == UnusedClips.RecycleBin)
+            {
+                <div class="shelf-option">
+                    <p>You can restore clips from there until it is emptied.</p>
+                </div>
+            }
         </MudRadioGroup>
-        @if (_settings.UnusedClips == UnusedClips.OtherFolder)
+    </section>
+
+    <section>
+        <h2>Video editor</h2>
+        <p>The program that a project's start button opens. DaVinci Resolve is found automatically.</p>
+        <div class="shelf-folder">
+            <span class="shelf-path" title="@_editor?.Path">@(_editor?.Path ?? "None found")</span>
+            @if (_settings.VideoEditorPath is not null)
+            {
+                <MudButton Size="Size.Small" OnClick="() => SetEditor(null)">Find automatically</MudButton>
+            }
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseEditorAsync">Choose program</MudButton>
+        </div>
+        @if (_settings.VideoEditorPath is { } path && !File.Exists(path))
         {
-            <div class="shelf-folder">
-                <span class="shelf-path" title="@_settings.OtherUnusedFolder">@(_settings.OtherUnusedFolder ?? "Not chosen yet")</span>
-                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseUnusedAsync">Choose folder</MudButton>
-            </div>
-            <p>Clips are sorted into one folder per game there. On another drive, the original is only removed after the copy has been checked.</p>
-        }
-        @if (_settings.UnusedClips == UnusedClips.OtherFolder && !_canWriteUnused)
-        {
-            <p class="shelf-settings-error" role="alert">@NoAccess</p>
-        }
-        @if (UnusedError is not null)
-        {
-            <p class="shelf-settings-error" role="alert">@UnusedError</p>
+            <p class="shelf-settings-error" role="alert">This program is no longer there. Choose it again.</p>
         }
     </section>
 
@@ -52,7 +88,6 @@
             <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="New recordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
             <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
             <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="Footage in a project" Variant="Variant.Outlined" Margin="Margin.Dense" />
-            <MudTextField Value="_settings.UnusedFolderName" ValueChanged="(string value) => _settings = _settings with { UnusedFolderName = value }" Immediate="true" Label="Unused clips" Variant="Variant.Outlined" Margin="Margin.Dense" />
         </div>
         @if (NamesError is not null)
         {
@@ -68,6 +103,7 @@
 
     private ClipShelfSettings _settings = new();
     private ClipShelfSettings _saved = new();
+    private VideoEditor? _editor;
     private bool _canWriteLibrary = true;
     private bool _canWriteUnused = true;
 
@@ -79,6 +115,19 @@
     {
         _saved = SettingsStore.Load();
         _settings = _saved;
+        _editor = Desktop.FindVideoEditor(_settings.VideoEditorPath);
+    }
+
+    private async Task ChooseEditorAsync()
+    {
+        if (await ProgramPicker.PickProgramAsync("Choose your video editor", _editor?.Path) is { } path)
+            SetEditor(path);
+    }
+
+    private void SetEditor(string? path)
+    {
+        _settings = _settings with { VideoEditorPath = path };
+        _editor = Desktop.FindVideoEditor(path);
     }
 
     private async Task ChooseLibraryAsync()
@@ -106,7 +155,7 @@
             InboxFolderName = _settings.InboxFolderName.Trim(),
             ProjectsFolderName = _settings.ProjectsFolderName.Trim(),
             FootageFolderName = _settings.FootageFolderName.Trim(),
-            UnusedFolderName = _settings.UnusedFolderName.Trim(),
+            UnusedFolderName = _settings.UnusedClips == UnusedClips.GameFolder ? _settings.UnusedFolderName.Trim() : _saved.UnusedFolderName,
         };
 
         try
@@ -115,6 +164,9 @@
             _saved = settings;
             _settings = settings;
             Snackbar.Add("Settings saved", Severity.Success);
+
+            if (settings.LibraryFolder is { } folder && MediaSource.TryChangeFolder(folder))
+                Navigation.Refresh(forceReload: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

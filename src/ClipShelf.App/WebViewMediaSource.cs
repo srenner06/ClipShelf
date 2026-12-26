@@ -35,12 +35,15 @@ internal sealed class WebViewMediaSource : IMediaSource
         return true;
     }
 
-    public string GetUrl(string libraryFolder, Recording recording)
+    public string? GetUrl(string path, long version = 0)
     {
-        var segments = Path.GetRelativePath(libraryFolder, recording.FullPath)
+        if (_mappedFolder is null)
+            return null;
+
+        var segments = Path.GetRelativePath(_mappedFolder, path)
             .Split(Path.DirectorySeparatorChar)
             .Select(Uri.EscapeDataString);
 
-        return $"https://{HostName}/{string.Join('/', segments)}";
+        return $"https://{HostName}/{string.Join('/', segments)}{(version == 0 ? "" : $"?v={version}")}";
     }
 }

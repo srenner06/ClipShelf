@@ -1,0 +1,266 @@
+using ClipShelf.Core.Tests.Helpers;
+
+namespace ClipShelf.Core.Tests;
+
+public sealed class ProjectLibraryTests : IDisposable
+{
+    private const string Folder = "Sekiro/Projects/Genichiro/";
+
+    private readonly TemporaryFolder _library = new();
+    private readonly ClipShelfSettings _settings;
+
+    public ProjectLibraryTests()
+    {
+        _settings = new ClipShelfSettings { LibraryFolder = _library.Path };
+        _library.AddFile(Folder + "Footage/2026-01-01 10-00-00.mp4", size: 3);
+    }
+
+    private Project Project => ProjectLibrary.GetProject(_settings, "Sekiro", "Genichiro");
+
+    public void Dispose() => _library.Dispose();
+
+    private ProjectVideo Video(string name) => Project.Videos.Single(v => v.Name == name);
+
+    private bool Exists(string name) => File.Exists(Path.Combine(_library.Path, Folder, name));
+
+    private void WriteData(string json) => File.WriteAllText(Path.Combine(_library.Path, Folder, "project.json"), json);
+
+    [Fact]
+    public void Reads_a_project_without_a_data_file()
+    {
+        _library.AddFile(Folder + "Full fight.mov");
+        var thumbnail = _library.AddFile(Folder + "full fight.jpg");
+        _library.AddFile(Folder + "notes.txt");
+
+        var video = Assert.Single(Project.Videos);
+
+        Assert.Equal("Full fight", video.Name);
+        Assert.Equal(VideoStatus.Exported, video.Status);
+        Assert.Equal(thumbnail, video.Thumbnail?.FullPath, ignoreCase: true);
+        Assert.Equal(new DateTime(2026, 1, 1, 10, 0, 0), Assert.Single(Project.Footage).RecordedAt);
+        Assert.False(Exists("project.json"));
+    }
+
+    [Fact]
+    public void Status_follows_the_videos()
+    {
+        Assert.Equal(ProjectStatus.ToDo, Project.Status);
+
+        ProjectEditor.AddVideo(Project, "Full fight");
+        Assert.Equal(ProjectStatus.ToDo, Project.Status);
+
+        ProjectEditor.SetState(Project, ProjectState.Editing);
+        Assert.Equal(ProjectStatus.Editing, Project.Status);
+
+        _library.AddFile(Folder + "Full fight.mov");
+        Assert.Equal(ProjectStatus.Exported, Project.Status);
+
+        ProjectEditor.AddVideo(Project, "Highlight");
+        ProjectEditor.SetState(Project, ProjectState.Automatic);
+        Assert.Equal(ProjectStatus.Editing, Project.Status);
+
+        ProjectEditor.SetState(Project, ProjectState.OnHold);
+        Assert.Equal(ProjectStatus.OnHold, Project.Status);
+
+        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "", "", "youtu.be/abc");
+        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "", "", "https://www.youtube.com/watch?v=def");
+        Assert.Equal(ProjectStatus.Uploaded, Project.Status);
+    }
+
+    [Theory]
+    [InlineData(ProjectState.Automatic, ProjectStatus.ToDo, true)]
+    [InlineData(ProjectState.Editing, ProjectStatus.Editing, true)]
+    [InlineData(ProjectState.OnHold, ProjectStatus.OnHold, false)]
+    public void A_chosen_state_keeps_the_automatic_status(ProjectState state, ProjectStatus expected, bool isOpen)
+    {
+        ProjectEditor.SetState(Project, state);
+
+        Assert.Equal((expected, ProjectStatus.ToDo, isOpen), (Project.Status, Project.AutomaticStatus, Project.IsOpen));
+        Assert.Equal(isOpen ? 1 : 0, GameLibrary.GetGame(_settings, "Sekiro").OpenProjects);
+    }
+
+    [Fact]
+    public void Saves_all_details()
+    {
+        ProjectEditor.AddVideo(Project, " Full fight ");
+        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "Größter Boss", "Line 1\nLine 2", "https://youtu.be/abc");
+        ProjectEditor.SetTags(Project, [" Boss", "boss", "", "Funny"]);
+        ProjectEditor.SetNotes(Project, "Use the last try");
+
+        var project = Project;
+        Assert.Equal(["Boss", "Funny"], project.Data.Tags);
+        Assert.Equal("Use the last try", project.Data.Notes);
+        Assert.Equal("Größter Boss", project.Videos.Single().Data.Title);
+        Assert.Equal("Line 1\nLine 2", project.Videos.Single().Data.Description);
+        Assert.Contains("Größter", File.ReadAllText(Path.Combine(project.Folder, "project.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Keeps_unknown_fields()
+    {
+        WriteData("""{ "Version": 1, "Future": 5, "Videos": [{ "Name": "A", "Later": "x" }] }""");
+
+        ProjectEditor.SetNotes(Project, "Hi");
+        ProjectEditor.UpdateVideo(Project, Video("A"), "Title", "", "");
+
+        var json = File.ReadAllText(Path.Combine(Project.Folder, "project.json"));
+        Assert.Contains("\"Future\": 5", json, StringComparison.Ordinal);
+        Assert.Contains("\"Later\": \"x\"", json, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("null")]
+    [InlineData("""{ "Tags": null }""")]
+    [InlineData("""{ "Videos": [null] }""")]
+    [InlineData("""{ "Version": 99 }""")]
+    public void Never_overwrites_a_file_it_cannot_read(string json)
+    {
+        WriteData(json);
+        _library.AddFile(Folder + "Full fight.mov");
+
+        Assert.NotNull(Project.Error);
+        Assert.Single(Project.Videos);
+        Assert.Throws<SortException>(() => ProjectEditor.SetNotes(Project, "Hi"));
+        Assert.Throws<SortException>(() => ProjectEditor.RenameVideo(Project, Video("Full fight"), "Other"));
+
+        Assert.Equal(json, File.ReadAllText(Path.Combine(Project.Folder, "project.json")));
+        Assert.True(Exists("Full fight.mov"));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/watch?v=a")]
+    [InlineData("https://youtube.com@example.com/a")]
+    [InlineData("http://youtube.com/watch?v=a")]
+    [InlineData("https://notyoutube.com/a")]
+    [InlineData("file:///C:/Windows/notepad.exe")]
+    [InlineData("https://youtube.com")]
+    public void Rejects_other_links(string link)
+    {
+        ProjectEditor.AddVideo(Project, "Full fight");
+
+        Assert.Throws<SortException>(() => ProjectEditor.UpdateVideo(Project, Video("Full fight"), "", "", link));
+        Assert.Equal(VideoStatus.Planned, Video("Full fight").Status);
+    }
+
+    [Fact]
+    public void Renames_a_video_with_its_files()
+    {
+        _library.AddFile(Folder + "Timeline 1.mov", size: 4);
+        _library.AddFile(Folder + "Timeline 1.jpg");
+
+        ProjectEditor.RenameVideo(Project, Video("Timeline 1"), "Highlight");
+
+        Assert.Equal("Highlight", Assert.Single(Project.Videos).Name);
+        Assert.True(Exists("Highlight.mov") && Exists("Highlight.jpg"));
+        Assert.False(Exists("Timeline 1.mov"));
+    }
+
+    [Theory]
+    [InlineData("Timeline 1", "Full fight")]
+    [InlineData("Full fight", "Timeline 1")]
+    public void Renaming_joins_an_export_with_its_planned_video(string from, string to)
+    {
+        ProjectEditor.AddVideo(Project, "Full fight");
+        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "My title", "", "");
+        _library.AddFile(Folder + "Timeline 1.mov");
+
+        ProjectEditor.RenameVideo(Project, Video(from), to);
+
+        var video = Assert.Single(Project.Videos);
+        Assert.Equal((to, "My title", VideoStatus.Exported), (video.Name, video.Data.Title, video.Status));
+    }
+
+    [Fact]
+    public void Never_replaces_another_video_when_renaming()
+    {
+        _library.AddFile(Folder + "A.mov", size: 1);
+        _library.AddFile(Folder + "B.mov", size: 2);
+
+        Assert.Throws<SortException>(() => ProjectEditor.RenameVideo(Project, Video("A"), "b"));
+
+        Assert.Equal([1, 2], Project.Videos.Select(v => (int)v.File!.SizeInBytes));
+    }
+
+    [Fact]
+    public void Puts_files_back_when_only_some_can_be_renamed()
+    {
+        _library.AddFile(Folder + "A.jpg");
+        var locked = _library.AddFile(Folder + "A.mov");
+        using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Throws<SortException>(() => ProjectEditor.RenameVideo(Project, Video("A"), "B"));
+
+        Assert.True(Exists("A.jpg") && Exists("A.mov"));
+        Assert.Equal("A", Assert.Single(Project.Videos).Name);
+    }
+
+    [Fact]
+    public void Removes_only_videos_without_a_file()
+    {
+        ProjectEditor.AddVideo(Project, "Planned");
+        _library.AddFile(Folder + "Exported.mov");
+
+        ProjectEditor.RemoveVideo(Project, Video("Planned"));
+        Assert.Throws<SortException>(() => ProjectEditor.RemoveVideo(Project, Video("Exported")));
+
+        Assert.Equal("Exported", Assert.Single(Project.Videos).Name);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a/b")]
+    [InlineData("Cover")]
+    [InlineData("full FIGHT")]
+    public void Rejects_unusable_video_names(string name)
+    {
+        ProjectEditor.AddVideo(Project, "Full fight");
+
+        Assert.Throws<SortException>(() => ProjectEditor.AddVideo(Project, name));
+        Assert.Single(Project.Videos);
+    }
+
+    [Fact]
+    public void Creates_and_renames_projects()
+    {
+        ProjectLibrary.Create(_settings, "Sekiro", "Owl");
+        Assert.Throws<SortException>(() => ProjectLibrary.Create(_settings, "Sekiro", "owl"));
+        Assert.Throws<SortException>(() => ProjectLibrary.Rename(_settings, Project, "Owl"));
+
+        ProjectLibrary.Rename(_settings, ProjectLibrary.GetProject(_settings, "Sekiro", "Owl"), "OWL");
+        ProjectLibrary.Rename(_settings, Project, "Genichiro Ashina");
+
+        Assert.Equal(["Genichiro Ashina", "OWL"], ProjectLibrary.GetProjects(_settings, "Sekiro").Select(p => p.Name).Order());
+        Assert.Single(ProjectLibrary.GetProject(_settings, "Sekiro", "Genichiro Ashina").Footage);
+    }
+
+    [Fact]
+    public void Lists_the_last_used_project_first()
+    {
+        foreach (var (name, day) in new[] { ("Owl", 3), ("Isshin", 2), ("Genichiro", 1) })
+        {
+            var project = Path.Combine(_library.Path, "Sekiro", "Projects", name);
+            Directory.CreateDirectory(Path.Combine(project, "Footage"));
+            Directory.SetLastWriteTimeUtc(Path.Combine(project, "Footage"), new DateTime(2026, 1, day, 0, 0, 0, DateTimeKind.Utc));
+            Directory.SetLastWriteTimeUtc(project, new DateTime(2026, 1, day, 0, 0, 0, DateTimeKind.Utc));
+        }
+
+        Assert.Equal(["Owl", "Isshin", "Genichiro"], ProjectLibrary.GetChoices(_settings, "Sekiro").Select(p => p.Name));
+
+        _library.AddFile(Folder + "Footage/2026-01-02 10-00-00.mp4");
+
+        Assert.Equal(["Genichiro", "Owl", "Isshin"], ProjectLibrary.GetChoices(_settings, "Sekiro").Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task Sends_footage_back_to_the_inbox()
+    {
+        var sorter = new ClipSorter(new FakeRecycleBin(_library.Path), new TransferQueue(new FileMover()));
+
+        sorter.MoveToInbox(_settings, Project.Footage.Single());
+        Assert.Empty(Project.Footage);
+        Assert.Equal("2026-01-01 10-00-00.mp4", Assert.Single(InboxScanner.Scan(_library.Path, "Raw")).FileName);
+
+        await sorter.UndoAsync();
+        Assert.Single(Project.Footage);
+    }
+}
