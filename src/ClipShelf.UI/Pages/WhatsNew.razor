@@ -1,6 +1,9 @@
 @page "/whats-new"
 @inject AppUpdater Updater
 
+<nav class="shelf-trail" aria-label="Back">
+    <a class="shelf-trail-back" href="/settings"><MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />Settings</a>
+</nav>
 <PageHeader Title="What's new" Subtitle="@($"You have ClipShelf {Updater.CurrentVersion}")" />
 
 <div class="shelf-news">

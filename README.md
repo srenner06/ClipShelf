@@ -66,7 +66,7 @@ A project can have several videos, and ClipShelf works out the status from the f
 | Done | Everything is exported, and nothing is left to upload |
 | On hold | You paused it |
 
-A video counts as exported once a file with its name is in the project folder. Switch on **Upload to YouTube** for a video if the project should wait for its link.
+A video counts as exported once a file with its name is in the project folder. Switch on **Upload to YouTube** for a finished video if the project should wait for its link. Once you paste the link, ClipShelf shows the title and description from YouTube.
 
 ### Unused clips and the archive
 

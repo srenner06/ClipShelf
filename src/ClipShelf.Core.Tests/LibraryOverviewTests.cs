@@ -69,7 +69,7 @@ public sealed class LibraryOverviewTests : IDisposable
         foreach (var video in fight.Videos.Where(v => v.Name != "Private"))
             ProjectEditor.SetUploadToYouTube(fight, video, true);
 
-        ProjectEditor.UpdateVideo(fight, fight.Videos.Single(v => v.Name == "Uploaded"), "", "", "youtu.be/abc");
+        ProjectEditor.SetYouTubeLink(fight, fight.Videos.Single(v => v.Name == "Uploaded"), "youtu.be/abc");
         ProjectEditor.AddVideo(ProjectLibrary.GetProject(_settings, "Sekiro", "Genichiro"), "Planned");
         var paused = AddProject("Sekiro", "Paused", 0, "Paused.mov");
         ProjectEditor.SetUploadToYouTube(paused, paused.Videos.Single(), true);

@@ -59,12 +59,15 @@ else if (_project is not null)
     <div class="shelf-project">
         <div class="shelf-project-main">
             <section class="shelf-panel">
-                <header class="shelf-panel-header"><h2>Videos</h2></header>
+                <header class="shelf-panel-header">
+                    <h2>Videos</h2>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Add" Disabled="IsLocked" OnClick="AddVideoAsync">Add video</MudButton>
+                </header>
                 @if (_project.Videos.Count == 0)
                 {
                     <p class="shelf-hint">Add the videos you want to make, such as "Full fight" and "Highlight". Files you export into the project folder appear here on their own.</p>
                 }
-                <ul class="shelf-list">
+                <ul class="shelf-list shelf-videos">
                     @foreach (var video in _project.Videos)
                     {
                         <li @key="video.Name">
@@ -92,20 +95,12 @@ else if (_project is not null)
                             @if (_openVideos.Contains(video.Name))
                             {
                                 <RowContent>
-                                    @if (video.File is not null && !_isReleasingFiles)
-                                    {
-                                        <ClipPlayer Recording="video.File" OnClose="() => Toggle(_openVideos, video.Name)" />
-                                    }
-                                    <VideoDetails Project="_project" Video="video" Disabled="IsLocked" OnSaved="LoadAsync" OnRenaming="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
+                                    <VideoDetails Project="_project" Video="video" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnRenaming="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
                                 </RowContent>
                             }
                         </li>
                     }
                 </ul>
-                <form class="shelf-new" @onsubmit="AddVideoAsync">
-                    <MudTextField @bind-Value="_videoName" Immediate="true" Label="New video" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="IsLocked" Error="_videoName.Length > 0 && VideoNameError is not null" ErrorText="@VideoNameError" />
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Disabled="IsLocked || VideoNameError is not null">Add video</MudButton>
-                </form>
             </section>
 
             <section class="shelf-panel">
@@ -172,15 +167,12 @@ else if (_project is not null)
     private readonly HashSet<string> _openClips = new(StringComparer.OrdinalIgnoreCase);
     private bool _isReleasingFiles;
     private string? _error;
-    private string _videoName = "";
 
     [SupplyParameterFromQuery] private string? Game { get; set; }
 
     [SupplyParameterFromQuery] private string? Name { get; set; }
 
     private bool IsLocked => _project?.Error is not null;
-
-    private string? VideoNameError => ItemName.GetError(_videoName);
 
     protected override Task OnParametersSetAsync()
     {
@@ -203,15 +195,17 @@ else if (_project is not null)
 
     private async Task AddVideoAsync()
     {
-        if (IsLocked || VideoNameError is not null)
+        var parameters = new DialogParameters<NameDialog>
+        {
+            { d => d.Hint, "A separate video of this project, such as \"Highlight\"." },
+            { d => d.Action, "Add" },
+        };
+        var dialog = await Dialogs.ShowAsync<NameDialog>("Add video", parameters);
+        if (await dialog.Result is not { Canceled: false, Data: string name })
             return;
 
-        var name = _videoName.Trim();
-        if (!await ChangeAsync(() => ProjectEditor.AddVideo(_project!, name)))
-            return;
-
-        _videoName = "";
-        _openVideos.Add(name);
+        if (await ChangeAsync(() => ProjectEditor.AddVideo(_project!, name)))
+            _openVideos.Add(name);
     }
 
     private Task OnVideoRenamedAsync(string oldName, string newName)

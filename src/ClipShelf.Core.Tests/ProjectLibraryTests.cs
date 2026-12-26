@@ -62,8 +62,8 @@ public sealed class ProjectLibraryTests : IDisposable
         ProjectEditor.SetState(Project, ProjectState.OnHold);
         Assert.Equal(ProjectStatus.OnHold, Project.Status);
 
-        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "", "", "youtu.be/abc");
-        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "", "", "https://www.youtube.com/watch?v=def");
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "youtu.be/abc");
+        ProjectEditor.SetYouTubeLink(Project, Video("Highlight"), "https://www.youtube.com/watch?v=def");
         Assert.Equal((ProjectStatus.Done, true), (Project.Status, Project.IsOnYouTube));
     }
 
@@ -72,7 +72,6 @@ public sealed class ProjectLibraryTests : IDisposable
     {
         _library.AddFile(Folder + "Full fight.mov");
         _library.AddFile(Folder + "Highlight.mov");
-        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "");
 
         ProjectEditor.SetUploadToYouTube(Project, Video("Highlight"), true);
         Assert.Equal((VideoStatus.Exported, VideoStatus.ToUpload), (Video("Full fight").Status, Video("Highlight").Status));
@@ -81,12 +80,44 @@ public sealed class ProjectLibraryTests : IDisposable
         ProjectEditor.SetState(Project, ProjectState.OnHold);
         Assert.Equal(ProjectStatus.OnHold, Project.Status);
 
-        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "youtu.be/abc");
+        ProjectEditor.SetYouTubeLink(Project, Video("Highlight"), "youtu.be/abc");
         Assert.Equal((ProjectStatus.Done, true), (Project.Status, Project.IsOnYouTube));
 
-        ProjectEditor.UpdateVideo(Project, Video("Highlight"), "My title", "", "");
+        ProjectEditor.SetYouTubeLink(Project, Video("Highlight"), "");
         ProjectEditor.SetUploadToYouTube(Project, Video("Highlight"), false);
-        Assert.Equal((ProjectStatus.Done, "My title"), (Project.Status, Video("Highlight").Data.Title));
+        Assert.Equal((ProjectStatus.Done, VideoStatus.Exported), (Project.Status, Video("Highlight").Status));
+    }
+
+    [Fact]
+    public void Removing_the_link_waits_for_the_upload_again()
+    {
+        _library.AddFile(Folder + "Full fight.mov");
+        WriteData("""{"Videos":[{"Name":"Full fight","YouTubeUrl":"https://youtu.be/abc"}]}""");
+        Assert.Equal(VideoStatus.Uploaded, Video("Full fight").Status);
+
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "");
+
+        Assert.Equal(VideoStatus.ToUpload, Video("Full fight").Status);
+    }
+
+    [Fact]
+    public void Texts_from_YouTube_belong_to_their_link()
+    {
+        _library.AddFile(Folder + "Full fight.mov");
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "youtu.be/abc");
+
+        ProjectEditor.SetYouTubeDetails(Project, Video("Full fight"), new YouTubeDetails("Größter Boss", "Line 1\nLine 2"));
+        ProjectEditor.SetYouTubeDetails(Project, Video("Full fight"), new YouTubeDetails("New title", null));
+        Assert.Equal(("New title", "Line 1\nLine 2"), (Video("Full fight").Data.YouTube?.Title, Video("Full fight").Data.YouTube?.Description));
+
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "youtu.be/other");
+        Assert.Null(Video("Full fight").Data.YouTube);
+
+        ProjectEditor.SetYouTubeDetails(Project, Video("Full fight"), new YouTubeDetails("Title", null));
+        Assert.Equal("", Video("Full fight").Data.YouTube?.Description);
+
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "");
+        Assert.Null(Video("Full fight").Data.YouTube);
     }
 
     [Theory]
@@ -119,29 +150,31 @@ public sealed class ProjectLibraryTests : IDisposable
     public void Saves_all_details()
     {
         ProjectEditor.AddVideo(Project, " Full fight ");
-        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "Größter Boss", "Line 1\nLine 2", "https://youtu.be/abc");
+        ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), "https://youtu.be/abc");
+        ProjectEditor.SetYouTubeDetails(Project, Video("Full fight"), new YouTubeDetails("Größter Boss", "Line 1\nLine 2"));
         ProjectEditor.SetTags(Project, [" Boss", "boss", "", "Funny"]);
         ProjectEditor.SetNotes(Project, "Use the last try");
 
         var project = Project;
         Assert.Equal(["Boss", "Funny"], project.Data.Tags);
         Assert.Equal("Use the last try", project.Data.Notes);
-        Assert.Equal("Größter Boss", project.Videos.Single().Data.Title);
-        Assert.Equal("Line 1\nLine 2", project.Videos.Single().Data.Description);
+        Assert.Equal("Größter Boss", project.Videos.Single().Data.YouTube?.Title);
+        Assert.Equal("Line 1\nLine 2", project.Videos.Single().Data.YouTube?.Description);
         Assert.Contains("Größter", File.ReadAllText(Path.Combine(project.Folder, "project.json")), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Keeps_unknown_fields()
     {
-        WriteData("""{ "Version": 1, "Future": 5, "Videos": [{ "Name": "A", "Later": "x" }] }""");
+        WriteData("""{ "Version": 1, "Future": 5, "Videos": [{ "Name": "A", "Title": "Old", "Later": "x" }] }""");
 
         ProjectEditor.SetNotes(Project, "Hi");
-        ProjectEditor.UpdateVideo(Project, Video("A"), "Title", "", "");
+        ProjectEditor.SetUploadToYouTube(Project, Video("A"), true);
 
         var json = File.ReadAllText(Path.Combine(Project.Folder, "project.json"));
         Assert.Contains("\"Future\": 5", json, StringComparison.Ordinal);
         Assert.Contains("\"Later\": \"x\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"Title\": \"Old\"", json, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -175,7 +208,7 @@ public sealed class ProjectLibraryTests : IDisposable
     {
         ProjectEditor.AddVideo(Project, "Full fight");
 
-        Assert.Throws<SortException>(() => ProjectEditor.UpdateVideo(Project, Video("Full fight"), "", "", link));
+        Assert.Throws<SortException>(() => ProjectEditor.SetYouTubeLink(Project, Video("Full fight"), link));
         Assert.Equal(VideoStatus.Planned, Video("Full fight").Status);
     }
 
@@ -198,13 +231,12 @@ public sealed class ProjectLibraryTests : IDisposable
     public void Renaming_joins_an_export_with_its_planned_video(string from, string to)
     {
         ProjectEditor.AddVideo(Project, "Full fight");
-        ProjectEditor.UpdateVideo(Project, Video("Full fight"), "My title", "", "");
         _library.AddFile(Folder + "Timeline 1.mov");
 
         ProjectEditor.RenameVideo(Project, Video(from), to);
 
         var video = Assert.Single(Project.Videos);
-        Assert.Equal((to, "My title", VideoStatus.Exported), (video.Name, video.Data.Title, video.Status));
+        Assert.Equal((to, VideoStatus.Exported), (video.Name, video.Status));
     }
 
     [Fact]

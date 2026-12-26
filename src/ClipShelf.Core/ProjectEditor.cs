@@ -23,7 +23,7 @@ public static class ProjectEditor
         ProjectStore.Update(project.Folder, data => WithVideo(data, trimmed, new VideoData { Name = trimmed }));
     }
 
-    public static void UpdateVideo(Project project, ProjectVideo video, string title, string description, string youTubeUrl)
+    public static void SetYouTubeLink(Project project, ProjectVideo video, string youTubeUrl)
     {
         var link = YouTubeLink.Parse(youTubeUrl);
         if (link is null && !string.IsNullOrWhiteSpace(youTubeUrl))
@@ -31,11 +31,22 @@ public static class ProjectEditor
 
         ProjectStore.Update(project.Folder, data => WithVideo(data, video.Name, video.Data with
         {
-            Title = title.Trim(),
-            Description = description.Trim(),
             YouTubeUrl = link?.AbsoluteUri ?? "",
+            YouTube = link == video.YouTubeUri ? video.Data.YouTube : null,
+            UploadToYouTube = video.Data.UploadToYouTube || video.YouTubeUri is not null || link is not null,
         }));
     }
+
+    public static void SetYouTubeDetails(Project project, ProjectVideo video, YouTubeDetails details) =>
+        ProjectStore.Update(project.Folder, data => WithVideo(data, video.Name, video.Data with
+        {
+            YouTube = new YouTubeSnapshot
+            {
+                Title = details.Title,
+                Description = details.Description ?? video.Data.YouTube?.Description ?? "",
+                FetchedAt = DateTime.Now,
+            },
+        }));
 
     public static void SetUploadToYouTube(Project project, ProjectVideo video, bool uploadToYouTube) =>
         ProjectStore.Update(project.Folder, data => WithVideo(data, video.Name, video.Data with { UploadToYouTube = uploadToYouTube }));
@@ -76,7 +87,7 @@ public static class ProjectEditor
         (video.File is null) != (existing.File is null) && (IsEmpty(video.Data) || IsEmpty(existing.Data));
 
     private static bool IsEmpty(VideoData data) =>
-        !data.UploadToYouTube && data.Title.Length + data.Description.Length + data.YouTubeUrl.Length == 0;
+        !data.UploadToYouTube && data.YouTubeUrl.Length == 0;
 
     private static ProjectVideo? Find(Project project, string name) =>
         project.Videos.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));

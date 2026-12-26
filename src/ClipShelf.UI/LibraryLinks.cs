@@ -16,6 +16,8 @@ internal static class LibraryLinks
 
     public static bool IsProjectPage(string uri) => new Uri(uri).AbsolutePath == ProjectPage;
 
+    public static bool IsWhatsNew(string uri) => new Uri(uri).AbsolutePath == WhatsNew;
+
     public static string Inbox(string game) => $"{AllClips}?game={Uri.EscapeDataString(game)}";
 
     public static string Game(string game) => $"{Games}/game?name={Uri.EscapeDataString(game)}";

@@ -6,42 +6,54 @@
 
 <PageHeader Title="Settings" Subtitle="Folders, archive and your video editor" />
 
-<form class="shelf-settings" @onsubmit="Save">
-    <LibrarySection @bind-Value="_settings" />
-    <ArchiveSection @bind-Value="_settings" />
-    <UnusedClipsSection @bind-Value="_settings" />
-    <EditorSection @bind-Value="_settings" />
-
-    <section>
-        <h2>Folder names</h2>
-        <p>Changing a name doesn't rename folders you already have.</p>
-        <div class="shelf-names">
-            <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="New recordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
-            <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
-            <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="Footage in a project" Variant="Variant.Outlined" Margin="Margin.Dense" />
+<form class="shelf-settings shelf-settings-wide" @onsubmit="Save">
+    <div class="shelf-settings-columns">
+        <div>
+            <LibrarySection @bind-Value="_settings" />
+            <ArchiveSection @bind-Value="_settings" />
+            <UnusedClipsSection @bind-Value="_settings" />
         </div>
-        @if (!HasDefaultNames)
-        {
-            <MudButton Size="Size.Small" OnClick="UseDefaultNames">Use default names</MudButton>
-        }
-        @if (NamesError is not null)
-        {
-            <p class="shelf-settings-error" role="alert">@NamesError</p>
-        }
-    </section>
+        <div>
+            <EditorSection @bind-Value="_settings" />
 
-    <UpdateSection @bind-Value="_settings" />
+            <section>
+                <h2>Folder names</h2>
+                <p>Changing a name doesn't rename folders you already have.</p>
+                <div class="shelf-names">
+                    <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="New recordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="Footage in a project" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </div>
+                @if (!HasDefaultNames)
+                {
+                    <MudButton Size="Size.Small" OnClick="UseDefaultNames">Use default names</MudButton>
+                }
+                @if (NamesError is not null)
+                {
+                    <p class="shelf-settings-error" role="alert">@NamesError</p>
+                }
+            </section>
 
-    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_settings == _saved || UnusedError is not null || ArchiveError is not null || NamesError is not null">Save</MudButton>
+            <UpdateSection @bind-Value="_settings" />
+        </div>
+    </div>
+
+    @if (_settings != _saved)
+    {
+        <div class="shelf-form-bar">
+            <span role="status">@(HasErrors ? "Check the settings marked in red." : "You have unsaved changes.")</span>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="HasErrors">Save</MudButton>
+        </div>
+    }
 </form>
 
 @code {
     private ClipShelfSettings _settings = new();
     private ClipShelfSettings _saved = new();
 
-    private string? UnusedError => SettingsValidator.GetUnusedFolderError(_settings);
-
-    private string? ArchiveError => SettingsValidator.GetArchiveFolderError(_settings);
+    private bool HasErrors => NamesError is not null
+        || SettingsValidator.GetUnusedFolderError(_settings) is not null
+        || SettingsValidator.GetArchiveFolderError(_settings) is not null;
 
     private bool HasDefaultNames => _settings == WithDefaultNames(_settings);
 

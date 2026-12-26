@@ -17,7 +17,7 @@
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">Cancel</MudButton>
-        <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">Rename</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">@Action</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -27,6 +27,7 @@
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string? Hint { get; set; }
+    [Parameter] public string Action { get; set; } = "Rename";
 
     private string? Error => ItemName.GetError(_name);
 

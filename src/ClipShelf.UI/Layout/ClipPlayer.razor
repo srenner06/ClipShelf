@@ -13,7 +13,7 @@
     }
     else
     {
-        <video @key="_url" src="@_url" controls preload="metadata" @onerror="() => _failed = true"></video>
+        <video @key="_url" src="@_url" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
     }
 
     <div class="shelf-player-bar">
@@ -34,9 +34,11 @@
 @code {
     private string? _url;
     private bool _failed;
+    private bool _startsPlaying;
 
     [Parameter, EditorRequired] public Recording Recording { get; set; } = null!;
     [Parameter] public string? GameFolder { get; set; }
+    [Parameter] public bool AutoPlay { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
     protected override void OnParametersSet()
@@ -45,6 +47,7 @@
         if (url == _url)
             return;
 
+        _startsPlaying = AutoPlay && _url is null;
         _url = url;
         _failed = false;
     }

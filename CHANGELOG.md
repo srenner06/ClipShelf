@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1
+
+- New: Videos show the title and description from YouTube once you add their link
+- New: Video details open without the player
+- New: The settings use the full width of the window
+- Fixed: Removing a YouTube link no longer turns off the upload
+- Fixed: What's new has a way back to the settings
+
 ## 0.9.0
 
 The first version of ClipShelf.

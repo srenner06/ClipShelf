@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
+
 namespace ClipShelf.Core;
 
-public static class YouTubeLink
+public static partial class YouTubeLink
 {
     public static Uri? Parse(string text)
     {
@@ -16,6 +18,16 @@ public static class YouTubeLink
                 ? uri
                 : null;
     }
+
+    public static string? GetVideoId(Uri link)
+    {
+        var address = link.Host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase) ? "/v" + link.AbsolutePath : link.PathAndQuery;
+        var match = VideoIdPattern().Match(address);
+        return match.Success ? match.Groups["id"].Value : null;
+    }
+
+    [GeneratedRegex(@"^/(?:watch/?\?(?:.*&)?v=|(?:v|shorts|live|embed|video)/)(?<id>[A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])")]
+    private static partial Regex VideoIdPattern();
 
     private static bool IsYouTube(string host) =>
         host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase)

@@ -15,7 +15,7 @@
             <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
             <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie" Class="@(IsProjectOpen && IsFromProjects ? Current : null)">Projects</MudNavLink>
             <MudNavLink Href="@LibraryLinks.Games" Icon="@Icons.Material.Rounded.SportsEsports" Class="@(IsProjectOpen && !IsFromProjects ? Current : null)">Games</MudNavLink>
-            <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings">Settings</MudNavLink>
+            <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings" Class="@(LibraryLinks.IsWhatsNew(Navigation.Uri) ? Current : null)">Settings</MudNavLink>
         </MudNavMenu>
         <QuickAccess />
         <UpdateNotice />
