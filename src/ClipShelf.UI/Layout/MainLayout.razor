@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="ClipShelfTheme.Theme" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="0" Class="shelf-nav">
+        <div class="shelf-brand">ClipShelf</div>
+        <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
+            <MudNavLink Href="/videos" Icon="@Icons.Material.Rounded.VideoLibrary">Videos</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+    <MudMainContent>
+        <main class="shelf-page">
+            @Body
+        </main>
+    </MudMainContent>
+</MudLayout>

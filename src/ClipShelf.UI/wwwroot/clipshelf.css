@@ -1,0 +1,57 @@
+html, body {
+    margin: 0;
+    background: #15171b;
+}
+
+.shelf-nav {
+    border-right: 1px solid var(--mud-palette-divider);
+}
+
+.shelf-nav .mud-navmenu {
+    padding: 0 8px;
+}
+
+.shelf-brand {
+    padding: 22px 20px 18px;
+    color: var(--mud-palette-text-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.shelf-page {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 28px 32px;
+}
+
+.shelf-header {
+    margin-bottom: 24px;
+}
+
+.shelf-subtitle {
+    color: var(--mud-palette-text-secondary);
+}
+
+.shelf-empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.shelf-empty-icon.mud-icon-root {
+    margin-bottom: 8px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 44px;
+}
+
+/* MudBlazor reserves space for a top app bar, which this layout does not have. */
+.mud-main-content {
+    padding-top: 0;
+}

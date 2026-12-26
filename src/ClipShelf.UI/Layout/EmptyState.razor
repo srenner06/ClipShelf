@@ -1,0 +1,11 @@
+<div class="shelf-empty">
+    <MudIcon Icon="@Icon" Class="shelf-empty-icon" />
+    <MudText Typo="Typo.subtitle1">@Title</MudText>
+    <MudText Typo="Typo.body2" Class="shelf-subtitle">@Text</MudText>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}
