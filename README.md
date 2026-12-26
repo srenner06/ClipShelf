@@ -2,7 +2,7 @@
 
 A Windows desktop app for organizing game recordings: sort new clips from an inbox into projects, without breaking the links in your video editor.
 
-> Early development. You can sort new recordings into projects, with undo, and browse your games and projects in the library.
+> Early development. You can sort new recordings into projects, with undo, browse your games and projects, and see what still needs to be done.
 
 ## Run from source
 
@@ -44,7 +44,9 @@ ClipShelf never overwrites a recording or video, and it leaves recordings alone 
 
 Unused clips can also go to the Recycle Bin or to another folder or drive, with one folder per game. When a clip goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 
-The library shows your games and their projects. Sort them by last use or name, and filter them by what is still to do.
+The home page shows what needs you next: clips to sort, projects to edit, videos to upload, and any problems with your folders.
+
+The library shows your games and their projects. Sort them by last use or name, and filter them by what is still to do. The board shows the projects of all games by status.
 
 The start button on a project page opens DaVinci Resolve if it is installed. You can choose another video editor in the settings.
 

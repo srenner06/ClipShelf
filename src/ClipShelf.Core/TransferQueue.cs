@@ -5,6 +5,7 @@ public sealed class TransferQueue
     private readonly FileMover _mover;
     private readonly Lock _lock = new();
     private readonly List<Transfer> _active = [];
+    private readonly List<Transfer> _failed = [];
     private bool _isRunning;
 
     public TransferQueue(FileMover mover)
@@ -25,6 +26,23 @@ public sealed class TransferQueue
         }
     }
 
+    public IReadOnlyList<Transfer> Failed
+    {
+        get
+        {
+            lock (_lock)
+                return _failed.ToArray();
+        }
+    }
+
+    public void Dismiss(Transfer transfer)
+    {
+        lock (_lock)
+            _failed.Remove(transfer);
+
+        Changed?.Invoke();
+    }
+
     public bool Contains(string path) => Active.Any(t =>
         string.Equals(t.Source, path, StringComparison.OrdinalIgnoreCase)
         || string.Equals(t.Target, path, StringComparison.OrdinalIgnoreCase));
@@ -33,6 +51,7 @@ public sealed class TransferQueue
     {
         lock (_lock)
         {
+            _failed.RemoveAll(t => string.Equals(t.Source, transfer.Source, StringComparison.OrdinalIgnoreCase));
             _active.Add(transfer);
             if (!_isRunning)
             {
@@ -82,6 +101,8 @@ public sealed class TransferQueue
             {
                 _active.Remove(transfer);
                 transfer.State = state;
+                if (state == TransferState.Failed)
+                    _failed.Add(transfer);
             }
 
             Finish(transfer);

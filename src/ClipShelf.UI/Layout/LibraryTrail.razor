@@ -1,5 +1,7 @@
+@inject LibraryView View
+
 <nav class="shelf-trail" aria-label="Where you are">
-    <a href="@LibraryLinks.Library">Library</a>
+    <a href="@View.LastPage">@(View.LastPage == LibraryLinks.Board ? "Board" : "Library")</a>
     @if (Game is not null)
     {
         <span aria-hidden="true">/</span>

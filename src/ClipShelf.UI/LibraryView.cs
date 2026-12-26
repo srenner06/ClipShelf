@@ -39,6 +39,14 @@ public sealed class LibraryView
 
     public string ProjectFilter { get; set; } = "All";
 
+    public string LastPage { get; set; } = "/library";
+
+    public string? BoardGame { get; set; }
+
+    public string? BoardTag { get; set; }
+
+    public bool ShowsOnHold { get; set; }
+
     public void ChangeSort(LibrarySort sort)
     {
         Sort = sort;

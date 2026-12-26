@@ -1,0 +1,20 @@
+<a class="shelf-card" href="@LibraryLinks.Project(Project.Game, Project.Name)">
+    <Picture Name="@Project.Name" Image="Project.Picture" Class="shelf-picture-project" />
+    <span class="shelf-card-name" title="@Project.Name">@Project.Name</span>
+    <span class="shelf-card-info">
+        @if (ShowStatus)
+        {
+            <StatusLabel Project="Project.Status" />
+        }
+        @(ShowGame ? Project.Game : Contents)
+    </span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public Project Project { get; set; } = null!;
+    [Parameter] public bool ShowGame { get; set; }
+    [Parameter] public bool ShowStatus { get; set; } = true;
+
+    private string Contents =>
+        Format.Count(Project.Footage.Count, "clip") + (Project.Videos.Count > 0 ? $" · {Format.Count(Project.Videos.Count, "video")}" : "");
+}

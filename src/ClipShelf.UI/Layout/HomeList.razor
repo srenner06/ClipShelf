@@ -1,0 +1,32 @@
+@typeparam T
+
+<section class="shelf-panel">
+    <header class="shelf-panel-header">
+        <h2>@Title @if (Items.Count > 0) { <span>@(Count ?? Items.Count)</span> }</h2>
+        @if (Items.Count > MaxItems && MoreLink is not null)
+        {
+            <MudButton Size="Size.Small" Href="@MoreLink">Show all</MudButton>
+        }
+    </header>
+    @if (Items.Count == 0)
+    {
+        <p class="shelf-hint">@EmptyText</p>
+    }
+    <ul class="shelf-list">
+        @foreach (var item in Items.Take(MaxItems))
+        {
+            <li>@ItemTemplate(item)</li>
+        }
+    </ul>
+</section>
+
+@code {
+    private const int MaxItems = 5;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<T> Items { get; set; } = [];
+    [Parameter, EditorRequired] public string EmptyText { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment<T> ItemTemplate { get; set; } = null!;
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public string? MoreLink { get; set; }
+}

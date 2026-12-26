@@ -1,0 +1,15 @@
+<div class="shelf-warning" role="alert">
+    <MudIcon Icon="@Icon" />
+    <div>
+        <strong>@Title</strong>
+        <div>@Text</div>
+    </div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = Icons.Material.Rounded.WarningAmber;
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

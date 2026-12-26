@@ -1,0 +1,166 @@
+@page "/"
+@implements IDisposable
+@inject SettingsStore SettingsStore
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
+@inject TransferQueue Transfers
+@inject ErrorNotifier Errors
+
+<PageHeader Title="Home" Subtitle="What needs you next">
+    @if (_settings.LibraryFolder is not null)
+    {
+        <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" Disabled="_loading" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+    }
+</PageHeader>
+
+@if (_settings.LibraryFolder is null)
+{
+    <ChooseFolder OnChosen="LoadAsync" />
+}
+else
+{
+    @if (_error is not null)
+    {
+        <HomeWarning Icon="@Icons.Material.Rounded.FolderOff" Title="Your recordings folder can't be opened" Text="@_error">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">Settings</MudButton>
+        </HomeWarning>
+    }
+    else if (!_canWrite)
+    {
+        <HomeWarning Icon="@Icons.Material.Rounded.Lock" Title="ClipShelf can't change files in your recordings folder" Text="You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">Allow ClipShelf</MudButton>
+        </HomeWarning>
+    }
+    @if (!_isUnusedFolderThere)
+    {
+        <HomeWarning Title="Your folder for unused clips can't be reached" Text="@($"{_settings.OtherUnusedFolder} is not available. Clips you're not using stay in the inbox until it is.")">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">Settings</MudButton>
+        </HomeWarning>
+    }
+    @foreach (var transfer in Transfers.Failed)
+    {
+        <HomeWarning @key="transfer" Title="@($"{transfer.FileName} wasn't moved")" Text="@(transfer.Error ?? "")">
+            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Dismiss(transfer)" title="Dismiss" aria-label="@($"Dismiss the message about {transfer.FileName}")" />
+        </HomeWarning>
+    }
+
+    @if (_overview is not null)
+    {
+        @foreach (var project in _overview.DamagedProjects)
+        {
+            <HomeWarning @key="project.Folder" Title="@($"{project.Name} has a problem")" Text="@(project.Error ?? "")">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Project(project.Game, project.Name)">Open</MudButton>
+            </HomeWarning>
+        }
+
+        <div class="shelf-home">
+            <HomeList Title="To sort" Items="_overview.GamesToSort" Count="_overview.GamesToSort.Sum(g => g.UnsortedClips)" EmptyText="No new clips. Record something with OBS." MoreLink="@LibraryLinks.AllClips">
+                <ItemTemplate Context="game">
+                    <a class="shelf-item" href="@LibraryLinks.Inbox(game.Name)">
+                        <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-small" />
+                        <span class="shelf-item-text"><span class="shelf-file" title="@game.Name">@game.Name</span></span>
+                        <span class="shelf-size">@Format.Count(game.UnsortedClips, "clip")</span>
+                    </a>
+                </ItemTemplate>
+            </HomeList>
+            <HomeList Title="To edit" Items="_overview.ProjectsToEdit" EmptyText="No projects waiting to be edited." MoreLink="@LibraryLinks.Board">
+                <ItemTemplate Context="project">
+                    <a class="shelf-item" href="@LibraryLinks.Project(project.Game, project.Name)">
+                        <Picture Name="@project.Name" Image="project.Picture" Class="shelf-picture-small" />
+                        <span class="shelf-item-text">
+                            <span class="shelf-file" title="@project.Name">@project.Name</span>
+                            <span class="shelf-file shelf-subtitle">@project.Game</span>
+                        </span>
+                        <StatusLabel Project="project.Status" />
+                    </a>
+                </ItemTemplate>
+            </HomeList>
+            <HomeList Title="To upload" Items="_overview.VideosToUpload" EmptyText="No exported videos without a YouTube link." MoreLink="@LibraryLinks.Board">
+                <ItemTemplate Context="item">
+                    <a class="shelf-item" href="@LibraryLinks.Project(item.Project.Game, item.Project.Name)">
+                        <Picture Name="@item.Video.Name" Image="item.Video.Thumbnail ?? item.Project.Cover" Class="shelf-picture-small" />
+                        <span class="shelf-item-text">
+                            <span class="shelf-file" title="@item.Video.Name">@item.Video.Name</span>
+                            <span class="shelf-file shelf-subtitle">@GetPlace(item)</span>
+                        </span>
+                    </a>
+                </ItemTemplate>
+            </HomeList>
+        </div>
+
+        @if (_overview.Projects.Count > 0)
+        {
+            <h2 class="shelf-home-title">Last used</h2>
+            <div class="shelf-grid shelf-home-recent">
+                @foreach (var project in _overview.RecentProjects.Take(4))
+                {
+                    <ProjectCard @key="project.Folder" Project="project" ShowGame="true" />
+                }
+            </div>
+        }
+    }
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private LibraryOverview? _overview;
+    private string? _error;
+    private bool _loading;
+    private bool _canWrite = true;
+    private bool _isUnusedFolderThere = true;
+
+    protected override Task OnInitializedAsync()
+    {
+        Transfers.Changed += OnTransfersChanged;
+        Transfers.Finished += OnTransferFinished;
+        return LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        Transfers.Changed -= OnTransfersChanged;
+        Transfers.Finished -= OnTransferFinished;
+    }
+
+    private static string GetPlace(VideoToUpload item) =>
+        item.Video.Name == item.Project.Name ? item.Project.Game : $"{item.Project.Game} · {item.Project.Name}";
+
+    private void OnTransfersChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnTransferFinished(Transfer transfer) => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task LoadAsync()
+    {
+        _settings = SettingsStore.Load();
+        if (_settings.LibraryFolder is not { } folder)
+            return;
+
+        _loading = true;
+        _error = null;
+        try
+        {
+            (_overview, _canWrite) = await Task.Run(() => (LibraryOverview.Load(_settings), FolderCheck.CanWrite(folder)));
+            if (MediaSource.TryChangeFolder(folder))
+            {
+                Navigation.Refresh(forceReload: true);
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _overview = null;
+            _error = Format.FolderError(ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        StateHasChanged();
+        _isUnusedFolderThere = _settings.UnusedClips != UnusedClips.OtherFolder || await Task.Run(() => Directory.Exists(_settings.OtherUnusedFolder));
+    }
+}

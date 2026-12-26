@@ -9,8 +9,9 @@
     <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="0" Class="shelf-nav">
         <div class="shelf-brand">ClipShelf</div>
         <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
-            <MudNavLink Href="/library" Icon="@Icons.Material.Rounded.VideoLibrary">Library</MudNavLink>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">Home</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Library" Icon="@Icons.Material.Rounded.VideoLibrary">Library</MudNavLink>
             <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings">Settings</MudNavLink>
         </MudNavMenu>
         <TransferPanel />

@@ -6,14 +6,11 @@
 @inject LibraryView View
 
 <PageHeader Title="Library" Subtitle="Your games and what you made of them" />
+<LibraryTabs Current="@LibraryLinks.Library" />
 
 @if (_settings.LibraryFolder is null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.SportsEsports"
-                Title="No recordings folder yet"
-                Text="Choose your recordings folder in the inbox first.">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">Go to inbox</MudButton>
-    </EmptyState>
+    <ChooseFolder OnChosen="LoadAsync" />
 }
 else if (_error is not null)
 {
@@ -78,11 +75,7 @@ else if (_games is not null)
 
     private IEnumerable<Game> Found => View.Arrange(_games ?? []).Where(g => g.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
-    protected override Task OnInitializedAsync()
-    {
-        _settings = SettingsStore.Load();
-        return LoadAsync();
-    }
+    protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task CreateAsync()
     {
@@ -103,6 +96,7 @@ else if (_games is not null)
 
     private async Task LoadAsync()
     {
+        _settings = SettingsStore.Load();
         if (_settings.LibraryFolder is not { } folder)
             return;
 

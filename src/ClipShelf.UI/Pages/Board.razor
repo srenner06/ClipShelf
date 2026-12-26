@@ -1,0 +1,104 @@
+@page "/library/board"
+@inject SettingsStore SettingsStore
+@inject LibraryView View
+
+<PageHeader Title="Library" Subtitle="All projects by status">
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+</PageHeader>
+<LibraryTabs Current="@LibraryLinks.Board" />
+
+@if (_settings.LibraryFolder is null)
+{
+    <ChooseFolder OnChosen="LoadAsync" />
+}
+else if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+}
+else if (_projects is { Count: 0 })
+{
+    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="No projects yet" Text="Sort a clip into a project in the inbox." />
+}
+else if (_projects is not null)
+{
+    <div class="shelf-board-bar">
+        <MudSelect T="string" Value="Game" ValueChanged="game => View.BoardGame = game" Label="Game" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+            @foreach (var game in Games)
+            {
+                <MudSelectItem T="string" Value="game" />
+            }
+        </MudSelect>
+        @if (Tags.Count > 0)
+        {
+            <MudSelect T="string" Value="Tag" ValueChanged="tag => View.BoardTag = tag" Label="Tag" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var tag in Tags)
+                {
+                    <MudSelectItem T="string" Value="tag" />
+                }
+            </MudSelect>
+        }
+        @if (Found.Count(p => p.Status == ProjectStatus.OnHold) is > 0 and var onHold)
+        {
+            <button type="button" class="shelf-filter" aria-pressed="@(View.ShowsOnHold ? "true" : "false")" @onclick="() => View.ShowsOnHold = !View.ShowsOnHold">On hold <span>@onHold</span></button>
+        }
+    </div>
+
+    <div class="shelf-board">
+        @foreach (var status in Columns)
+        {
+            var projects = Found.Where(p => p.Status == status).OrderByDescending(p => p.LastUsed).ToList();
+            <section class="shelf-board-column" @key="status">
+                <h2><StatusLabel Project="status" /> <span>@projects.Count</span></h2>
+                @foreach (var project in projects)
+                {
+                    <ProjectCard @key="project.Folder" Project="project" ShowGame="true" ShowStatus="false" />
+                }
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private IReadOnlyList<Project>? _projects;
+    private string? _error;
+
+    private IReadOnlyList<string> Games => (_projects ?? []).Select(p => p.Game).Distinct().ToArray();
+
+    private IReadOnlyList<string> Tags => (_projects ?? [])
+        .SelectMany(p => p.Data.Tags)
+        .Distinct(StringComparer.CurrentCultureIgnoreCase)
+        .Order(StringComparer.CurrentCultureIgnoreCase)
+        .ToArray();
+
+    private string? Game => Games.Contains(View.BoardGame) ? View.BoardGame : null;
+
+    private string? Tag => Tags.Contains(View.BoardTag) ? View.BoardTag : null;
+
+    private IReadOnlyList<Project> Found => (_projects ?? [])
+        .Where(p => Game is null || p.Game == Game)
+        .Where(p => Tag is null || p.Data.Tags.Contains(Tag, StringComparer.CurrentCultureIgnoreCase))
+        .ToArray();
+
+    private IEnumerable<ProjectStatus> Columns =>
+        Enum.GetValues<ProjectStatus>().Where(s => s != ProjectStatus.OnHold || (View.ShowsOnHold && Found.Any(p => p.Status == ProjectStatus.OnHold)));
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _settings = SettingsStore.Load();
+        if (_settings.LibraryFolder is null)
+            return;
+
+        _error = null;
+        try
+        {
+            _projects = (await Task.Run(() => LibraryOverview.Load(_settings))).Projects;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}

@@ -53,14 +53,7 @@ else if (_game is not null)
         <div class="shelf-grid shelf-grid-projects">
             @foreach (var project in View.Arrange(_projects))
             {
-                <a class="shelf-card" @key="project.Name" href="@LibraryLinks.Project(project.Game, project.Name)">
-                    <Picture Name="@project.Name" Image="project.Picture" Class="shelf-picture-project" />
-                    <span class="shelf-card-name" title="@project.Name">@project.Name</span>
-                    <span class="shelf-card-info">
-                        <StatusLabel Project="project.Status" />
-                        @Format.Count(project.Footage.Count, "clip")@(project.Videos.Count > 0 ? $" · {Format.Count(project.Videos.Count, "video")}" : "")
-                    </span>
-                </a>
+                <ProjectCard @key="project.Name" Project="project" />
             }
         </div>
     }

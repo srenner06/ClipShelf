@@ -1,9 +1,13 @@
 <header class="shelf-header">
-    <MudText Typo="Typo.h5" HtmlTag="h1">@Title</MudText>
-    <MudText Typo="Typo.body2" Class="shelf-subtitle">@Subtitle</MudText>
+    <div>
+        <MudText Typo="Typo.h5" HtmlTag="h1">@Title</MudText>
+        <MudText Typo="Typo.body2" Class="shelf-subtitle">@Subtitle</MudText>
+    </div>
+    @ChildContent
 </header>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter, EditorRequired] public string Subtitle { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

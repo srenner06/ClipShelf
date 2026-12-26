@@ -4,7 +4,11 @@ internal static class LibraryLinks
 {
     public const string Library = "/library";
 
-    public static string Inbox(string game) => $"/?game={Uri.EscapeDataString(game)}";
+    public const string Board = "/library/board";
+
+    public const string AllClips = "/inbox";
+
+    public static string Inbox(string game) => $"{AllClips}?game={Uri.EscapeDataString(game)}";
 
     public static string Game(string game) => $"/library/game?name={Uri.EscapeDataString(game)}";
 

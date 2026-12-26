@@ -1,4 +1,4 @@
-@page "/"
+@page "/inbox"
 @implements IDisposable
 @inject SettingsStore SettingsStore
 @inject IFolderPicker FolderPicker
@@ -14,11 +14,7 @@
 
 @if (_settings.LibraryFolder is null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.CreateNewFolder"
-                Title="Choose your recordings folder"
-                Text="@($"Pick the folder that contains one folder per game. ClipShelf looks for new recordings in each game's \"{_settings.InboxFolderName}\" folder.")">
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ChooseFolderAsync">Choose folder</MudButton>
-    </EmptyState>
+    <ChooseFolder OnChosen="LoadChosenFolderAsync" />
 }
 else
 {
@@ -30,20 +26,8 @@ else
             <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@($"Put {last.FileName} back")">Undo</MudButton>
         }
         <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">Change folder</MudButton>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="RefreshAsync">Refresh</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">Refresh</MudButton>
     </div>
-
-    @if (!_canWrite && _error is null)
-    {
-        <div class="shelf-warning" role="alert">
-            <MudIcon Icon="@Icons.Material.Rounded.Lock" />
-            <div>
-                <strong>ClipShelf can't change files in this folder</strong>
-                <div>You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.</div>
-            </div>
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">Allow ClipShelf</MudButton>
-        </div>
-    }
 
     @if (_error is not null)
     {
@@ -110,7 +94,6 @@ else
     private Dictionary<string, ImageFile?> _covers = [];
     private bool _loading;
     private bool _busy;
-    private bool _canWrite = true;
     private bool _hasScrolled;
 
     [SupplyParameterFromQuery(Name = "game")] private string? RequestedGame { get; set; }
@@ -126,7 +109,7 @@ else
     {
         _settings = SettingsStore.Load();
         Transfers.Finished += OnTransferFinished;
-        return RefreshAsync();
+        return LoadAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -150,15 +133,13 @@ else
         SettingsStore.Save(_settings);
         _recordings = null;
         _selected = null;
-        await RefreshAsync();
+        await LoadAsync();
     }
 
-    private async Task RefreshAsync()
+    private Task LoadChosenFolderAsync()
     {
-        await LoadAsync();
-
-        if (_settings.LibraryFolder is { } folder && _error is null)
-            _canWrite = await Task.Run(() => FolderCheck.CanWrite(folder));
+        _settings = SettingsStore.Load();
+        return LoadAsync();
     }
 
     private bool IsRequested(string game) => game.Equals(RequestedGame, StringComparison.OrdinalIgnoreCase);

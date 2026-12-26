@@ -79,6 +79,28 @@ public sealed class OtherFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task Remembers_a_failed_move_until_it_is_tried_again_or_dismissed()
+    {
+        var clip = AddClip();
+        File.SetAttributes(clip.FullPath, FileAttributes.ReadOnly);
+        _sorter.MoveToUnused(_settings, clip);
+        await WaitAsync();
+        Assert.Equal("a.mp4", Assert.Single(_transfers.Failed).FileName);
+
+        _sorter.MoveToUnused(_settings, clip);
+        await WaitAsync();
+        _transfers.Dismiss(Assert.Single(_transfers.Failed));
+        Assert.Empty(_transfers.Failed);
+
+        _sorter.MoveToUnused(_settings, clip);
+        await WaitAsync();
+        File.SetAttributes(clip.FullPath, FileAttributes.Normal);
+        _sorter.MoveToUnused(_settings, clip);
+        await WaitAsync();
+        Assert.Empty(_transfers.Failed);
+    }
+
+    [Fact]
     public async Task A_clip_being_moved_cannot_be_sorted_again()
     {
         _gate.Reset();
