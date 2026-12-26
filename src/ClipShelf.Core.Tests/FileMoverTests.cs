@@ -49,6 +49,18 @@ public sealed class FileMoverTests : IDisposable
     }
 
     [Fact]
+    public async Task Moves_away_from_a_network_drive()
+    {
+        var networkSource = $@"\\localhost\{_source.Replace(":", "$")}";
+        Assert.SkipUnless(File.Exists(networkSource), "This PC doesn't share its drives.");
+
+        await _mover.MoveAsync(networkSource, _target, _ => { }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(_content, File.ReadAllBytes(_target));
+        Assert.False(File.Exists(_source));
+    }
+
+    [Fact]
     public async Task Copies_an_empty_file()
     {
         File.WriteAllBytes(_source, []);

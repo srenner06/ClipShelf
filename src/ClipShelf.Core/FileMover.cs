@@ -72,17 +72,19 @@ public sealed class FileMover
         var partial = target + PartialExtension;
         try
         {
-            await using var input = Open(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            await using (var input = Open(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            {
+                var sourceHash = await CopyAsync(input, partial, reportProgress, cancellationToken);
+                reportProgress(0.5);
 
-            var sourceHash = await CopyAsync(input, partial, reportProgress, cancellationToken);
-            reportProgress(0.5);
+                var copyHash = await HashAsync(partial, reportProgress, cancellationToken);
+                if (!sourceHash.SequenceEqual(copyHash))
+                    throw new IOException("The copy was damaged on the way.");
 
-            var copyHash = await HashAsync(partial, reportProgress, cancellationToken);
-            if (!sourceHash.SequenceEqual(copyHash))
-                throw new IOException("The copy was damaged on the way.");
+                File.SetLastWriteTimeUtc(partial, File.GetLastWriteTimeUtc(source));
+                File.Move(partial, target);
+            }
 
-            File.SetLastWriteTimeUtc(partial, File.GetLastWriteTimeUtc(source));
-            File.Move(partial, target);
             DeleteSource(source, target);
         }
         catch
@@ -135,15 +137,28 @@ public sealed class FileMover
         try
         {
             File.Delete(source);
-            if (File.Exists(source))
-                throw new UnauthorizedAccessException("The original could not be removed.");
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            if (File.Exists(source))
-                TryDelete(target);
-
+            DeleteCopyIfOriginalIsThere(source, target);
             throw;
+        }
+
+        if (DeleteCopyIfOriginalIsThere(source, target))
+            throw new UnauthorizedAccessException("The original could not be removed.");
+    }
+
+    private static bool DeleteCopyIfOriginalIsThere(string source, string target)
+    {
+        try
+        {
+            using var original = Open(source, FileMode.Open, FileAccess.Read, FileShare.Read);
+            TryDelete(target);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 
