@@ -60,5 +60,6 @@
         " · ",
         new[] { new SpacePart("footage", Texts.Footage, space.Footage), new SpacePart("videos", Texts.Videos, space.Videos) }
             .Where(p => p.Size > 0)
-            .Select(p => p.Text));
+            .Select(p => p.Text)
+            .Concat(space.SharedFootage > 0 ? [Texts.SharedSize.With(Format.FileSize(space.SharedFootage))] : []));
 }

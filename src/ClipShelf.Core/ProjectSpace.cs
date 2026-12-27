@@ -1,3 +1,3 @@
 namespace ClipShelf.Core;
 
-public sealed record ProjectSpace(Project Project, long Footage, long Videos, long Total);
+public sealed record ProjectSpace(Project Project, long Footage, long SharedFootage, long Videos, long Total);

@@ -74,7 +74,12 @@
 
     private async Task BringBackAsync(ArchivedClip clip)
     {
-        if (await Dialogs.ShowMessageBoxAsync(Texts.BringBackTitle, Texts.BringBackText.With(clip.FileName, Path.GetDirectoryName(clip.FullPath)), Texts.BringBack, cancelText: Texts.Cancel) != true)
+        var isUsedElsewhere = false;
+        if (!await Errors.TryAsync(() => Task.Run(() => isUsedElsewhere = FootageArchive.IsUsedElsewhere(Settings, Project, clip))))
+            return;
+
+        var text = isUsedElsewhere ? Texts.BringBackSharedText : Texts.BringBackText;
+        if (await Dialogs.ShowMessageBoxAsync(Texts.BringBackTitle, text.With(clip.FileName, Path.GetDirectoryName(clip.FullPath)), Texts.BringBack, cancelText: Texts.Cancel) != true)
             return;
 
         if (await Errors.TryAsync(() => Task.Run(() => Archive.BringBack(Settings, Project, clip))))

@@ -36,6 +36,12 @@
   <data name="AllProjects" xml:space="preserve">
     <value>All projects</value>
   </data>
+  <data name="AlreadyUsesRecording" xml:space="preserve">
+    <value>{0} already uses this recording.</value>
+  </data>
+  <data name="AlsoIn" xml:space="preserve">
+    <value>Also in {0}</value>
+  </data>
   <data name="Archive" xml:space="preserve">
     <value>Archive</value>
   </data>
@@ -65,6 +71,15 @@
   </data>
   <data name="ArchiveSectionText" xml:space="preserve">
     <value>Optional. Where recordings go when you no longer need them here, for example another drive. Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</value>
+  </data>
+  <data name="ArchiveSharedMany" xml:space="preserve">
+    <value>{0} of them are also used in {1}. They stay there, so their space on this PC is only freed once they are archived there too.</value>
+  </data>
+  <data name="ArchiveSharedOne" xml:space="preserve">
+    <value>One of them is also used in {0}. It stays there, so its space on this PC is only freed once it is archived there too.</value>
+  </data>
+  <data name="ArchiveSharedOnly" xml:space="preserve">
+    <value>It is also used in {0}. It stays there, so its space on this PC is only freed once it is archived there too.</value>
   </data>
   <data name="ArchiveTarget" xml:space="preserve">
     <value>the archive ({0})</value>
@@ -98,6 +113,9 @@
   </data>
   <data name="BringBack" xml:space="preserve">
     <value>Bring back</value>
+  </data>
+  <data name="BringBackSharedText" xml:space="preserve">
+    <value>{0} is copied from {1} into this project's footage. Another project uses it from the archive, so it also stays there. If your video editor uses it from the archive, you have to relink it.</value>
   </data>
   <data name="BringBackText" xml:space="preserve">
     <value>{0} moves from {1} into this project's footage. If your video editor uses it from there, you have to relink it.</value>
@@ -642,6 +660,9 @@
   <data name="NoVideosHint" xml:space="preserve">
     <value>Add the videos you want to make, such as "Full fight" and "Highlight". Files you export into the project folder appear here on their own.</value>
   </data>
+  <data name="NowAlsoIn" xml:space="preserve">
+    <value>{0} is now also in {1}.</value>
+  </data>
   <data name="OnHold" xml:space="preserve">
     <value>On hold</value>
   </data>
@@ -783,6 +804,9 @@
   <data name="RemovePicture" xml:space="preserve">
     <value>Remove picture</value>
   </data>
+  <data name="RemoveSharedText" xml:space="preserve">
+    <value>{0} leaves this project, but stays in {1}. If you already use it in your video editor for this project, its link breaks there.</value>
+  </data>
   <data name="RemoveVideoText" xml:space="preserve">
     <value>This removes "{0}" from the project. No files are deleted.</value>
   </data>
@@ -872,6 +896,9 @@
   </data>
   <data name="SetupNoInbox" xml:space="preserve">
     <value>No game has a "{0}" folder yet. If yours has another name, enter it here.</value>
+  </data>
+  <data name="SharedSize" xml:space="preserve">
+    <value>{0} shared with other projects</value>
   </data>
   <data name="ShowAll" xml:space="preserve">
     <value>Show all</value>
@@ -1068,8 +1095,17 @@
   <data name="UploadVideoToYouTube" xml:space="preserve">
     <value>Upload {0} to YouTube</value>
   </data>
+  <data name="UseClipInOtherProject" xml:space="preserve">
+    <value>Use {0} in another project</value>
+  </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Use default names</value>
+  </data>
+  <data name="UseInOtherProject" xml:space="preserve">
+    <value>Use in another project</value>
+  </data>
+  <data name="UseInOtherProjectHint" xml:space="preserve">
+    <value>{0} will be in both projects, but it's only stored once.</value>
   </data>
   <data name="UseNoArchive" xml:space="preserve">
     <value>Use no archive</value>

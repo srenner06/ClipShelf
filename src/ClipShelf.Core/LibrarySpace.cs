@@ -4,7 +4,7 @@ public sealed record LibrarySpace(IReadOnlyList<GameSpace> Games, string? Drive,
 {
     public long Total => Games.Sum(g => g.Total);
 
-    public long FootageOfFinishedProjects => Games.SelectMany(g => g.Projects).Where(p => p.Project.Status == ProjectStatus.Done).Sum(p => p.Footage);
+    public long FootageOfFinishedProjects => Games.Sum(g => g.ArchivableFootage);
 
     public static LibrarySpace Measure(ClipShelfSettings settings)
     {
@@ -20,22 +20,38 @@ public sealed record LibrarySpace(IReadOnlyList<GameSpace> Games, string? Drive,
         return new LibrarySpace(games, drive?.Name.TrimEnd('\\'), drive?.AvailableFreeSpace ?? 0);
     }
 
-    private static GameSpace MeasureGame(ClipShelfSettings settings, DirectoryInfo folder) => new(
-        folder.Name,
-        CoverStore.Find(folder.FullName),
-        ProjectLibrary.GetProjects(settings, folder.Name)
-            .Select(project => MeasureProject(settings, project))
-            .OrderByDescending(p => p.Total)
-            .ToArray(),
-        MeasureVideos(Path.Combine(folder.FullName, settings.InboxFolderName)),
-        MeasureVideos(Path.Combine(folder.FullName, settings.UnusedFolderName)),
-        MeasureFiles(folder.FullName, _ => true));
-
-    private static ProjectSpace MeasureProject(ClipShelfSettings settings, Project project)
+    private static GameSpace MeasureGame(ClipShelfSettings settings, DirectoryInfo folder)
     {
-        var footage = MeasureVideos(Path.Combine(project.Folder, settings.FootageFolderName));
-        return new ProjectSpace(project, footage, MeasureVideos(project.Folder) - footage, MeasureFiles(project.Folder, _ => true));
+        var projects = ProjectLibrary.GetProjects(settings, folder.Name);
+        var openFootage = projects.Where(p => p.Status != ProjectStatus.Done).SelectMany(p => p.Footage).ToHashSet();
+        var recordings = SharedFootage.GroupByFile(projects.SelectMany(p => p.Footage)).ToList();
+        var sharedFootage = recordings.Where(clips => clips.Count > 1).SelectMany(clips => clips).ToHashSet();
+        var footage = recordings.Sum(clips => clips.First().SizeInBytes);
+        var countedTwice = projects.Sum(MeasureFootage) - footage;
+
+        return new GameSpace(
+            folder.Name,
+            CoverStore.Find(folder.FullName),
+            projects.Select(p => MeasureProject(p, sharedFootage)).OrderByDescending(p => p.Total).ToArray(),
+            MeasureVideos(Path.Combine(folder.FullName, settings.InboxFolderName)),
+            footage,
+            recordings.Where(clips => !clips.Any(openFootage.Contains)).Sum(clips => clips.First().SizeInBytes),
+            MeasureVideos(Path.Combine(folder.FullName, settings.UnusedFolderName)),
+            MeasureFiles(folder.FullName, _ => true) - countedTwice);
     }
+
+    private static ProjectSpace MeasureProject(Project project, HashSet<Recording> sharedFootage)
+    {
+        var footage = MeasureFootage(project);
+        return new ProjectSpace(
+            project,
+            footage,
+            project.Footage.Where(sharedFootage.Contains).Sum(c => c.SizeInBytes),
+            MeasureVideos(project.Folder) - footage,
+            MeasureFiles(project.Folder, _ => true));
+    }
+
+    private static long MeasureFootage(Project project) => project.Footage.Sum(c => c.SizeInBytes);
 
     private static long MeasureVideos(string folder) => MeasureFiles(folder, MediaFiles.IsVideo);
 

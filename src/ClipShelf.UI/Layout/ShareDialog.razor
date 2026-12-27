@@ -1,0 +1,52 @@
+<MudDialog ContentClass="shelf-share">
+    <DialogContent>
+        <p class="shelf-dialog-hint">@Texts.UseInOtherProjectHint.With(FileName)</p>
+        <form id="share-form" @onsubmit="Submit">
+            <ProjectField @bind-Value="_name" Projects="Projects" Error="@(_name.Length > 0 ? Error : null)" />
+        </form>
+        @if (Projects.Count > 0)
+        {
+            <div class="shelf-sort-label">@Texts.RecentProjects</div>
+            <div class="shelf-sort-projects">
+                @foreach (var project in Projects.Take(RecentCount))
+                {
+                    <MudButton @key="project.Name" Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Close(project.Name)">
+                        @if (project.Cover is not null)
+                        {
+                            <Picture Name="@project.Name" Image="project.Cover" Class="shelf-picture-icon" />
+                        }
+                        @project.Name
+                    </MudButton>
+                }
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="share-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">@(ExistingProject is not null ? Texts.AddToProject : Texts.CreateProject)</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private const int RecentCount = 3;
+
+    private string _name = "";
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public string FileName { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<ProjectChoice> Projects { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<string> UnavailableNames { get; set; } = [];
+
+    private string? Error => ItemName.GetError(_name)
+        ?? (UnavailableNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase) ? Texts.AlreadyUsesRecording.With(_name.Trim()) : null);
+
+    private ProjectChoice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private void Submit()
+    {
+        if (Error is null)
+            Close(ExistingProject?.Name ?? _name.Trim());
+    }
+
+    private void Close(string projectName) => Dialog.Close(DialogResult.Ok(projectName));
+}

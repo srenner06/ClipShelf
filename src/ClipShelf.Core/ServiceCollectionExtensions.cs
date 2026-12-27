@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AppUpdater>();
         services.AddSingleton<ClipSorter>();
         services.AddSingleton<FootageArchive>();
+        services.AddSingleton<SharedFootage>();
         services.AddSingleton<CoverStore>();
         services.AddSingleton<LibraryWatcher>();
         services.AddSingleton(new YouTubeLookup(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));

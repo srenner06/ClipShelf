@@ -160,7 +160,7 @@ public sealed class ClipSorter
             _transfers.Add(new Transfer(clip.CurrentPath, clip.OriginalPath, isUndo: true, t =>
             {
                 if (t.State == TransferState.Completed)
-                    DeleteIfEmpty(clip.CreatedFolders);
+                    FolderActivity.DeleteIfEmpty(clip.CreatedFolders);
                 else
                     Remember(clip);
             }));
@@ -180,7 +180,7 @@ public sealed class ClipSorter
         });
 
         Forget(clip);
-        DeleteIfEmpty(clip.CreatedFolders);
+        FolderActivity.DeleteIfEmpty(clip.CreatedFolders);
         return new UndoneClip(clip.OriginalPath, IsBack: true);
     }
 
@@ -215,7 +215,7 @@ public sealed class ClipSorter
                 return;
 
             Forget(clip!);
-            DeleteIfEmpty(clip!.CreatedFolders);
+            FolderActivity.DeleteIfEmpty(clip!.CreatedFolders);
         });
         clip = new SortedClip(batch, recording.FullPath, target, Directory.Exists(folder) ? [] : [folder], Transfer: transfer);
 
@@ -242,7 +242,7 @@ public sealed class ClipSorter
         }
         catch
         {
-            DeleteIfEmpty(createdFolders);
+            FolderActivity.DeleteIfEmpty(createdFolders);
             throw;
         }
 
@@ -258,25 +258,6 @@ public sealed class ClipSorter
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw FileError.ToSortException(Texts.ClipNotMoved.With(Path.GetFileName(path)), ex);
-        }
-    }
-
-    private static void DeleteIfEmpty(IReadOnlyList<string> folders)
-    {
-        foreach (var folder in folders.Reverse())
-        {
-            try
-            {
-                Directory.Delete(folder);
-            }
-            catch (IOException)
-            {
-                return;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return;
-            }
         }
     }
 }

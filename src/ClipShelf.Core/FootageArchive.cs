@@ -56,7 +56,8 @@ public sealed class FootageArchive
         foreach (var (sourcePath, targetPath) in moves)
         {
             _transfers.EnsureCanMove(sourcePath);
-            _transfers.EnsureFree(targetPath);
+            if (!IsProbablySameRecording(sourcePath, targetPath))
+                _transfers.EnsureFree(targetPath);
         }
 
         Remember(project, moves.Select(m => m.TargetPath));
@@ -66,9 +67,17 @@ public sealed class FootageArchive
             {
                 if (t.State != TransferState.Completed)
                     TryForget(project, targetPath);
-            }));
+            })
+            {
+                IdenticalPath = targetPath,
+            });
         }
     }
+
+    public static bool IsUsedElsewhere(ClipShelfSettings settings, Project project, ArchivedClip clip) =>
+        LibraryOverview.Load(settings).Projects
+            .Where(p => !string.Equals(p.Folder, project.Folder, StringComparison.OrdinalIgnoreCase))
+            .Any(p => p.Error is not null || p.Data.ArchivedFootage.Contains(clip.FullPath, StringComparer.OrdinalIgnoreCase));
 
     public void BringBack(ClipShelfSettings settings, Project project, ArchivedClip clip)
     {
@@ -80,8 +89,28 @@ public sealed class FootageArchive
         {
             if (t.State == TransferState.Completed)
                 TryForget(project, clip.FullPath);
-        }));
+        })
+        {
+            IdenticalPath = FindInOtherProjects(settings, project, clip),
+            KeepsSource = IsUsedElsewhere(settings, project, clip),
+        });
     }
+
+    private bool IsProbablySameRecording(string sourcePath, string targetPath)
+    {
+        var transfers = _transfers.Active.Where(t => IsSamePath(t.SourcePath, targetPath) || IsSamePath(t.TargetPath, targetPath)).ToList();
+        return transfers.Count > 0
+            ? transfers.All(t => IsSamePath(t.TargetPath, targetPath) && HardLink.IsSameFile(t.SourcePath, sourcePath))
+            : GetSize(targetPath) is { } size && size == GetSize(sourcePath);
+    }
+
+    private static bool IsSamePath(string firstPath, string secondPath) => string.Equals(firstPath, secondPath, StringComparison.OrdinalIgnoreCase);
+
+    private static string? FindInOtherProjects(ClipShelfSettings settings, Project project, ArchivedClip clip) =>
+        SharedFootage.GetOtherProjects(settings, project)
+            .SelectMany(p => p.Footage)
+            .FirstOrDefault(c => c.SizeInBytes == clip.SizeInBytes && string.Equals(c.FileName, clip.FileName, StringComparison.OrdinalIgnoreCase))
+            ?.FullPath;
 
     private static long? GetSize(string path)
     {

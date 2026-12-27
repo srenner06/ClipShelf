@@ -20,22 +20,42 @@ public sealed class FileMover
         _isSameDrive = isSameDrive;
     }
 
-    public async Task MoveAsync(string sourcePath, string targetPath, Action<double> reportProgress, CancellationToken cancellationToken)
+    public async Task MoveAsync(
+        string sourcePath,
+        string targetPath,
+        Action<double> reportProgress,
+        CancellationToken cancellationToken,
+        string? identicalPath = null,
+        bool keepsSource = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!File.Exists(sourcePath))
             throw new IOException(Texts.FileGone);
 
+        if (identicalPath is not null && await HaveSameContentAsync(sourcePath, identicalPath, reportProgress, cancellationToken))
+        {
+            var isAlreadyThere = string.Equals(identicalPath, targetPath, StringComparison.OrdinalIgnoreCase);
+            if (isAlreadyThere || TryLink(targetPath, identicalPath))
+            {
+                if (!keepsSource)
+                    DeleteOriginal(sourcePath, isAlreadyThere ? null : targetPath);
+
+                return;
+            }
+        }
+
         if (File.Exists(targetPath))
             throw new IOException(Texts.FileExists);
 
         Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
 
-        if (_isSameDrive(sourcePath, targetPath))
+        if (!_isSameDrive(sourcePath, targetPath))
+            await CopyAsync(sourcePath, targetPath, keepsSource, reportProgress, cancellationToken);
+        else if (!keepsSource)
             File.Move(sourcePath, targetPath);
-        else
-            await CopyAndDeleteAsync(sourcePath, targetPath, reportProgress, cancellationToken);
+        else if (!TryLink(targetPath, sourcePath))
+            await CopyAsync(sourcePath, targetPath, keepsSource, reportProgress, cancellationToken);
     }
 
     public static void DeleteLeftovers(ClipShelfSettings settings)
@@ -74,7 +94,35 @@ public sealed class FileMover
     private static bool IsSameDrive(string firstPath, string secondPath) =>
         string.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)), StringComparison.OrdinalIgnoreCase);
 
-    private static async Task CopyAndDeleteAsync(string sourcePath, string targetPath, Action<double> reportProgress, CancellationToken cancellationToken)
+    private static bool TryLink(string path, string existingPath)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            HardLink.Create(path, existingPath);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> HaveSameContentAsync(string firstPath, string secondPath, Action<double> reportProgress, CancellationToken cancellationToken)
+    {
+        var second = new FileInfo(secondPath);
+        if (!second.Exists || second.Length != new FileInfo(firstPath).Length)
+            return false;
+
+        if (HardLink.IsSameFile(firstPath, secondPath))
+            return true;
+
+        var firstHash = await HashAsync(firstPath, progress => reportProgress(progress / 2), cancellationToken);
+        var secondHash = await HashAsync(secondPath, progress => reportProgress(0.5 + (progress / 2)), cancellationToken);
+        return firstHash.SequenceEqual(secondHash);
+    }
+
+    private static async Task CopyAsync(string sourcePath, string targetPath, bool keepsSource, Action<double> reportProgress, CancellationToken cancellationToken)
     {
         var partialPath = targetPath + PartialExtension;
         try
@@ -84,7 +132,7 @@ public sealed class FileMover
                 var sourceHash = await CopyAsync(input, partialPath, reportProgress, cancellationToken);
                 reportProgress(0.5);
 
-                var copyHash = await HashAsync(partialPath, reportProgress, cancellationToken);
+                var copyHash = await HashAsync(partialPath, progress => reportProgress(0.5 + (progress / 2)), cancellationToken);
                 if (!sourceHash.SequenceEqual(copyHash))
                     throw new IOException(Texts.CopyDamaged);
 
@@ -93,7 +141,8 @@ public sealed class FileMover
                 File.Move(partialPath, targetPath);
             }
 
-            DeleteOriginal(sourcePath, targetPath);
+            if (!keepsSource)
+                DeleteOriginal(sourcePath, targetPath);
         }
         catch
         {
@@ -131,7 +180,7 @@ public sealed class FileMover
         while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
         {
             hash.AppendData(buffer, 0, read);
-            reportProgress(0.5 + (stream.Position / (double)stream.Length / 2));
+            reportProgress(stream.Position / (double)stream.Length);
         }
 
         return hash.GetHashAndReset();
@@ -140,7 +189,7 @@ public sealed class FileMover
     private static FileStream Open(string path, FileMode mode, FileAccess access, FileShare share) =>
         new(path, mode, access, share, bufferSize: 0, FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-    private static void DeleteOriginal(string originalPath, string copyPath)
+    private static void DeleteOriginal(string originalPath, string? copyPath)
     {
         try
         {
@@ -156,12 +205,14 @@ public sealed class FileMover
             throw new UnauthorizedAccessException(Texts.OriginalNotRemoved);
     }
 
-    private static bool DeleteCopyIfOriginalIsThere(string originalPath, string copyPath)
+    private static bool DeleteCopyIfOriginalIsThere(string originalPath, string? copyPath)
     {
         try
         {
             using var original = Open(originalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            TryDelete(copyPath);
+            if (copyPath is not null)
+                TryDelete(copyPath);
+
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

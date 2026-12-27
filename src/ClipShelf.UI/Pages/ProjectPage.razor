@@ -2,6 +2,7 @@
 @inject SettingsStore SettingsStore
 @inject ClipSorter Sorter
 @inject FootageArchive Archive
+@inject SharedFootage Shared
 @inject TransferQueue Transfers
 @inject IVideoPicker VideoPicker
 @inject IDesktop Desktop
@@ -121,14 +122,29 @@ else if (_project is not null)
                     @foreach (var clip in _project.Footage)
                     {
                         var isMoving = Transfers.Contains(clip.FullPath);
+                        var otherProjects = _otherProjects.GetValueOrDefault(clip.FullPath);
                         <li @key="clip.FullPath">
                             <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
                                 <MudIcon Icon="@Icons.Material.Rounded.Movie" />
-                                <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
+                                <span class="shelf-item-text">
+                                    <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
+                                    @if (otherProjects is not null)
+                                    {
+                                        <span class="shelf-file shelf-subtitle">@Texts.AlsoIn.With(string.Join(", ", otherProjects))</span>
+                                    }
+                                </span>
                                 <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
-                            <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="@Texts.BackToInbox" aria-label="@(Texts.MoveClipToInbox.With(clip.FileName))" />
+                            <MudIconButton Icon="@Icons.Material.Rounded.PlaylistAdd" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => ShareAsync(clip)" title="@Texts.UseInOtherProject" aria-label="@(Texts.UseClipInOtherProject.With(clip.FileName))" />
+                            @if (otherProjects is null)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="@Texts.BackToInbox" aria-label="@(Texts.MoveClipToInbox.With(clip.FileName))" />
+                            }
+                            else
+                            {
+                                <MudIconButton Icon="@Icons.Material.Rounded.PlaylistRemove" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RemoveSharedAsync(clip, otherProjects)" title="@Texts.RemoveFromProject" aria-label="@(Texts.RemoveClipFromProject.With(clip.FileName))" />
+                            }
                             @if (_openClips.Contains(clip.FullPath))
                             {
                                 <RowContent>
@@ -162,6 +178,7 @@ else if (_project is not null)
     private ClipShelfSettings _settings = new();
     private Project? _project;
     private Game? _game;
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> _otherProjects = new Dictionary<string, IReadOnlyList<string>>();
     private VideoEditor? _editor;
     private readonly HashSet<string> _openVideos = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _openClips = new(StringComparer.OrdinalIgnoreCase);
@@ -258,6 +275,48 @@ else if (_project is not null)
             Snackbar.Add(Texts.MovedToInbox, Severity.Success);
     }
 
+    private async Task ShareAsync(Recording clip)
+    {
+        var usedNames = _otherProjects.GetValueOrDefault(clip.FullPath, []).Append(_project!.Name).ToArray();
+        IReadOnlyList<ProjectChoice> projects = [];
+        if (!await Errors.TryAsync(() => Task.Run(() => projects = ProjectLibrary.GetChoices(_settings, clip.Game))))
+            return;
+
+        var parameters = new DialogParameters<ShareDialog>
+        {
+            { d => d.FileName, clip.FileName },
+            { d => d.Projects, projects.Where(p => !usedNames.Contains(p.Name, StringComparer.OrdinalIgnoreCase)).ToArray() },
+            { d => d.UnavailableNames, usedNames },
+        };
+        var dialog = await Dialogs.ShowAsync<ShareDialog>(Texts.UseInOtherProject, parameters, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: string name })
+            return;
+
+        if (await ChangeAsync(() => Shared.Share(_settings, clip, name)))
+            Snackbar.Add(Texts.NowAlsoIn.With(clip.FileName, name), Severity.Success);
+    }
+
+    private async Task RemoveSharedAsync(Recording clip, IReadOnlyList<string> otherProjects)
+    {
+        var text = Texts.RemoveSharedText.With(clip.FileName, string.Join(", ", otherProjects));
+        if (await Dialogs.ShowMessageBoxAsync(Texts.UnlinkTitle, text, Texts.Remove, cancelText: Texts.Cancel) != true)
+            return;
+
+        await ReleaseFilesAsync();
+        await ChangeAsync(() => Shared.Remove(_settings, _project!, clip));
+    }
+
+    private string GetSharedHint()
+    {
+        var names = string.Join(", ", _otherProjects.Values.SelectMany(n => n).Distinct());
+        return _otherProjects.Count switch
+        {
+            0 => "",
+            1 => " " + (_project!.Footage.Count == 1 ? Texts.ArchiveSharedOnly : Texts.ArchiveSharedOne).With(names),
+            _ => " " + Texts.ArchiveSharedMany.With(_otherProjects.Count, names),
+        };
+    }
+
     private async Task ArchiveAsync()
     {
         if (_settings.ArchiveFolder is not { } archiveFolder)
@@ -273,7 +332,7 @@ else if (_project is not null)
             Format.Count(clips.Count, Texts.RecordingCountOne, Texts.RecordingCountMany),
             Format.FileSize(clips.Sum(c => c.SizeInBytes)),
             Path.Combine(archiveFolder, _project.Game),
-            _editor?.Name ?? Texts.YourEditor);
+            _editor?.Name ?? Texts.YourEditor) + GetSharedHint();
         if (_project.Status != ProjectStatus.Done)
             text += " " + Texts.ProjectNotDone;
 
@@ -324,12 +383,15 @@ else if (_project is not null)
         var name = Name ?? "";
         try
         {
-            var (loadedProject, loadedGame) = await Task.Run(() =>
-                (ProjectLibrary.GetProject(_settings, game, name), GameLibrary.GetGame(_settings, game)));
+            var (loadedProject, loadedGame, otherProjects) = await Task.Run(() =>
+            {
+                var project = ProjectLibrary.GetProject(_settings, game, name);
+                return (project, GameLibrary.GetGame(_settings, game), SharedFootage.FindOtherProjects(_settings, project));
+            });
             if (game != (Game ?? "") || name != (Name ?? ""))
                 return;
 
-            (_project, _game) = (loadedProject, loadedGame);
+            (_project, _game, _otherProjects) = (loadedProject, loadedGame, otherProjects);
             _error = null;
             View.LastProject = new OpenedProject(game, name);
         }

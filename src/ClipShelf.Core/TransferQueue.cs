@@ -158,7 +158,13 @@ public sealed class TransferQueue
     {
         try
         {
-            await _mover.MoveAsync(transfer.SourcePath, transfer.TargetPath, progress => ReportProgress(transfer, progress), transfer.CancellationToken);
+            await _mover.MoveAsync(
+                transfer.SourcePath,
+                transfer.TargetPath,
+                progress => ReportProgress(transfer, progress),
+                transfer.CancellationToken,
+                transfer.IdenticalPath,
+                transfer.KeepsSource);
             return TransferState.Completed;
         }
         catch (OperationCanceledException)

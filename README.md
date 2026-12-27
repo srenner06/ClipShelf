@@ -8,6 +8,7 @@ A Windows app for organizing game recordings: sort new clips into projects, with
 - **Projects:** see what is still to do, as a list or as a board by status.
 - **DaVinci Resolve:** create a project with its footage and frame rate. This also works in the free edition.
 - **Storage:** see how much space each game and project uses.
+- **One recording, several projects:** make a full playthrough and a boss video from the same recording. It is only stored once.
 - **Archive:** move the footage of finished projects to another drive, and bring it back when you need it.
 - **Plain folders:** your files stay normal files in normal folders, also without ClipShelf.
 
@@ -70,6 +71,12 @@ A project can have several videos, and ClipShelf works out the status from the f
 | On hold | You paused it |
 
 A video counts as exported once a file with its name is in the project folder. Switch on **Upload to YouTube** for a finished video if the project should wait for its link. Once you paste the link, ClipShelf shows the title and description from YouTube.
+
+### One recording in several projects
+
+**Use in another project** on a clip in a project's footage adds it to a second project of the same game. Both folders then contain the real file, but Windows stores it only once (a hard link). You can rename, archive or delete one without affecting the other. This needs a drive formatted with NTFS. Explorer counts the file in both folders, while ClipShelf's storage page counts it once per game.
+
+If you archive both projects, the archive keeps one copy. The space on your PC is freed once every project that uses the recording is archived.
 
 ### Unused clips and the archive
 

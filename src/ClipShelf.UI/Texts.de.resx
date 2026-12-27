@@ -36,6 +36,12 @@
   <data name="AllProjects" xml:space="preserve">
     <value>Alle Projekte</value>
   </data>
+  <data name="AlreadyUsesRecording" xml:space="preserve">
+    <value>{0} verwendet diese Aufnahme schon.</value>
+  </data>
+  <data name="AlsoIn" xml:space="preserve">
+    <value>Auch in {0}</value>
+  </data>
   <data name="Archive" xml:space="preserve">
     <value>Archiv</value>
   </data>
@@ -65,6 +71,15 @@
   </data>
   <data name="ArchiveSectionText" xml:space="preserve">
     <value>Optional. Hierhin kommen Aufnahmen, die du hier nicht mehr brauchst, zum Beispiel auf ein anderes Laufwerk. Jedes Spiel bekommt dort seinen eigenen Ordner. Bei einem anderen Laufwerk wird das Original erst entfernt, wenn die Kopie geprüft ist.</value>
+  </data>
+  <data name="ArchiveSharedMany" xml:space="preserve">
+    <value>{0} davon werden auch in {1} verwendet. Sie bleiben dort, deshalb wird ihr Platz auf diesem PC erst frei, wenn sie auch dort archiviert sind.</value>
+  </data>
+  <data name="ArchiveSharedOne" xml:space="preserve">
+    <value>Eine davon wird auch in {0} verwendet. Sie bleibt dort, deshalb wird ihr Platz auf diesem PC erst frei, wenn sie auch dort archiviert ist.</value>
+  </data>
+  <data name="ArchiveSharedOnly" xml:space="preserve">
+    <value>Sie wird auch in {0} verwendet. Sie bleibt dort, deshalb wird ihr Platz auf diesem PC erst frei, wenn sie auch dort archiviert ist.</value>
   </data>
   <data name="ArchiveTarget" xml:space="preserve">
     <value>Archiv ({0})</value>
@@ -98,6 +113,9 @@
   </data>
   <data name="BringBack" xml:space="preserve">
     <value>Zurückholen</value>
+  </data>
+  <data name="BringBackSharedText" xml:space="preserve">
+    <value>{0} wird von {1} ins Rohmaterial dieses Projekts kopiert. Ein anderes Projekt verwendet die Aufnahme aus dem Archiv, deshalb bleibt sie auch dort. Falls dein Schnittprogramm sie aus dem Archiv verwendet, musst du sie neu verknüpfen.</value>
   </data>
   <data name="BringBackText" xml:space="preserve">
     <value>{0} wird von {1} ins Rohmaterial dieses Projekts verschoben. Falls dein Schnittprogramm die Aufnahme von dort verwendet, musst du sie neu verknüpfen.</value>
@@ -642,6 +660,9 @@
   <data name="NoVideosHint" xml:space="preserve">
     <value>Füge die Videos hinzu, die du machen willst, zum Beispiel „Ganzer Kampf“ und „Highlight“. Dateien, die du in den Projektordner exportierst, erscheinen hier von selbst.</value>
   </data>
+  <data name="NowAlsoIn" xml:space="preserve">
+    <value>{0} ist jetzt auch in {1}.</value>
+  </data>
   <data name="OnHold" xml:space="preserve">
     <value>Pausiert</value>
   </data>
@@ -783,6 +804,9 @@
   <data name="RemovePicture" xml:space="preserve">
     <value>Bild entfernen</value>
   </data>
+  <data name="RemoveSharedText" xml:space="preserve">
+    <value>{0} gehört dann nicht mehr zu diesem Projekt, bleibt aber in {1}. Falls du die Aufnahme für dieses Projekt schon in deinem Schnittprogramm verwendest, geht dort die Verknüpfung verloren.</value>
+  </data>
   <data name="RemoveVideoText" xml:space="preserve">
     <value>„{0}“ wird aus dem Projekt entfernt. Es werden keine Dateien gelöscht.</value>
   </data>
@@ -872,6 +896,9 @@
   </data>
   <data name="SetupNoInbox" xml:space="preserve">
     <value>Noch kein Spiel hat einen Ordner „{0}“. Falls deiner anders heißt, gib den Namen hier ein.</value>
+  </data>
+  <data name="SharedSize" xml:space="preserve">
+    <value>{0} mit anderen Projekten geteilt</value>
   </data>
   <data name="ShowAll" xml:space="preserve">
     <value>Alle anzeigen</value>
@@ -1068,8 +1095,17 @@
   <data name="UploadVideoToYouTube" xml:space="preserve">
     <value>{0} auf YouTube hochladen</value>
   </data>
+  <data name="UseClipInOtherProject" xml:space="preserve">
+    <value>{0} in einem anderen Projekt verwenden</value>
+  </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Standardnamen verwenden</value>
+  </data>
+  <data name="UseInOtherProject" xml:space="preserve">
+    <value>In einem anderen Projekt verwenden</value>
+  </data>
+  <data name="UseInOtherProjectHint" xml:space="preserve">
+    <value>{0} ist dann in beiden Projekten, wird aber nur einmal gespeichert.</value>
   </data>
   <data name="UseNoArchive" xml:space="preserve">
     <value>Kein Archiv verwenden</value>

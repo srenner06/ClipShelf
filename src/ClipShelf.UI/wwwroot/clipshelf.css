@@ -1250,6 +1250,14 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     padding: 4px 0;
 }
 
+.shelf-project-main .shelf-panel-header {
+    flex-wrap: wrap;
+}
+
+.shelf-project-main .shelf-panel-header .mud-button-root {
+    white-space: nowrap;
+}
+
 .shelf-dialog-hint {
     margin: 0 0 12px;
 }

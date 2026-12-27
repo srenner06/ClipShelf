@@ -20,6 +20,10 @@ public sealed class Transfer
 
     public bool IsUndo { get; }
 
+    public string? IdenticalPath { get; init; }
+
+    public bool KeepsSource { get; init; }
+
     public string FileName => Path.GetFileName(SourcePath);
 
     public TransferState State { get; internal set; }

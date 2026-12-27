@@ -111,6 +111,9 @@
   <data name="ItemGone" xml:space="preserve">
     <value>{0} ist nicht mehr da. Vielleicht wurde der Ordner verschoben oder umbenannt.</value>
   </data>
+  <data name="LinkNotSupported" xml:space="preserve">
+    <value>Auf diesem Laufwerk lässt sich eine Aufnahme nicht in zwei Projekten verwenden. Dafür muss es mit NTFS formatiert sein.</value>
+  </data>
   <data name="MomentNotSaved" xml:space="preserve">
     <value>Der Moment konnte nicht gespeichert werden</value>
   </data>
@@ -147,6 +150,9 @@
   <data name="NotAYouTubeLink" xml:space="preserve">
     <value>Das ist kein YouTube-Link.</value>
   </data>
+  <data name="NotUsedElsewhere" xml:space="preserve">
+    <value>{0} wird in keinem anderen Projekt mehr verwendet. Es wurde nichts entfernt.</value>
+  </data>
   <data name="OriginalNotRemoved" xml:space="preserve">
     <value>Das Original konnte nicht entfernt werden.</value>
   </data>
@@ -173,6 +179,12 @@
   </data>
   <data name="ProjectNotSaved" xml:space="preserve">
     <value>Das Projekt konnte nicht gespeichert werden</value>
+  </data>
+  <data name="RecordingNotAdded" xml:space="preserve">
+    <value>Die Aufnahme konnte nicht hinzugefügt werden</value>
+  </data>
+  <data name="RecordingNotRemoved" xml:space="preserve">
+    <value>Die Aufnahme konnte nicht entfernt werden</value>
   </data>
   <data name="RestoreExists" xml:space="preserve">
     <value>{0} kann nicht wiederhergestellt werden, weil es dort wieder eine Datei mit diesem Namen gibt.</value>

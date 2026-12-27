@@ -26,4 +26,23 @@ public static class FolderActivity
             .Concat(folderDates)
             .Max();
     }
+
+    internal static void DeleteIfEmpty(IReadOnlyList<string> folders)
+    {
+        foreach (var folder in folders.Reverse())
+        {
+            try
+            {
+                Directory.Delete(folder);
+            }
+            catch (IOException)
+            {
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return;
+            }
+        }
+    }
 }
