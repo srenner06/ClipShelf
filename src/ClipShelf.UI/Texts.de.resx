@@ -1281,4 +1281,22 @@
   <data name="YouTubeLinkHint" xml:space="preserve">
     <value>Füge ihn nach dem Hochladen ein. Titel und Beschreibung kommen dann von YouTube.</value>
   </data>
+  <data name="Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Vergrößern</value>
+  </data>
+  <data name="ZoomKeys" xml:space="preserve">
+    <value>Vergrößern, verkleinern oder zurück auf 100 %</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Verkleinern</value>
+  </data>
+  <data name="ZoomReset" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="ZoomResetHint" xml:space="preserve">
+    <value>Zurück auf 100 %</value>
+  </data>
 </root>

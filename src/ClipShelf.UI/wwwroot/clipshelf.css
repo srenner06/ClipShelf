@@ -350,7 +350,7 @@ html, body {
 .shelf-player-failed {
     display: flex;
     width: 100%;
-    max-height: calc(100vh - 530px);
+    max-height: max(240px, calc(100vh - 530px));
     aspect-ratio: 16 / 9;
     background: #000;
 }
@@ -655,6 +655,48 @@ html, body {
 
 .shelf-update + .shelf-transfers {
     margin-top: 0;
+}
+
+.shelf-zoom {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    margin-top: auto;
+    padding: 8px 12px;
+    border-top: 1px solid var(--mud-palette-divider);
+    background: var(--mud-palette-drawer-background);
+    color: var(--mud-palette-text-primary);
+    font-size: 0.85rem;
+}
+
+.shelf-zoom[hidden] {
+    display: none;
+}
+
+.shelf-zoom span[role=status] {
+    min-width: 44px;
+    text-align: center;
+}
+
+.shelf-zoom .mud-button {
+    margin-left: auto;
+}
+
+.shelf-update ~ .shelf-zoom,
+.shelf-transfers ~ .shelf-zoom {
+    margin-top: 0;
+}
+
+.shelf-setup .shelf-zoom {
+    position: static;
+    align-self: flex-end;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    background: none;
 }
 
 .shelf-news {
@@ -972,8 +1014,9 @@ html, body {
 
 .shelf-hero {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 28px;
+    gap: 20px 28px;
     margin-bottom: 32px;
 }
 
@@ -986,6 +1029,7 @@ html, body {
 }
 
 .shelf-hero-text {
+    flex: 1 1 320px;
     min-width: 0;
 }
 
@@ -1011,8 +1055,9 @@ html, body {
 
 .shelf-hero-status {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 4px 12px;
 }
 
 .shelf-youtube {
@@ -1530,7 +1575,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-row-content .shelf-player video,
 .shelf-row-content .shelf-player-failed {
-    max-height: calc(100vh - 200px);
+    max-height: max(240px, calc(100vh - 200px));
 }
 
 .shelf-row-content .shelf-player-bar {
@@ -1941,6 +1986,13 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
     .shelf-home-recent {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1051px) and (max-height: 770px) {
+    .shelf-detail {
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
     }
 }
 

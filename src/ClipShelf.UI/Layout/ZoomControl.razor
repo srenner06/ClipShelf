@@ -1,0 +1,17 @@
+@implements IDisposable
+@inject ZoomState Zoom
+
+<div class="shelf-zoom" role="group" aria-label="@Texts.Zoom" hidden="@(Zoom.Percent == ZoomState.Normal)">
+    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Remove" OnClick="Zoom.Out" title="@Texts.ZoomOut" aria-label="@Texts.ZoomOut" data-zoom="out" />
+    <span role="status">@Zoom.Percent%</span>
+    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Add" OnClick="Zoom.In" title="@Texts.ZoomIn" aria-label="@Texts.ZoomIn" data-zoom="in" />
+    <MudButton Size="Size.Small" OnClick="Zoom.Reset" title="@Texts.ZoomResetHint" data-zoom="reset">@Texts.ZoomReset</MudButton>
+</div>
+
+@code {
+    protected override void OnInitialized() => Zoom.Changed += OnChanged;
+
+    public void Dispose() => Zoom.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+}

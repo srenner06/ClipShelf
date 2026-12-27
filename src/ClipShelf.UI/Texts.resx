@@ -1281,4 +1281,22 @@
   <data name="YouTubeLinkHint" xml:space="preserve">
     <value>Paste it after uploading. Title and description then come from YouTube.</value>
   </data>
+  <data name="Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomKeys" xml:space="preserve">
+    <value>Zoom in, zoom out or go back to 100%</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="ZoomResetHint" xml:space="preserve">
+    <value>Back to 100%</value>
+  </data>
 </root>

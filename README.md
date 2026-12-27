@@ -30,6 +30,8 @@ To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed ap
 
 **Themes:** Light, dark or the same as Windows. You can choose on the setup screen or later in the settings.
 
+**Zoom:** Hold `Ctrl` and turn the mouse wheel, or press `Ctrl` with `+`, `-` or `0`. ClipShelf remembers the size.
+
 **Languages:** ClipShelf is available in English and German. It starts in your Windows language, and you can choose another one on the setup screen or later in the settings.
 
 ## Pictures

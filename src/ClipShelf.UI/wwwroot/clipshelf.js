@@ -84,6 +84,34 @@ document.addEventListener('keydown', event => {
         event.preventDefault();
 }, true);
 
+const zoom = action => document.querySelector(`[data-zoom="${action}"]`)?.click();
+
+const zoomKeys = { '+': 'in', '=': 'in', '-': 'out', '0': 'reset' };
+
+document.addEventListener('keydown', event => {
+    if (!event.ctrlKey || event.altKey || event.metaKey || !Object.hasOwn(zoomKeys, event.key))
+        return;
+
+    event.preventDefault();
+    zoom(zoomKeys[event.key]);
+}, true);
+
+const wheelStep = 30;
+let wheelDistance = 0;
+
+document.addEventListener('wheel', event => {
+    if (!event.ctrlKey)
+        return;
+
+    event.preventDefault();
+    wheelDistance = wheelDistance * event.deltaY < 0 ? event.deltaY : wheelDistance + event.deltaY;
+    if (Math.abs(wheelDistance) < wheelStep)
+        return;
+
+    zoom(wheelDistance < 0 ? 'in' : 'out');
+    wheelDistance = 0;
+}, { capture: true, passive: false });
+
 document.addEventListener('click', event => {
     for (const help of document.querySelectorAll('.shelf-shortcuts[open]')) {
         if (!help.contains(event.target))

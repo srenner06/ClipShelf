@@ -20,6 +20,8 @@ internal sealed class MainForm : Form
     private readonly TransferQueue _transfers;
     private readonly WindowStore _windowStore;
     private readonly ThemeState _theme;
+    private readonly ZoomState _zoom;
+    private readonly WindowPlacement? _lastPlacement;
     private readonly BlazorWebView _webView;
     private bool _isMaximized;
 
@@ -28,6 +30,9 @@ internal sealed class MainForm : Form
         _transfers = services.GetRequiredService<TransferQueue>();
         _windowStore = services.GetRequiredService<WindowStore>();
         _theme = services.GetRequiredService<ThemeState>();
+        _zoom = services.GetRequiredService<ZoomState>();
+        _lastPlacement = _windowStore.Load();
+        _zoom.Use(_lastPlacement?.Zoom ?? ZoomState.Normal);
 
         SuspendLayout();
 
@@ -50,6 +55,8 @@ internal sealed class MainForm : Form
         _webView.BlazorWebViewInitialized += (_, e) =>
         {
             services.GetRequiredService<WebViewMediaSource>().Attach(e.WebView.CoreWebView2);
+            e.WebView.CoreWebView2.Settings.IsZoomControlEnabled = false;
+            e.WebView.CoreWebView2.Settings.IsPinchZoomEnabled = false;
             ShowTheme();
         };
 
@@ -57,7 +64,9 @@ internal sealed class MainForm : Form
         Controls.Add(_webView);
 
         ShowTheme();
+        ShowZoom();
         _theme.Changed += OnThemeChanged;
+        _zoom.Changed += ShowZoom;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         ResumeLayout(performLayout: true);
@@ -68,6 +77,7 @@ internal sealed class MainForm : Form
         if (disposing)
         {
             _theme.Changed -= OnThemeChanged;
+            _zoom.Changed -= ShowZoom;
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         }
 
@@ -84,8 +94,8 @@ internal sealed class MainForm : Form
     {
         base.OnLoad(e);
 
-        if (_windowStore.Load() is { } placement)
-            Restore(placement);
+        if (_lastPlacement is not null)
+            Restore(_lastPlacement);
     }
 
     protected override void OnSizeChanged(EventArgs e)
@@ -99,7 +109,7 @@ internal sealed class MainForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         var bounds = GetNormalBounds();
-        _windowStore.TrySave(new WindowPlacement(bounds.X, bounds.Y, bounds.Width, bounds.Height, _isMaximized));
+        _windowStore.TrySave(new WindowPlacement(bounds.X, bounds.Y, bounds.Width, bounds.Height, _isMaximized, _zoom.Percent));
 
         base.OnFormClosed(e);
     }
@@ -150,6 +160,8 @@ internal sealed class MainForm : Form
         if (IsHandleCreated)
             TitleBar.SetDark(Handle, _theme.IsDark);
     }
+
+    private void ShowZoom() => _webView.WebView.ZoomFactor = _zoom.Percent / 100.0;
 
     private Rectangle GetNormalBounds()
     {

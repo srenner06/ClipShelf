@@ -13,12 +13,20 @@ public sealed class WindowStoreTests : IDisposable
     public void Remembers_the_last_placement()
     {
         var folder = Path.Combine(_data.Path, "not", "created", "yet");
-        var expected = new WindowPlacement(-1200, 40, 1100, 700, IsMaximized: true);
+        var expected = new WindowPlacement(-1200, 40, 1100, 700, IsMaximized: true, Zoom: 125);
 
         Assert.Null(new WindowStore(folder).Load());
         new WindowStore(folder).TrySave(expected);
 
         Assert.Equal(expected, new WindowStore(folder).Load());
+    }
+
+    [Fact]
+    public void Uses_the_normal_zoom_for_a_file_without_one()
+    {
+        File.WriteAllText(Path.Combine(_data.Path, "window.json"), """{"X":10,"Y":20,"Width":1100,"Height":700,"IsMaximized":false}""");
+
+        Assert.Equal(new WindowPlacement(10, 20, 1100, 700, IsMaximized: false, Zoom: 100), new WindowStore(_data.Path).Load());
     }
 
     [Fact]
