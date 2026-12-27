@@ -105,6 +105,9 @@
   <data name="BackToInbox" xml:space="preserve">
     <value>Zurück in den Eingang</value>
   </data>
+  <data name="BlockingError" xml:space="preserve">
+    <value>Wegen dieses Fehlers kann ich ClipShelf nicht verwenden</value>
+  </data>
   <data name="Board" xml:space="preserve">
     <value>Board</value>
   </data>
@@ -249,6 +252,9 @@
   <data name="CopyCommand" xml:space="preserve">
     <value>Befehl kopieren</value>
   </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Details kopieren</value>
+  </data>
   <data name="CoverSearchName" xml:space="preserve">
     <value>Name des Spiels</value>
   </data>
@@ -335,6 +341,15 @@
   </data>
   <data name="EditorTitle" xml:space="preserve">
     <value>Schnittprogramm</value>
+  </data>
+  <data name="ErrorComment" xml:space="preserve">
+    <value>Was hast du gerade gemacht? (optional)</value>
+  </data>
+  <data name="ErrorText" xml:space="preserve">
+    <value>Die Details sind auf diesem PC gespeichert. Gesendet wird nur etwas, wenn du es willst. Sie können Namen deiner Dateien und Ordner enthalten.</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>In ClipShelf ist ein Fehler aufgetreten</value>
   </data>
   <data name="ExistingGames" xml:space="preserve">
     <value>Vorhandene Spiele</value>
@@ -435,6 +450,9 @@
   <data name="GamesSubtitle" xml:space="preserve">
     <value>Jedes Spiel mit seinen Projekten</value>
   </data>
+  <data name="GitHubHint" xml:space="preserve">
+    <value>Mit „Auf GitHub melden“ wird ein Fehler am ehesten behoben, und du kannst dort eine Antwort bekommen. Du brauchst ein Konto. Die Details gehen an GitHub, sobald sich die Seite öffnet, und alle können sie lesen, wenn du sie abschickst.</value>
+  </data>
   <data name="GoesTo" xml:space="preserve">
     <value>Kommt in: {0}</value>
   </data>
@@ -452,6 +470,9 @@
   </data>
   <data name="HomeSubtitle" xml:space="preserve">
     <value>Was als Nächstes ansteht</value>
+  </data>
+  <data name="IgnoreError" xml:space="preserve">
+    <value>Ignorieren und erneut versuchen</value>
   </data>
   <data name="Inbox" xml:space="preserve">
     <value>Eingang</value>
@@ -596,6 +617,9 @@
   </data>
   <data name="NoDetails" xml:space="preserve">
     <value>Noch kein Titel und keine Beschreibung. Solange das Video privat ist, können sie nicht abgerufen werden.</value>
+  </data>
+  <data name="NoErrorsYet" xml:space="preserve">
+    <value>Es sind keine Fehler gespeichert.</value>
   </data>
   <data name="NoGameFound" xml:space="preserve">
     <value>Kein Spiel gefunden</value>
@@ -771,6 +795,12 @@
   <data name="Preview" xml:space="preserve">
     <value>Vorschau</value>
   </data>
+  <data name="ProblemsText" xml:space="preserve">
+    <value>ClipShelf speichert Fehler in einer Datei auf diesem PC und sendet sie nie von selbst. Wenn etwas nicht funktioniert, kannst du deiner Meldung den neusten Eintrag beifügen.</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Probleme</value>
+  </data>
   <data name="ProjectCountMany" xml:space="preserve">
     <value>{0} Projekte</value>
   </data>
@@ -864,6 +894,12 @@
   <data name="RenameVideoHint" xml:space="preserve">
     <value>Die exportierte Datei und ihr Thumbnail werden mit umbenannt.</value>
   </data>
+  <data name="ReportOnGitHub" xml:space="preserve">
+    <value>Auf GitHub melden</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>Der Bericht wurde gesendet. Danke!</value>
+  </data>
   <data name="Required" xml:space="preserve">
     <value>Erforderlich</value>
   </data>
@@ -905,6 +941,15 @@
   </data>
   <data name="SelectThisClip" xml:space="preserve">
     <value>Diesen Clip auswählen</value>
+  </data>
+  <data name="SendHint" xml:space="preserve">
+    <value>Für „Bericht senden“ brauchst du kein Konto, und der Bericht geht nur an den Entwickler von ClipShelf. Du bekommst keine Antwort, und nicht jeder Bericht führt zu einer Korrektur.</value>
+  </data>
+  <data name="SendingReport" xml:space="preserve">
+    <value>Wird gesendet…</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>Bericht senden</value>
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Einstellungen</value>
@@ -950,6 +995,12 @@
   </data>
   <data name="ShowAll" xml:space="preserve">
     <value>Alle anzeigen</value>
+  </data>
+  <data name="ShowDetails" xml:space="preserve">
+    <value>Details anzeigen</value>
+  </data>
+  <data name="ShowErrorLog" xml:space="preserve">
+    <value>Fehlerdatei anzeigen</value>
   </data>
   <data name="ShowFile" xml:space="preserve">
     <value>Datei anzeigen</value>

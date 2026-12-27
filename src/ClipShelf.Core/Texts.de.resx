@@ -189,6 +189,9 @@
   <data name="RecordingNotRemoved" xml:space="preserve">
     <value>Die Aufnahme konnte nicht entfernt werden</value>
   </data>
+  <data name="ReportNotSent" xml:space="preserve">
+    <value>Der Bericht konnte nicht gesendet werden. Prüfe deine Internetverbindung oder versuche es später noch einmal.</value>
+  </data>
   <data name="RestoreExists" xml:space="preserve">
     <value>{0} kann nicht wiederhergestellt werden, weil es dort wieder eine Datei mit diesem Namen gibt.</value>
   </data>

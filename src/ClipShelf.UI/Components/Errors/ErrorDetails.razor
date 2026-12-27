@@ -1,0 +1,63 @@
+@inject ErrorLog Log
+@inject ErrorReportSender Sender
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+
+<EmptyState Icon="@Icons.Material.Rounded.ErrorOutline" Title="@Texts.ErrorTitle" Text="@Texts.ErrorText">
+    <div class="shelf-error-report">
+        @if (_isSent)
+        {
+            <MudAlert Severity="Severity.Success" Variant="Variant.Outlined">@Texts.ReportSent</MudAlert>
+        }
+        else
+        {
+            <MudTextField @bind-Value="_comment" Label="@Texts.ErrorComment" Lines="2" MaxLength="1000" Variant="Variant.Outlined" Disabled="_isSending" />
+            <MudCheckBox @bind-Value="_isBlocking" Label="@Texts.BlockingError" Color="Color.Primary" Disabled="_isSending" />
+        }
+        <div class="shelf-actions">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="OpenIssue">@Texts.ReportOnGitHub</MudButton>
+            @if (Sender.IsAvailable && !_isSent)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="_isSending" OnClick="SendAsync">@(_isSending ? Texts.SendingReport : Texts.SendReport)</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" OnClick="OnRetry">@Texts.IgnoreError</MudButton>
+        </div>
+        <p>@Texts.GitHubHint</p>
+        @if (Sender.IsAvailable && !_isSent)
+        {
+            <p>@Texts.SendHint</p>
+        }
+        <details class="shelf-error-details">
+            <summary>@Texts.ShowDetails</summary>
+            <pre>@_report.Details</pre>
+            <MudButton Size="Size.Small" StartIcon="@(_isCopied ? Icons.Material.Rounded.Check : Icons.Material.Rounded.ContentCopy)" OnClick="Copy">@(_isCopied ? Texts.Copied : Texts.CopyDetails)</MudButton>
+        </details>
+    </div>
+</EmptyState>
+
+@code {
+    private ErrorReport _report = null!;
+    private string _comment = "";
+    private bool _isBlocking;
+    private bool _isCopied;
+    private bool _isSending;
+    private bool _isSent;
+
+    [Parameter, EditorRequired] public Exception Exception { get; set; } = null!;
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    private ErrorFeedback Feedback => new(_comment, _isBlocking);
+
+    protected override void OnInitialized() => _report = Log.Write(Exception);
+
+    private async Task SendAsync()
+    {
+        _isSending = true;
+        _isSent = await Errors.TryAsync(() => Sender.SendAsync(_report, Feedback));
+        _isSending = false;
+    }
+
+    private void OpenIssue() => Errors.Try(() => Desktop.OpenLink(GitHubIssue.CreateLink(_report, Feedback)));
+
+    private void Copy() => _isCopied = Errors.Try(() => Desktop.CopyText(_report.Details));
+}

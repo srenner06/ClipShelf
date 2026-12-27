@@ -189,6 +189,9 @@
   <data name="RecordingNotRemoved" xml:space="preserve">
     <value>The recording could not be removed</value>
   </data>
+  <data name="ReportNotSent" xml:space="preserve">
+    <value>The report could not be sent. Check your internet connection or try again later.</value>
+  </data>
   <data name="RestoreExists" xml:space="preserve">
     <value>{0} can't be restored because a file with that name is there again.</value>
   </data>

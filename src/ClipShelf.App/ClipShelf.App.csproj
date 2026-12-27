@@ -15,9 +15,17 @@
 		<PackageReference Include="Velopack" />
 	</ItemGroup>
 	<ItemGroup>
+		<AssemblyMetadata Include="ReportDsn" Value="$(CLIPSHELF_REPORT_DSN)" />
+	</ItemGroup>
+	<ItemGroup>
 		<EmbeddedResource Include="ClipShelf.ico" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\ClipShelf.UI\ClipShelf.UI.csproj" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' != 'Debug'">
+		<Compile Remove="Development\**" />
+		<Content Remove="Development\**" />
+		<None Remove="Development\**" />
 	</ItemGroup>
 </Project>

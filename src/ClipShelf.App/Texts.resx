@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="BlockingError" xml:space="preserve">
+    <value>I can't use ClipShelf because of this error</value>
+  </data>
   <data name="ChoosePicture" xml:space="preserve">
     <value>Choose a picture</value>
   </data>
@@ -23,6 +26,12 @@
   </data>
   <data name="CloseWhileMoving" xml:space="preserve">
     <value>ClipShelf is still moving files. If you close it now, the unfinished ones stay where they are.</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="DetailsCopied" xml:space="preserve">
+    <value>The details are copied.</value>
   </data>
   <data name="EditorMissing" xml:space="preserve">
     <value>{0} is no longer there. Choose your video editor again in the settings.</value>
@@ -38,6 +47,24 @@
   </data>
   <data name="RecycleBinRefused" xml:space="preserve">
     <value>Windows can't put this file in the Recycle Bin.</value>
+  </data>
+  <data name="ReportOnGitHub" xml:space="preserve">
+    <value>Report on GitHub</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>The report was sent. Thank you!</value>
+  </data>
+  <data name="SendingReport" xml:space="preserve">
+    <value>Sending…</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>Send report</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="UnexpectedErrorText" xml:space="preserve">
+    <value>Please restart ClipShelf. The details are saved on this PC. Nothing is sent unless you choose to. They can contain names of your files and folders. Reports on GitHub are public, but have the best chance of a fix and an answer.</value>
   </data>
   <data name="Videos" xml:space="preserve">
     <value>Videos</value>

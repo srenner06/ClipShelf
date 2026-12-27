@@ -1,0 +1,85 @@
+@page "/dev"
+@inject ScenarioRunner Scenarios
+@inject SimulatedUpdateClient UpdateClient
+@inject SimulatedReportServer ReportServer
+@inject ReportDestination Destination
+@inject AppUpdater Updater
+@inject ErrorNotifier Errors
+@inject NavigationManager Navigation
+
+<PageHeader Title="Developer" Subtitle="Open the screens you normally don't see. This page is not part of releases." />
+
+@if (_isBroken)
+{
+    throw new InvalidOperationException("Test: a page failed.", new IOException("Test: the disk is full."));
+}
+
+<div class="shelf-settings shelf-settings-wide">
+    <div class="shelf-settings-columns">
+        <section>
+            <h2>Second window</h2>
+            <p>Starts another ClipShelf with its own temporary settings and files. Yours stay untouched, and everything is deleted when you close it.</p>
+            <div class="shelf-actions">
+                @foreach (var (scenario, name) in ScenarioNames)
+                {
+                    <MudButton @key="scenario" Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Scenarios.RunAsync(scenario)">@name</MudButton>
+                }
+            </div>
+        </section>
+        <section>
+            <h2>Errors</h2>
+            <p>These also end up in the error file. Reports are only simulated until you enter a DSN.</p>
+            <div class="shelf-actions">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => _isBroken = true">Error on a page</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="@(() => Navigation.NavigateTo("/dev/window-error"))">Error in the whole window</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="FailOutsidePage">Windows dialog</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" OnClick="Crash">Crash and close</MudButton>
+            </div>
+            <MudSwitch @bind-Value="ReportServer.RejectsReports" Color="Color.Primary" Label="Sending a report fails" Disabled="Destination.IsReal" />
+            <MudTextField T="string" Value="Destination.Dsn" ValueChanged="Destination.Change" Immediate="true" Label="DSN from GlitchTip" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          Error="Destination.IsInvalid" ErrorText="This isn't a DSN, so reports are still simulated." />
+            <p>@(Destination.IsReal
+                ? "Reports are now really sent. GlitchTip only alerts once per error, so delete the old test issue there first or use another button."
+                : "Paste the DSN to really send reports. It's forgotten when you close ClipShelf.")</p>
+        </section>
+        <section>
+            <h2>Update</h2>
+            <p>Shows an update in the sidebar and on the What's new page. Installing it only simulates the download, then fails.</p>
+            <div class="shelf-actions">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ToggleUpdateAsync">@(UpdateClient.HasUpdate ? "Hide update" : "Show update")</MudButton>
+            </div>
+        </section>
+        <section>
+            <h2>Messages</h2>
+            <p>The Allow button in the second message is real and changes Windows Security if you confirm it.</p>
+            <div class="shelf-actions">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => ShowMessage(isBlocked: false)">Something failed</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => ShowMessage(isBlocked: true)">Blocked by Windows</MudButton>
+            </div>
+        </section>
+    </div>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<(Scenario Scenario, string Name)> ScenarioNames =
+    [
+        (Scenario.FirstStart, "First start"),
+        (Scenario.DamagedSettings, "Damaged settings"),
+        (Scenario.EmptyLibrary, "No recordings"),
+        (Scenario.SampleLibrary, "Sample games"),
+        (Scenario.MissingFolders, "Folders not found"),
+    ];
+
+    private bool _isBroken;
+
+    private Task ToggleUpdateAsync() => UpdateClient.ChangeAsync(Updater, !UpdateClient.HasUpdate);
+
+    private void ShowMessage(bool isBlocked) =>
+        Errors.Show(new SortException("Test: the clip could not be moved.") { IsBlocked = isBlocked });
+
+    private static void FailOutsidePage() =>
+        SynchronizationContext.Current!.Post(_ => throw new InvalidOperationException("Test: something failed outside a page."), null);
+
+    private static void Crash() =>
+        new Thread(() => throw new InvalidOperationException("Test: ClipShelf crashed.")).Start();
+}

@@ -177,6 +177,7 @@ public sealed class TransferQueue
         {
             transfer.Error = Texts.TransferFailed.With(transfer.FileName, FileError.Describe(ex));
             transfer.IsBlocked = FileError.IsBlocked(ex);
+            transfer.Exception = ex;
             return TransferState.Failed;
         }
     }

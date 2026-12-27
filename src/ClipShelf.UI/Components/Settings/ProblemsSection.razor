@@ -1,0 +1,15 @@
+@inject ErrorLog Log
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+
+<section>
+    <h2>@Texts.ProblemsTitle</h2>
+    <p>@Texts.ProblemsText @(Log.HasEntries ? null : Texts.NoErrorsYet)</p>
+    <div class="shelf-actions">
+        @if (Log.HasEntries)
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(Log.FilePath))">@Texts.ShowErrorLog</MudButton>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="() => Errors.Try(() => Desktop.OpenLink(WebLinks.NewIssue))">@Texts.ReportOnGitHub</MudButton>
+    </div>
+</section>

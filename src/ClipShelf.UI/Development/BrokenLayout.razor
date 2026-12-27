@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+@Body
+
+@code {
+    private static bool _hasFailed;
+
+    protected override void OnInitialized()
+    {
+        _hasFailed = !_hasFailed;
+        if (_hasFailed)
+            throw new InvalidOperationException("Test: the whole window failed.");
+
+        Navigation.NavigateTo("/dev", replace: true);
+    }
+}

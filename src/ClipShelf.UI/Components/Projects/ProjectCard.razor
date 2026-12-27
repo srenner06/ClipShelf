@@ -8,7 +8,14 @@
                 {
                     <StatusLabel Project="Project.Status" />
                 }
-                @(ShowGame ? Project.Game : Contents)
+                @if (ShowGame)
+                {
+                    <span class="shelf-card-game" title="@Project.Game">@Project.Game</span>
+                }
+                else
+                {
+                    @Contents
+                }
                 <YouTubeHint Project="Project" />
             </span>
         </a>

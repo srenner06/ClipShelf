@@ -1,0 +1,16 @@
+<ErrorBoundary @ref="_boundary">
+    <ChildContent>@ChildContent</ChildContent>
+    <ErrorContent Context="exception">
+        <ErrorDetails Exception="exception" OnRetry="Recover" />
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? _boundary;
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+
+    protected override void OnParametersSet() => Recover();
+
+    private void Recover() => _boundary?.Recover();
+}

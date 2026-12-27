@@ -36,6 +36,8 @@ jobs:
           dotnet vpk download github --repoUrl $env:REPOSITORY_URL --token $env:GITHUB_TOKEN --outputDir ../releases
 
       - name: Build the installer
+        env:
+          CLIPSHELF_REPORT_DSN: ${{ secrets.CLIPSHELF_REPORT_DSN }}
         run: ./pack.ps1 -Version $env:GITHUB_REF_NAME.Substring(1)
 
       - name: Publish the release

@@ -7,7 +7,5 @@
 </p>
 
 @code {
-    private static readonly Uri Guide = new("https://github.com/srenner06/ClipShelf#recording-with-obs");
-
-    private void Open() => Errors.Try(() => Desktop.OpenLink(Guide));
+    private void Open() => Errors.Try(() => Desktop.OpenLink(WebLinks.ObsGuide));
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- New: If something goes wrong, ClipShelf keeps running and saves the details on your PC
+- New: You decide whether to ignore an error, report it on GitHub or send a report without an account
+- Fixed: Long game names no longer push project cards out of line
+
 ## 1.2.1
 
 - Fixed: The inbox no longer scrolls by a few pixels while a clip is open

@@ -124,16 +124,17 @@ Clips you don't need go to the archive, to a folder in the game or to the Recycl
 
 ### Privacy
 
-ClipShelf never uploads your recordings and collects no data. It only goes online for these things:
+ClipShelf never uploads your recordings, and it sends nothing about you or your usage by itself. It only goes online for these things:
 
 - **Updates:** it asks GitHub for a new version when it starts. You can turn that off in the settings.
 - **Covers:** when you use **Find cover**, the name you search for goes to Steam.
 - **YouTube:** when you add a link to a video, ClipShelf reads its title and description from YouTube.
+- **Error reports:** only when you click **Send report** after an error. The report goes to a server run by the developer and contains the error details, the ClipShelf, Windows and .NET versions, what you write about it and whether you can still use ClipShelf. The server also stores a shortened IP address. Error details can contain names of files and folders, but not the path to your Windows user folder. **Report on GitHub** opens GitHub with the same details filled in, and they are public once you submit them.
 
 ### Where ClipShelf keeps its data
 
 - **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments. For recordings without a game, it is in the recordings folder until you sort them.
-- **In `%APPDATA%\ClipShelf`:** your settings, pins and the window's size. If ClipShelf can't read `settings.json`, it keeps a copy as `settings.damaged.json` and asks again.
+- **In `%APPDATA%\ClipShelf`:** your settings, pins and the window's size. If ClipShelf can't read `settings.json`, it keeps a copy as `settings.damaged.json` and asks again. Errors are saved in `errors.log`. It is never sent by itself, and you find it under **Settings > Problems**.
 
 ## Development
 
@@ -144,6 +145,8 @@ dotnet run --project src/ClipShelf.App
 ```
 
 Run the tests with `dotnet test` from the `src` folder.
+
+Debug builds have a **Developer** page in the sidebar. It opens screens that are hard to reach, such as the first start, errors and updates, without touching your settings. It can also send a real test report.
 
 | Project | Purpose |
 |---|---|

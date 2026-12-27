@@ -17,6 +17,10 @@
             <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie" Class="@(IsProjectOpen && IsFromProjects ? Current : null)">@Texts.Projects</MudNavLink>
             <MudNavLink Href="@LibraryLinks.Games" Icon="@Icons.Material.Rounded.SportsEsports" Class="@(IsProjectOpen && !IsFromProjects ? Current : null)">@Texts.Games</MudNavLink>
             <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings" Class="@(LibraryLinks.IsWhatsNew(Navigation.Uri) ? Current : null)">@Texts.Settings</MudNavLink>
+            @if (IsDevelopment)
+            {
+                <MudNavLink Href="/dev" Icon="@Icons.Material.Rounded.Construction">Developer</MudNavLink>
+            }
         </MudNavMenu>
         <QuickAccess />
         <UpdateNotice />
@@ -24,13 +28,19 @@
     </MudDrawer>
     <MudMainContent>
         <main class="shelf-page">
-            @Body
+            <PageErrorBoundary>@Body</PageErrorBoundary>
         </main>
     </MudMainContent>
 </MudLayout>
 
 @code {
     private const string Current = "shelf-nav-current";
+
+#if DEBUG
+    private static bool IsDevelopment => true;
+#else
+    private static bool IsDevelopment => false;
+#endif
 
     private bool IsProjectOpen => LibraryLinks.IsProjectPage(Navigation.Uri);
 

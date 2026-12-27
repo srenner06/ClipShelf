@@ -1,4 +1,5 @@
 using ClipShelf.Core.Clips;
+using ClipShelf.Core.Errors;
 using ClipShelf.Core.Files;
 using ClipShelf.UI.Desktop;
 using MudBlazor;
@@ -12,17 +13,31 @@ public sealed class ErrorNotifier
     private readonly ISnackbar _snackbar;
     private readonly IFolderAccess _folderAccess;
     private readonly TransferQueue _transfers;
+    private readonly ErrorLog _log;
 
-    public ErrorNotifier(ISnackbar snackbar, IFolderAccess folderAccess, TransferQueue transfers)
+    public ErrorNotifier(ISnackbar snackbar, IFolderAccess folderAccess, TransferQueue transfers, ErrorLog log)
     {
         _snackbar = snackbar;
         _folderAccess = folderAccess;
         _transfers = transfers;
+        _log = log;
     }
 
-    public void Show(SortException exception, string? key = null) => Show(exception.Message, exception.IsBlocked, false, key);
+    public void Show(SortException exception, string? key = null)
+    {
+        if (exception.InnerException is not null)
+            _log.Write(exception);
 
-    public void Show(Transfer transfer) => Show(transfer.Error ?? "", transfer.IsBlocked, true, null);
+        Show(exception.Message, exception.IsBlocked, false, key);
+    }
+
+    public void Show(Transfer transfer)
+    {
+        if (transfer.Exception is { } exception)
+            _log.Write(exception);
+
+        Show(transfer.Error ?? "", transfer.IsBlocked, true, null);
+    }
 
     private void Show(string message, bool isBlocked, bool staysOpen, string? key)
     {

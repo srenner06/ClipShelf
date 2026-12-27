@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="BlockingError" xml:space="preserve">
+    <value>Wegen dieses Fehlers kann ich ClipShelf nicht verwenden</value>
+  </data>
   <data name="ChoosePicture" xml:space="preserve">
     <value>Bild auswählen</value>
   </data>
@@ -23,6 +26,12 @@
   </data>
   <data name="CloseWhileMoving" xml:space="preserve">
     <value>ClipShelf verschiebt noch Dateien. Wenn du es jetzt schließt, bleiben die unfertigen, wo sie sind.</value>
+  </data>
+  <data name="CopyDetails" xml:space="preserve">
+    <value>Details kopieren</value>
+  </data>
+  <data name="DetailsCopied" xml:space="preserve">
+    <value>Die Details sind kopiert.</value>
   </data>
   <data name="EditorMissing" xml:space="preserve">
     <value>{0} ist nicht mehr da. Wähle dein Schnittprogramm in den Einstellungen neu aus.</value>
@@ -38,6 +47,24 @@
   </data>
   <data name="RecycleBinRefused" xml:space="preserve">
     <value>Windows kann diese Datei nicht in den Papierkorb legen.</value>
+  </data>
+  <data name="ReportOnGitHub" xml:space="preserve">
+    <value>Auf GitHub melden</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>Der Bericht wurde gesendet. Danke!</value>
+  </data>
+  <data name="SendingReport" xml:space="preserve">
+    <value>Wird gesendet…</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>Bericht senden</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Etwas ist schiefgelaufen</value>
+  </data>
+  <data name="UnexpectedErrorText" xml:space="preserve">
+    <value>Bitte starte ClipShelf neu. Die Details sind auf diesem PC gespeichert. Gesendet wird nur etwas, wenn du es willst. Sie können Namen deiner Dateien und Ordner enthalten. Meldungen auf GitHub sind öffentlich, werden aber am ehesten behoben und beantwortet.</value>
   </data>
   <data name="Videos" xml:space="preserve">
     <value>Videos</value>

@@ -32,6 +32,8 @@ public sealed class Transfer
 
     public string? Error { get; internal set; }
 
+    public Exception? Exception { get; internal set; }
+
     public bool IsBlocked { get; internal set; }
 
     public Task Completion => _completion.Task;

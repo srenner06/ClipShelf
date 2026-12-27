@@ -1,3 +1,4 @@
+using System.Reflection;
 using ClipShelf.App.Desktop;
 using ClipShelf.Core;
 using ClipShelf.Core.Files;
@@ -7,22 +8,29 @@ using ClipShelf.UI;
 using ClipShelf.UI.Desktop;
 using Microsoft.Extensions.DependencyInjection;
 using Velopack;
+#if DEBUG
+using ClipShelf.App.Development;
+using ClipShelf.UI.Development;
+#endif
 
 namespace ClipShelf.App;
 
 internal static class Program
 {
+    public const string DataFolderVariable = "CLIPSHELF_DATA";
+
     [STAThread]
     private static void Main()
     {
         VelopackApp.Build().OnBeforeUninstallFastCallback(_ => DeleteBrowserData()).Run();
 
         ApplicationConfiguration.Initialize();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.SetColorMode(SystemColorMode.Dark);
 
         var services = new ServiceCollection();
         services.AddWindowsFormsBlazorWebView();
-        services.AddClipShelfCore(GetDataFolder());
+        services.AddClipShelfCore(GetDataFolder(), GetReportDsn());
         services.AddClipShelfUI();
         services.AddSingleton<IFolderPicker, WindowsFolderPicker>();
         services.AddSingleton<WebViewMediaSource>();
@@ -35,11 +43,17 @@ internal static class Program
         services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
         services.AddSingleton<IUpdateClient, VelopackUpdateClient>();
+        services.AddSingleton<ErrorDialog>();
+        services.AddSingleton<UnhandledErrors>();
 #if DEBUG
         services.AddBlazorWebViewDeveloperTools();
+        services.AddDevelopmentTools();
+        services.AddSingleton<IAppLauncher, AppLauncher>();
 #endif
 
         using var provider = services.BuildServiceProvider();
+        provider.GetRequiredService<UnhandledErrors>().Watch();
+
         var settings = provider.GetRequiredService<SettingsStore>().Load();
         AppLanguage.Use(settings.Language);
 
@@ -62,8 +76,11 @@ internal static class Program
         }
     }
 
+    private static string? GetReportDsn() =>
+        typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReportDsn")?.Value;
+
     private static string GetDataFolder() =>
-        Environment.GetEnvironmentVariable("CLIPSHELF_DATA") is { Length: > 0 } folder
+        Environment.GetEnvironmentVariable(DataFolderVariable) is { Length: > 0 } folder
             ? folder
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClipShelf");
 }
