@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed: The inbox no longer scrolls by a few pixels while a clip is open
+
 ## 1.2.0
 
 - New: Choose the language right on the setup screen

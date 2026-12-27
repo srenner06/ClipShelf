@@ -276,7 +276,7 @@ html, body {
 .shelf-player-failed {
     display: flex;
     width: 100%;
-    max-height: calc(100vh - 520px);
+    max-height: calc(100vh - 530px);
     aspect-ratio: 16 / 9;
     background: #000;
 }

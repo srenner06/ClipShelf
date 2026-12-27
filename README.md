@@ -2,6 +2,8 @@
 
 A Windows app for organizing game recordings: sort new clips into projects, without breaking the links in your video editor.
 
+Everything stays on your PC: no account, no cloud, no tracking.
+
 ![The inbox with a clip, its marked moments and the projects it can go to](docs/inbox.png)
 
 - **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo.
@@ -119,6 +121,14 @@ Clips you don't need go to the archive, to a folder in the game or to the Recycl
 ### DaVinci Resolve
 
 **Create in DaVinci** copies a command that you paste into the Lua console (Workspace > Console). It creates the project in a folder named after the game and adds the footage. You can choose another video editor in the settings, but this button only works with DaVinci Resolve.
+
+### Privacy
+
+ClipShelf never uploads your recordings and collects no data. It only goes online for these things:
+
+- **Updates:** it asks GitHub for a new version when it starts. You can turn that off in the settings.
+- **Covers:** when you use **Find cover**, the name you search for goes to Steam.
+- **YouTube:** when you add a link to a video, ClipShelf reads its title and description from YouTube.
 
 ### Where ClipShelf keeps its data
 
