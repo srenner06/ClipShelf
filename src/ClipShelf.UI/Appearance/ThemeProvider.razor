@@ -1,0 +1,12 @@
+@implements IDisposable
+@inject ThemeState State
+
+<MudThemeProvider Theme="ClipShelfTheme.Theme" IsDarkMode="State.IsDark" ObserveSystemDarkModeChange="false" />
+
+@code {
+    protected override void OnInitialized() => State.Changed += Update;
+
+    public void Dispose() => State.Changed -= Update;
+
+    private void Update() => InvokeAsync(StateHasChanged);
+}

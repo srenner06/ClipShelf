@@ -1,6 +1,43 @@
+/* MudBlazor sets the scheme once it has loaded. Until then, the browser's own scheme applies. */
+:root {
+    color-scheme: var(--mud-native-html-color-scheme, light dark);
+    --shelf-raised: light-dark(#e4e7ec, #2b303a);
+    --shelf-popup: light-dark(#ffffff, #2b303a);
+    --shelf-popup-shadow: light-dark(rgb(28 31 37 / 20%), rgb(0 0 0 / 45%));
+    --shelf-picture-start: light-dark(#e2e5eb, #2b303a);
+    --shelf-picture-end: light-dark(#d7dbe3, #1c2027);
+    --shelf-on-picture: #f2b45a;
+    --shelf-active-soft: light-dark(#fbe8cf, #46371f);
+    --shelf-ready: light-dark(#1b578f, #8cc4ff);
+    --shelf-ready-soft: light-dark(#dbe9f8, #1f3650);
+    --shelf-done: light-dark(#1b6640, #7fdba8);
+    --shelf-done-soft: light-dark(#d9f0e3, #1d3d2d);
+    --shelf-youtube: light-dark(#d32020, #ff5c5c);
+    --shelf-youtube-hover: light-dark(#a01515, #ff8a8a);
+    --shelf-chart-new: light-dark(#2a78d6, #3987e5);
+    --shelf-chart-unused: light-dark(#7a6fd6, #9085e9);
+}
+
+/* The gap in a field's border doesn't always match the screen's pixels, so the label covers the line itself. */
+.mud-input-label-outlined {
+    background-color: var(--shelf-behind-field, var(--mud-palette-background));
+}
+
+.mud-dialog,
+.shelf-panel,
+.shelf-player,
+.shelf-settings section,
+.shelf-sort {
+    --shelf-behind-field: var(--mud-palette-surface);
+}
+
+.shelf-videos li {
+    --shelf-behind-field: var(--mud-palette-background);
+}
+
 html, body {
     margin: 0;
-    background: #15171b;
+    background: light-dark(#f4f5f7, #15171b);
 }
 
 .shelf-nav {
@@ -225,7 +262,6 @@ html, body {
     height: 16px;
     margin: 0;
     accent-color: var(--mud-palette-primary);
-    color-scheme: dark;
     cursor: pointer;
 }
 
@@ -320,6 +356,7 @@ html, body {
 }
 
 .shelf-player-failed {
+    background: light-dark(#e4e7ec, #000);
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -506,8 +543,8 @@ html, body {
     padding: 4px;
     border: 1px solid var(--mud-palette-lines-inputs);
     border-radius: var(--mud-default-borderradius);
-    background: #2b303a;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+    background: var(--shelf-popup);
+    box-shadow: 0 8px 24px var(--shelf-popup-shadow);
     list-style: none;
 }
 
@@ -611,7 +648,7 @@ html, body {
     margin: auto 8px 8px;
     padding: 10px 12px;
     border-radius: var(--mud-default-borderradius);
-    background: #46371f;
+    background: var(--shelf-active-soft);
     color: var(--mud-palette-primary);
     font-size: 0.85rem;
 }
@@ -677,13 +714,13 @@ html, body {
 }
 
 .shelf-change-new {
-    background: #46371f;
+    background: var(--shelf-active-soft);
     color: var(--mud-palette-primary);
 }
 
 .shelf-change-fixed {
-    background: #21392f;
-    color: #7fd1a4;
+    background: var(--shelf-done-soft);
+    color: var(--shelf-done);
 }
 
 .shelf-transfers {
@@ -798,7 +835,7 @@ html, body {
     padding: 5px;
     border-radius: 50%;
     background: rgb(0 0 0 / 65%);
-    color: var(--mud-palette-primary);
+    color: var(--shelf-on-picture);
     pointer-events: none;
 }
 
@@ -843,7 +880,7 @@ html, body {
     align-items: center;
     justify-content: center;
     border-radius: var(--mud-default-borderradius);
-    background: linear-gradient(160deg, #2b303a, #1c2027);
+    background: linear-gradient(160deg, var(--shelf-picture-start), var(--shelf-picture-end));
     color: var(--mud-palette-text-secondary);
     font-weight: 700;
 }
@@ -987,7 +1024,7 @@ html, body {
 }
 
 .shelf-youtube .mud-icon-root {
-    color: #ff5c5c;
+    color: var(--shelf-youtube);
 }
 
 button.shelf-youtube:hover,
@@ -997,7 +1034,7 @@ button.shelf-youtube:focus-visible {
 
 button.shelf-youtube:hover .mud-icon-root,
 button.shelf-youtube:focus-visible .mud-icon-root {
-    color: #ff8a8a;
+    color: var(--shelf-youtube-hover);
 }
 
 .shelf-no-youtube {
@@ -1107,7 +1144,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-filter span {
     margin-left: 5px;
-    opacity: 0.7;
+    font-weight: 400;
 }
 
 .shelf-filter:hover {
@@ -1138,7 +1175,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     flex-shrink: 0;
     padding: 2px 8px;
     border-radius: 999px;
-    background: #2b303a;
+    background: var(--shelf-raised);
     color: var(--mud-palette-text-secondary);
     font-size: 0.75rem;
     font-weight: 600;
@@ -1146,18 +1183,18 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 }
 
 .shelf-status-active {
-    background: #46371f;
+    background: var(--shelf-active-soft);
     color: var(--mud-palette-primary);
 }
 
 .shelf-status-ready {
-    background: #1f3650;
-    color: #8cc4ff;
+    background: var(--shelf-ready-soft);
+    color: var(--shelf-ready);
 }
 
 .shelf-status-done {
-    background: #1d3d2d;
-    color: #7fdba8;
+    background: var(--shelf-done-soft);
+    color: var(--shelf-done);
 }
 
 .shelf-problem {
@@ -1367,7 +1404,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     width: 100%;
     margin-bottom: 6px;
     border-radius: var(--mud-default-borderradius);
-    background: #2b303a;
+    background: var(--shelf-raised);
     aspect-ratio: 2 / 3;
     object-fit: cover;
 }
@@ -1454,7 +1491,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 }
 
 .shelf-upload-header h3 .mud-icon-root {
-    color: #ff5c5c;
+    color: var(--shelf-youtube);
 }
 
 .shelf-upload-title {
@@ -1620,6 +1657,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    margin-left: -14px;
 }
 
 .shelf-setup {
@@ -1627,8 +1665,13 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     margin: 0 auto;
 }
 
-.shelf-setup-language {
-    flex: 0 0 190px;
+.shelf-setup-choices {
+    display: flex;
+    gap: 12px;
+}
+
+.shelf-setup-choices > * {
+    width: 170px;
 }
 
 .shelf-settings .shelf-setup-title {
@@ -1683,8 +1726,8 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-option {
     align-self: flex-start;
-    width: calc(100% - 42px);
-    margin: 0 0 8px 42px;
+    width: calc(100% - 48px);
+    margin: 0 0 8px 48px;
 }
 
 .shelf-option .mud-input-control {
@@ -1693,6 +1736,10 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-settings .shelf-option p {
     margin: 6px 0;
+}
+
+.shelf-settings .shelf-option > p:only-child {
+    margin-top: -8px;
 }
 
 .shelf-folder {
@@ -1706,10 +1753,15 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     flex-shrink: 0;
 }
 
-.shelf-names {
+.shelf-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 4px 16px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px 16px;
+    margin-top: 16px;
+}
+
+.shelf-settings .shelf-fields + p {
+    margin: 12px 0 0;
 }
 
 .shelf-space-summary {
@@ -1755,7 +1807,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 }
 
 .shelf-space-new {
-    background: #3987e5;
+    background: var(--shelf-chart-new);
 }
 
 .shelf-space-footage {
@@ -1767,7 +1819,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 }
 
 .shelf-space-unused {
-    background: #9085e9;
+    background: var(--shelf-chart-unused);
 }
 
 .shelf-space-other {

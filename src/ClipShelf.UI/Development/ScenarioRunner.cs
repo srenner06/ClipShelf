@@ -1,14 +1,17 @@
 using ClipShelf.Core.Settings;
+using ClipShelf.UI.Appearance;
 
 namespace ClipShelf.UI.Development;
 
 internal sealed class ScenarioRunner
 {
     private readonly IAppLauncher _launcher;
+    private readonly ThemeState _theme;
 
-    public ScenarioRunner(IAppLauncher launcher)
+    public ScenarioRunner(IAppLauncher launcher, ThemeState theme)
     {
         _launcher = launcher;
+        _theme = theme;
     }
 
     public async Task RunAsync(Scenario scenario)
@@ -26,10 +29,10 @@ internal sealed class ScenarioRunner
         }
     }
 
-    private static void Prepare(Scenario scenario, string dataFolder)
+    private void Prepare(Scenario scenario, string dataFolder)
     {
         var libraryFolder = Path.Combine(dataFolder, "Recordings");
-        var settings = new ClipShelfSettings { LibraryFolder = libraryFolder, Language = AppLanguage.Current };
+        var settings = new ClipShelfSettings { LibraryFolder = libraryFolder, Language = AppLanguage.Current, Theme = _theme.Theme };
 
         switch (scenario)
         {

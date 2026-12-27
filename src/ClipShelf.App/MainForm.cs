@@ -2,8 +2,11 @@ using ClipShelf.App.Desktop;
 using ClipShelf.Core.Files;
 using ClipShelf.Core.Settings;
 using ClipShelf.UI;
+using ClipShelf.UI.Appearance;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 
 namespace ClipShelf.App;
 
@@ -16,12 +19,15 @@ internal sealed class MainForm : Form
 
     private readonly TransferQueue _transfers;
     private readonly WindowStore _windowStore;
+    private readonly ThemeState _theme;
+    private readonly BlazorWebView _webView;
     private bool _isMaximized;
 
     public MainForm(IServiceProvider services)
     {
         _transfers = services.GetRequiredService<TransferQueue>();
         _windowStore = services.GetRequiredService<WindowStore>();
+        _theme = services.GetRequiredService<ThemeState>();
 
         SuspendLayout();
 
@@ -32,25 +38,46 @@ internal sealed class MainForm : Form
         ClientSize = new Size(1280, 800);
         MinimumSize = new Size(900, 600);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(0x15, 0x17, 0x1B);
 
-        var webView = new BlazorWebView
+        _webView = new BlazorWebView
         {
             Dock = DockStyle.Fill,
             HostPage = Path.Combine("wwwroot", "index.html"),
             Services = services,
         };
 
-        webView.WebView.DefaultBackgroundColor = BackColor;
-
         // WebView2 only applies folder mappings to pages loaded afterwards.
-        webView.BlazorWebViewInitialized += (_, e) =>
+        _webView.BlazorWebViewInitialized += (_, e) =>
+        {
             services.GetRequiredService<WebViewMediaSource>().Attach(e.WebView.CoreWebView2);
+            ShowTheme();
+        };
 
-        webView.RootComponents.Add<Routes>("#app");
-        Controls.Add(webView);
+        _webView.RootComponents.Add<Routes>("#app");
+        Controls.Add(_webView);
+
+        ShowTheme();
+        _theme.Changed += OnThemeChanged;
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         ResumeLayout(performLayout: true);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _theme.Changed -= OnThemeChanged;
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        TitleBar.SetDark(Handle, _theme.IsDark);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -98,6 +125,30 @@ internal sealed class MainForm : Form
         }
 
         Application.Exit();
+    }
+
+    private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.General)
+            _theme.Refresh();
+    }
+
+    // SetColorMode processes waiting window messages, so it can't run inside an event of the page.
+    private void OnThemeChanged() => BeginInvoke(() =>
+    {
+        Application.SetColorMode(_theme.IsDark ? SystemColorMode.Dark : SystemColorMode.Classic);
+        ShowTheme();
+    });
+
+    private void ShowTheme()
+    {
+        BackColor = ColorTranslator.FromHtml(_theme.Background);
+        _webView.WebView.DefaultBackgroundColor = BackColor;
+        if (_webView.WebView.CoreWebView2 is { } browser)
+            browser.Profile.PreferredColorScheme = _theme.IsDark ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light;
+
+        if (IsHandleCreated)
+            TitleBar.SetDark(Handle, _theme.IsDark);
     }
 
     private Rectangle GetNormalBounds()

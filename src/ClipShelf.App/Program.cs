@@ -5,6 +5,7 @@ using ClipShelf.Core.Files;
 using ClipShelf.Core.Settings;
 using ClipShelf.Core.Updates;
 using ClipShelf.UI;
+using ClipShelf.UI.Appearance;
 using ClipShelf.UI.Desktop;
 using Microsoft.Extensions.DependencyInjection;
 using Velopack;
@@ -26,7 +27,6 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-        Application.SetColorMode(SystemColorMode.Dark);
 
         var services = new ServiceCollection();
         services.AddWindowsFormsBlazorWebView();
@@ -41,6 +41,7 @@ internal static class Program
         services.AddSingleton<IDesktop, WindowsDesktop>();
         services.AddSingleton<IVideoInfo, WindowsVideoInfo>();
         services.AddSingleton<IFolderAccess, WindowsFolderAccess>();
+        services.AddSingleton<ISystemTheme, WindowsTheme>();
         services.AddSingleton<IRecycleBin, WindowsRecycleBin>();
         services.AddSingleton<IUpdateClient, VelopackUpdateClient>();
         services.AddSingleton<ErrorDialog>();
@@ -56,6 +57,10 @@ internal static class Program
 
         var settings = provider.GetRequiredService<SettingsStore>().Load();
         AppLanguage.Use(settings.Language);
+
+        var theme = provider.GetRequiredService<ThemeState>();
+        theme.Use(settings.Theme);
+        Application.SetColorMode(theme.IsDark ? SystemColorMode.Dark : SystemColorMode.Classic);
 
         _ = Task.Run(() => FileMover.DeleteLeftovers(settings));
         if (settings.ChecksForUpdates)

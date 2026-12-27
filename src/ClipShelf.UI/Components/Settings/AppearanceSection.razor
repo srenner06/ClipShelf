@@ -1,0 +1,13 @@
+<section>
+    <h2>@Texts.AppearanceTitle</h2>
+    <div class="shelf-fields">
+        <ThemeSelect Value="@Value.Theme" ValueChanged="theme => ValueChanged.InvokeAsync(Value with { Theme = theme })" />
+        <LanguageSelect Value="@Value.Language" ValueChanged="language => ValueChanged.InvokeAsync(Value with { Language = language })" />
+    </div>
+    <p>@Texts.LanguageText</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+}

@@ -3,6 +3,7 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@inject ThemeState Theme
 
 <PageHeader Title="@Texts.Settings" Subtitle="@Texts.SettingsSubtitle" />
 
@@ -10,16 +11,11 @@
     <div class="shelf-settings-columns">
         <div>
             <LibrarySection @bind-Value="_settings" />
-            <ArchiveSection @bind-Value="_settings" />
-            <UnusedClipsSection @bind-Value="_settings" />
-        </div>
-        <div>
-            <EditorSection @bind-Value="_settings" />
 
             <section>
                 <h2>@Texts.FolderNames</h2>
                 <p>@Texts.FolderNamesText</p>
-                <div class="shelf-names">
+                <div class="shelf-fields">
                     <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="@Texts.NewRecordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
                     <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="@Texts.Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
                     <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="@Texts.FootageInProject" Variant="Variant.Outlined" Margin="Margin.Dense" />
@@ -34,7 +30,12 @@
                 }
             </section>
 
-            <LanguageSection @bind-Value="_settings" />
+            <ArchiveSection @bind-Value="_settings" />
+            <UnusedClipsSection @bind-Value="_settings" />
+        </div>
+        <div>
+            <EditorSection @bind-Value="_settings" />
+            <AppearanceSection @bind-Value="_settings" />
             <UpdateSection @bind-Value="_settings" />
             <ProblemsSection />
         </div>
@@ -91,6 +92,7 @@
             _settings = settings;
             Snackbar.Add(Texts.SettingsSaved, Severity.Success);
 
+            Theme.Use(settings.Theme);
             if (isLanguageNew)
                 AppLanguage.Use(settings.Language);
 

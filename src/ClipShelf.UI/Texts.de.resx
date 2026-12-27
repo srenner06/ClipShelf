@@ -42,6 +42,9 @@
   <data name="AlsoIn" xml:space="preserve">
     <value>Auch in {0}</value>
   </data>
+  <data name="AppearanceTitle" xml:space="preserve">
+    <value>Darstellung und Sprache</value>
+  </data>
   <data name="Archive" xml:space="preserve">
     <value>Archiv</value>
   </data>
@@ -1082,6 +1085,15 @@
   </data>
   <data name="Tags" xml:space="preserve">
     <value>Tags</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Hell</value>
   </data>
   <data name="TheyGoTo" xml:space="preserve">
     <value>Kommen in: {0}</value>

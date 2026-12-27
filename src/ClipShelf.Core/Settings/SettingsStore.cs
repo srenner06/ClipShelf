@@ -25,7 +25,7 @@ public sealed class SettingsStore
         lock (_fileLock)
         {
             if (!File.Exists(_settingsPath))
-                return new ClipShelfSettings();
+                return ClipShelfSettings.FirstStart;
 
             try
             {
@@ -37,7 +37,7 @@ public sealed class SettingsStore
             }
 
             File.Move(_settingsPath, _damagedPath, overwrite: true);
-            return new ClipShelfSettings();
+            return ClipShelfSettings.FirstStart;
         }
     }
 

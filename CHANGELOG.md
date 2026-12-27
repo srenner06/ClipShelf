@@ -2,6 +2,7 @@
 
 ## 1.3.0
 
+- New: Light theme. Choose light, dark or the same as Windows in the settings or on the setup screen
 - New: If something goes wrong, ClipShelf keeps running and saves the details on your PC
 - New: You decide whether to ignore an error, report it on GitHub or send a report without an account
 - Fixed: Long game names no longer push project cards out of line

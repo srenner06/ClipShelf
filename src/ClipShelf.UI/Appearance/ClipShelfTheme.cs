@@ -1,18 +1,40 @@
 using MudBlazor;
 
-namespace ClipShelf.UI;
+namespace ClipShelf.UI.Appearance;
 
 internal static class ClipShelfTheme
 {
+    public const string LightBackground = "#F4F5F7";
+    public const string DarkBackground = "#15171B";
+
     private static readonly string[] Fonts = ["Segoe UI Variable Text", "Segoe UI", "system-ui", "sans-serif"];
 
     public static MudTheme Theme { get; } = new()
     {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#9A5200",
+            PrimaryContrastText = "#FFFFFF",
+            Background = LightBackground,
+            Surface = "#FFFFFF",
+            DrawerBackground = "#EAECF0",
+            DrawerText = "#474D59",
+            DrawerIcon = "#474D59",
+            TextPrimary = "#1C1F25",
+            TextSecondary = "#565D6A",
+            LinesDefault = "#D8DBE1",
+            LinesInputs = "#878E9B",
+            Divider = "#D8DBE1",
+            Error = "#C22F2F",
+            Success = "#1F7A4A",
+            Warning = "#A65300",
+            Info = "#1F65AD",
+        },
         PaletteDark = new PaletteDark
         {
             Primary = "#F2B45A",
             PrimaryContrastText = "#1B1712",
-            Background = "#15171B",
+            Background = DarkBackground,
             Surface = "#1E2127",
             DrawerBackground = "#1A1C21",
             DrawerText = "#B4B9C3",

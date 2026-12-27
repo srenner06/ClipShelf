@@ -18,13 +18,22 @@ public sealed class SettingsStoreTests : IDisposable
 
         Assert.Null(settings.LibraryFolder);
         Assert.Equal("Raw", settings.InboxFolderName);
+        Assert.Equal(AppTheme.System, settings.Theme);
+    }
+
+    [Fact]
+    public void Stays_dark_with_settings_from_before_there_were_themes()
+    {
+        File.WriteAllText(Path.Combine(_data.Path, "settings.json"), """{ "InboxFolderName": "Raw" }""");
+
+        Assert.Equal(AppTheme.Dark, new SettingsStore(_data.Path).Load().Theme);
     }
 
     [Fact]
     public void Saves_and_overwrites_settings()
     {
         var folder = Path.Combine(_data.Path, "not", "created", "yet");
-        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", InboxFolderName = "New", UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup", VideoEditorPath = @"D:\Editor\Editor.exe", LibrarySort = LibrarySort.Name };
+        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", InboxFolderName = "New", UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup", VideoEditorPath = @"D:\Editor\Editor.exe", LibrarySort = LibrarySort.Name, Theme = AppTheme.Light };
 
         new SettingsStore(folder).Save(new ClipShelfSettings { LibraryFolder = "old" });
         new SettingsStore(folder).Save(expected);
@@ -42,7 +51,7 @@ public sealed class SettingsStoreTests : IDisposable
         File.WriteAllText(Path.Combine(_data.Path, "settings.json"), json);
         var store = new SettingsStore(_data.Path);
 
-        Assert.Equal(new ClipShelfSettings(), store.Load());
+        Assert.Equal(ClipShelfSettings.FirstStart, store.Load());
         Assert.Equal(json, File.ReadAllText(store.DamagedCopyPath!));
 
         store.Save(new ClipShelfSettings());
@@ -54,7 +63,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var store = new SettingsStore(_data.Path);
 
-        Assert.Equal(new ClipShelfSettings(), store.Load());
+        Assert.Equal(ClipShelfSettings.FirstStart, store.Load());
         Assert.Null(store.DamagedCopyPath);
     }
 

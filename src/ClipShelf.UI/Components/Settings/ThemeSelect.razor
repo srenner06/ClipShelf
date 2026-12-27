@@ -1,0 +1,18 @@
+<MudSelect T="AppTheme" Value="Value" ValueChanged="ValueChanged" ToStringFunc="GetName" Label="@Texts.Theme" Variant="Variant.Outlined" Margin="Margin.Dense">
+    @foreach (var theme in Enum.GetValues<AppTheme>())
+    {
+        <MudSelectItem T="AppTheme" @key="theme" Value="theme" />
+    }
+</MudSelect>
+
+@code {
+    [Parameter, EditorRequired] public AppTheme Value { get; set; }
+    [Parameter] public EventCallback<AppTheme> ValueChanged { get; set; }
+
+    private static string GetName(AppTheme theme) => theme switch
+    {
+        AppTheme.Light => Texts.ThemeLight,
+        AppTheme.Dark => Texts.ThemeDark,
+        _ => Texts.SameAsWindows,
+    };
+}

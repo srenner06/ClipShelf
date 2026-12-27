@@ -4,9 +4,11 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@inject ThemeState Theme
 
 <PageHeader Title="@Texts.Welcome" Subtitle="@Texts.WelcomeSubtitle">
-    <div class="shelf-setup-language">
+    <div class="shelf-setup-choices">
+        <ThemeSelect Value="_settings.Theme" ValueChanged="ChangeTheme" />
         <LanguageSelect Value="@_settings.Language" ValueChanged="ChangeLanguageAsync" />
     </div>
 </PageHeader>
@@ -78,6 +80,12 @@
     };
 
     protected override void OnInitialized() => _settings = SettingsStore.Load();
+
+    private void ChangeTheme(AppTheme theme)
+    {
+        _settings = _settings with { Theme = theme };
+        Theme.Use(theme);
+    }
 
     private Task ChangeLanguageAsync(string? language)
     {

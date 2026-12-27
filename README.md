@@ -28,6 +28,8 @@ ClipShelf looks for updates when it starts and installs them when you say so. Yo
 
 To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed apps in Windows. Your recordings, projects and settings stay.
 
+**Themes:** Light, dark or the same as Windows. You can choose on the setup screen or later in the settings.
+
 **Languages:** ClipShelf is available in English and German. It starts in your Windows language, and you can choose another one on the setup screen or later in the settings.
 
 ## Pictures

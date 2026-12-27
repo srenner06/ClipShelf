@@ -7,9 +7,14 @@ namespace ClipShelf.Core.Settings;
 
 public sealed record ClipShelfSettings
 {
+    public static ClipShelfSettings FirstStart { get; } = new() { Theme = AppTheme.System };
+
     public string? LibraryFolder { get; init; }
 
     public string? Language { get; init; }
+
+    // Settings saved before 1.3.0 have no theme, and those users only know ClipShelf in dark.
+    public AppTheme Theme { get; init; } = AppTheme.Dark;
 
     public string InboxFolderName { get; init; } = "Raw";
 
