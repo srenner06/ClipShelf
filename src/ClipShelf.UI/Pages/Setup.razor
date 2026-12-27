@@ -5,14 +5,19 @@
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
-<PageHeader Title="@Texts.Welcome" Subtitle="@Texts.WelcomeSubtitle" />
+<PageHeader Title="@Texts.Welcome" Subtitle="@Texts.WelcomeSubtitle">
+    <div class="shelf-setup-language">
+        <LanguageSelect Value="@_settings.Language" ValueChanged="ChangeLanguageAsync" />
+    </div>
+</PageHeader>
 
 @if (SettingsStore.DamagedCopyPath is { } damagedPath)
 {
     <HomeWarning Title="@Texts.SettingsDamaged" Text="@(Texts.SettingsDamagedText.With(damagedPath))" />
 }
 
-<form class="shelf-settings" @onsubmit="Finish">
+<form @key="AppLanguage.Current" class="shelf-settings" @onsubmit="Finish">
+    <PageLanguage />
     <h2 class="shelf-setup-title">@Texts.Required</h2>
     <LibrarySection Value="_settings" ValueChanged="ChangeLibraryAsync">
         @if (_settings.LibraryFolder is not null)
@@ -73,6 +78,12 @@
     };
 
     protected override void OnInitialized() => _settings = SettingsStore.Load();
+
+    private Task ChangeLanguageAsync(string? language)
+    {
+        AppLanguage.Use(language);
+        return ChangeLibraryAsync(_settings with { Language = language });
+    }
 
     private async Task ChangeLibraryAsync(ClipShelfSettings settings)
     {

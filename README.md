@@ -5,6 +5,7 @@ A Windows app for organizing game recordings: sort new clips into projects, with
 ![The inbox with a clip, its marked moments and the projects it can go to](docs/inbox.png)
 
 - **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo.
+- **Works with plain OBS:** no script needed. If a file name contains the game, ClipShelf fills it in.
 - **Projects:** see what is still to do, as a list or as a board by status.
 - **DaVinci Resolve:** create a project with its footage and frame rate. This also works in the free edition.
 - **Covers:** find a picture for a game on Steam, or use your own.
@@ -25,14 +26,14 @@ ClipShelf looks for updates when it starts and installs them when you say so. Yo
 
 To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed apps in Windows. Your recordings, projects and settings stay.
 
-**Languages:** ClipShelf is available in English and German. It follows your Windows language, and you can change it in the settings.
+**Languages:** ClipShelf is available in English and German. It starts in your Windows language, and you can choose another one on the setup screen or later in the settings.
 
 ## Pictures
 
 | | |
 |---|---|
 | ![Home page with clips to sort, projects to edit and videos to upload](docs/home.png) | ![Board with projects by status](docs/board.png) |
-| ![Project page with videos, footage, tags and notes](docs/project.png) | |
+| ![Project page with videos, footage, tags and notes](docs/project.png) | ![Storage page with the space each game uses](docs/storage.png) |
 
 ## How it works
 
@@ -141,6 +142,8 @@ Run the tests with `dotnet test` from the `src` folder.
 | `ClipShelf.UI` | The interface: Blazor components, no Windows-specific code |
 | `ClipShelf.App` | The Windows window that hosts the interface |
 
+Inside each project, files are grouped into folders by topic, and the tests use the same folders as `ClipShelf.Core`.
+
 ### Adding a language
 
 1. Copy each `Texts.resx` in `ClipShelf.Core`, `ClipShelf.UI` and `ClipShelf.App` to `Texts.<language>.resx`, for example `Texts.fr.resx`, and translate the values.
@@ -154,8 +157,8 @@ A test then checks that no text or placeholder is missing.
 2. Push a tag with the same version:
 
 ```powershell
-git tag v0.9.1 -m "ClipShelf 0.9.1"
-git push origin v0.9.1
+git tag v1.2.0 -m "ClipShelf 1.2.0"
+git push origin v1.2.0
 ```
 
 GitHub then tests, builds and publishes the release. The version comes from the tag, so there is nothing else to change. Without a changelog entry, the release stops before anything is published.

@@ -1573,6 +1573,10 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     margin: 0 auto;
 }
 
+.shelf-setup-language {
+    flex: 0 0 190px;
+}
+
 .shelf-settings .shelf-setup-title {
     margin: 28px 0 10px;
     font-size: 1.05rem;

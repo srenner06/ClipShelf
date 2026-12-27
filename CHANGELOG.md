@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- New: Choose the language right on the setup screen
+
 ## 1.1.0
 
 - New: ClipShelf works without an OBS script. Recordings without a game appear in the inbox, and you choose the game when you sort them
