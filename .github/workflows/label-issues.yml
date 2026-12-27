@@ -1,0 +1,25 @@
+name: Label issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  blocking:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label issues that keep someone from using ClipShelf
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          answer=$(tr -d '\r' <<< "$ISSUE_BODY" | grep -F -A 2 '### Can you still use ClipShelf?' | tail -n 1 || true)
+          if grep -qiE '^[[:space:]]*(no|nein)([^[:alpha:]]|$)' <<< "$answer"; then
+            gh label create blocking --color B60205 --description "Keeps someone from using ClipShelf" --force
+            gh issue edit "$ISSUE_NUMBER" --add-label blocking
+          fi

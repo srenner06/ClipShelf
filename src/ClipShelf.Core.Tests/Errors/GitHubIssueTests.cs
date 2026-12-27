@@ -12,6 +12,7 @@ public sealed class GitHubIssueTests
         Assert.StartsWith("https://github.com/srenner06/ClipShelf/issues/new?template=bug.yml&", link.AbsoluteUri);
         Assert.Equal("IOException: Größe & Name #1", GetValue(link, "title"));
         Assert.Equal("Sorting a clip", GetValue(link, "what-happened"));
+        Assert.Equal("Yes", GetValue(link, "still-usable"));
         Assert.Equal("1.3.0", GetValue(link, "version"));
         Assert.Equal("line 1\nline 2", GetValue(link, "error-details"));
     }
@@ -28,7 +29,8 @@ public sealed class GitHubIssueTests
         Assert.Contains("Some.Method1()", shortened);
         Assert.DoesNotContain("Some.Method500()", shortened);
         Assert.Contains("errors.log", shortened);
-        Assert.Equal("Comment\n\nI can't use ClipShelf because of this error.", GetValue(link, "what-happened"));
+        Assert.Equal("Comment", GetValue(link, "what-happened"));
+        Assert.Equal("No", GetValue(link, "still-usable"));
     }
 
     [Fact]

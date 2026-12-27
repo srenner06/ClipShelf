@@ -10,6 +10,11 @@ body:
     validations:
       required: true
   - type: input
+    id: still-usable
+    attributes:
+      label: Can you still use ClipShelf?
+      description: Yes or no
+  - type: input
     id: version
     attributes:
       label: ClipShelf version

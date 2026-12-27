@@ -10,7 +10,6 @@ public static class GitHubIssue
     private const string NewIssueUrl = "https://github.com/srenner06/ClipShelf/issues/new";
     private const int MaxTitleLength = 120;
     private const int MaxCommentLength = 300;
-    private const string BlockingNote = "I can't use ClipShelf because of this error.";
     private const string ShortenedNote = "(shortened, the rest is in errors.log)";
 
     public static Uri CreateBugLink(string version) => CreateLink("bug.yml", ("version", version));
@@ -31,7 +30,8 @@ public static class GitHubIssue
         CreateLink(
             "bug.yml",
             ("title", Shorten(report.Title, MaxTitleLength)),
-            ("what-happened", feedback.IsBlocking ? $"{comment}\n\n{BlockingNote}".Trim() : comment),
+            ("what-happened", comment),
+            ("still-usable", feedback.IsBlocking ? "No" : "Yes"),
             ("version", report.Version),
             ("error-details", string.Join('\n', details)));
 
