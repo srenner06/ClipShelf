@@ -15,6 +15,9 @@
 	<ItemGroup>
 		<ProjectReference Include="..\ClipShelf.Core\ClipShelf.Core.csproj" />
 	</ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
+		<EmbeddedResource Include="Development\SampleVideos\*.mp4" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
 	<ItemGroup Condition="'$(Configuration)' != 'Debug'">
 		<Compile Remove="Development\**" />
 		<Content Remove="Development\**" />

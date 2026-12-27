@@ -1,8 +1,9 @@
 @inject IMediaSource MediaSource
 @inject IDesktop Desktop
 @inject ErrorNotifier Errors
+@inject IJSRuntime JS
 
-<section class="shelf-player" aria-label="@Texts.Preview">
+<section class="shelf-player" tabindex="-1" aria-label="@Texts.Preview">
     @if (_failed)
     {
         <div class="shelf-player-failed">
@@ -13,16 +14,17 @@
     }
     else
     {
-        <video @key="_url" src="@_url" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
+        <video @key="_url" @ref="_video" @onloadedmetadata="ReadLengthAsync" src="@_url" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
     }
+
+    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" Class="shelf-player-close" title="@Texts.ClosePreview" aria-label="@Texts.ClosePreview" data-shortcut="escape" />
 
     <div class="shelf-player-bar">
         <div class="shelf-player-info">
             <div class="shelf-file" title="@Recording.FullPath">@Recording.FileName</div>
-            <div class="shelf-subtitle">@Format.GameName(Recording.Game) · @Recording.RecordedAt.ToString("g") · @Format.FileSize(Recording.SizeInBytes)</div>
+            <div class="shelf-subtitle">@Format.GameName(Recording.Game) · @Recording.RecordedAt.ToString("g")@(_length is { } length ? $" · {Format.Time(length)}" : "") · @Format.FileSize(Recording.SizeInBytes)</div>
         </div>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">@Texts.OpenInPlayer</MudButton>
-        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="@Texts.ClosePreview" />
     </div>
 
     @if (GameFolder is not null && !_failed)
@@ -32,6 +34,8 @@
 </section>
 
 @code {
+    private ElementReference _video;
+    private TimeSpan? _length;
     private string? _url;
     private bool _failed;
     private bool _startsPlaying;
@@ -50,6 +54,19 @@
         _startsPlaying = AutoPlay && _url is null;
         _url = url;
         _failed = false;
+        _length = null;
+    }
+
+    private async Task ReadLengthAsync()
+    {
+        try
+        {
+            _length = await JS.InvokeAsync<double?>("clipShelf.getLength", _video) is { } seconds ? TimeSpan.FromSeconds(seconds) : null;
+        }
+        catch (JSException)
+        {
+            _length = null;
+        }
     }
 
     private void Open() => Errors.Try(() => Desktop.OpenWithDefaultApp(Recording.FullPath));

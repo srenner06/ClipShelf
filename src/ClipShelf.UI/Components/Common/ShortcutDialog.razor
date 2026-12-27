@@ -1,0 +1,34 @@
+<MudDialog ContentClass="shelf-shortcuts">
+    <DialogContent>
+        <h3>@Texts.ShortcutsEverywhere</h3>
+        <dl>
+            <div><dt><kbd>@Texts.KeyCtrl</kbd> <kbd>1</kbd> – <kbd>5</kbd></dt><dd>@Texts.OpenPageKeys</dd></div>
+            <div><dt><kbd>@Texts.KeyCtrl</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>@Texts.ZoomKeys</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>@Texts.ShowShortcuts</dd></div>
+        </dl>
+        <h3>@Texts.ShortcutsForOpenVideo</h3>
+        <dl>
+            <div><dt><kbd>@Texts.KeySpace</kbd></dt><dd>@Texts.PlayOrPause</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>@Texts.SeekKeys</dd></div>
+            <div><dt><kbd>M</kbd></dt><dd>@Texts.MarkThisMoment</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>@Texts.ClosePreview</dd></div>
+        </dl>
+        <h3>@Texts.Inbox</h3>
+        <dl>
+            <div><dt><kbd>↓</kbd> <kbd>↑</kbd></dt><dd>@Texts.NextOrPreviousClip</dd></div>
+            <div><dt><kbd>X</kbd></dt><dd>@Texts.SelectThisClip</dd></div>
+            <div><dt><kbd>@Texts.KeyShift</kbd> @Texts.KeyClick</dt><dd>@Texts.SelectRange</dd></div>
+            <div><dt><kbd>P</kbd></dt><dd>@Texts.TypeProjectName</dd></div>
+            <div><dt><kbd>G</kbd></dt><dd>@Texts.TypeGameName</dd></div>
+            <div><dt><kbd>U</kbd></dt><dd>@Texts.NotUsingIt</dd></div>
+            <div><dt><kbd>@Texts.KeyCtrl</kbd> <kbd>Z</kbd></dt><dd>@Texts.Undo</dd></div>
+        </dl>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Close()">@Texts.Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+}

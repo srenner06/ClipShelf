@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject LibraryView View
 @inject NavigationManager Navigation
+@inject IDialogService Dialogs
 
 <ThemeProvider />
 <MudPopoverProvider />
@@ -10,7 +11,10 @@
 
 <MudLayout>
     <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="0" Class="shelf-nav">
-        <div class="shelf-brand">ClipShelf</div>
+        <div class="shelf-brand">
+            ClipShelf
+            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Keyboard" OnClick="ShowShortcutsAsync" title="@Texts.KeyboardShortcuts" aria-label="@Texts.KeyboardShortcuts" data-shortcut="?" />
+        </div>
         <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">@Texts.Home</MudNavLink>
             <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">@Texts.Inbox</MudNavLink>
@@ -46,4 +50,7 @@
     private bool IsProjectOpen => LibraryLinks.IsProjectPage(Navigation.Uri);
 
     private bool IsFromProjects => View.LastPage is LibraryLinks.Projects or LibraryLinks.Board;
+
+    private Task ShowShortcutsAsync() =>
+        Dialogs.ShowAsync<ShortcutDialog>(Texts.KeyboardShortcuts, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true, CloseOnEscapeKey = true });
 }

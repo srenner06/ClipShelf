@@ -510,6 +510,9 @@
   <data name="LastUsed" xml:space="preserve">
     <value>Zuletzt verwendet</value>
   </data>
+  <data name="Length" xml:space="preserve">
+    <value>Länge</value>
+  </data>
   <data name="LibraryNotOpened" xml:space="preserve">
     <value>Dein Aufnahmeordner kann nicht geöffnet werden</value>
   </data>
@@ -753,6 +756,9 @@
   <data name="OpenOnYouTube" xml:space="preserve">
     <value>Auf YouTube öffnen</value>
   </data>
+  <data name="OpenPageKeys" xml:space="preserve">
+    <value>Eine Seite aus dem Menü öffnen</value>
+  </data>
   <data name="OpenSettings" xml:space="preserve">
     <value>Einstellungen öffnen</value>
   </data>
@@ -930,6 +936,9 @@
   <data name="SearchProjects" xml:space="preserve">
     <value>Projekte, Spiele oder Tags suchen</value>
   </data>
+  <data name="SeekKeys" xml:space="preserve">
+    <value>5 Sekunden zurück oder vor springen</value>
+  </data>
   <data name="SelectClip" xml:space="preserve">
     <value>{0} auswählen</value>
   </data>
@@ -996,6 +1005,12 @@
   <data name="SharedSize" xml:space="preserve">
     <value>{0} mit anderen Projekten geteilt</value>
   </data>
+  <data name="ShortcutsEverywhere" xml:space="preserve">
+    <value>Auf jeder Seite</value>
+  </data>
+  <data name="ShortcutsForOpenVideo" xml:space="preserve">
+    <value>Bei geöffnetem Video</value>
+  </data>
   <data name="ShowAll" xml:space="preserve">
     <value>Alle anzeigen</value>
   </data>
@@ -1007,6 +1022,9 @@
   </data>
   <data name="ShowFile" xml:space="preserve">
     <value>Datei anzeigen</value>
+  </data>
+  <data name="ShowShortcuts" xml:space="preserve">
+    <value>Diese Liste anzeigen</value>
   </data>
   <data name="SomeNotFound" xml:space="preserve">
     <value>Einige Aufnahmen wurden nicht gefunden. Prüfe, ob ihr Laufwerk verbunden ist oder ob sie verschoben oder umbenannt wurden.</value>

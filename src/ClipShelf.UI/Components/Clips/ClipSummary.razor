@@ -1,0 +1,47 @@
+@implements IDisposable
+@inject ClipPreviews Previews
+
+<span class="shelf-preview">
+    @if (_preview?.PictureUrl is { } url)
+    {
+        <img src="@url" alt="" />
+    }
+    else
+    {
+        <MudIcon Icon="@Icons.Material.Rounded.Movie" Size="Size.Small" />
+    }
+</span>
+<span class="shelf-file" title="@Recording.FullPath">@Recording.FileName</span>
+<span class="shelf-date">@Recording.RecordedAt.ToString("g")</span>
+<span class="shelf-length" title="@Texts.Length">@(_preview?.Length is { } length ? Format.Time(length) : null)</span>
+<span class="shelf-size">@Format.FileSize(Recording.SizeInBytes)</span>
+
+@code {
+    private readonly CancellationTokenSource _closed = new();
+    private ClipPreview? _preview;
+
+    [Parameter, EditorRequired] public Recording Recording { get; set; } = null!;
+
+    protected override void OnInitialized() => _preview = Previews.Find(Recording);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _preview is not null)
+            return;
+
+        try
+        {
+            _preview = await Previews.LoadAsync(Recording, _closed.Token);
+            StateHasChanged();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+}

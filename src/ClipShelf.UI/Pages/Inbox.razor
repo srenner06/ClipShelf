@@ -5,6 +5,7 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ClipSorter Sorter
+@inject ClipPreviews Previews
 @inject TransferQueue Transfers
 @inject LibraryWatcher Watcher
 @inject ISnackbar Snackbar
@@ -28,7 +29,6 @@ else
         }
         <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">@Texts.ChangeFolder</MudButton>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">@Texts.Refresh</MudButton>
-        <ShortcutHelp />
     </div>
 
     @if (_unfinishedClips > 0)
@@ -63,9 +63,7 @@ else
                                 <li @key="recording.FullPath" class="@(IsMarked(recording) ? "shelf-marked" : null)">
                                     <label class="shelf-check"><input type="checkbox" checked="@IsMarked(recording)" disabled="@_busy" @onclick="args => Mark(recording, args.ShiftKey)" aria-label="@(Texts.SelectClip.With(recording.FileName))" /></label>
                                     <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="args => OnRowClick(recording, args)">
-                                        <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
-                                        <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
-                                        <span class="shelf-size">@Format.FileSize(recording.SizeInBytes)</span>
+                                        <ClipSummary @key="recording.SizeInBytes" Recording="recording" />
                                     </button>
                                 </li>
                             }
@@ -212,8 +210,10 @@ else
 
         if (args.CtrlKey || args.ShiftKey)
             Mark(recording, args.ShiftKey);
-        else
+        else if (recording != _selected)
             Select(recording);
+        else if (args.Detail < 2)
+            Select(null);
     }
 
     private bool IsMarked(Recording recording) => _marked.Contains(recording.FullPath);
@@ -337,7 +337,7 @@ else
         _busy = true;
         try
         {
-            (pathToSelect, var message) = await Task.Run(action);
+            (pathToSelect, var message) = await Previews.PauseWhileAsync(() => Task.Run(action));
             Snackbar.Add(message, Severity.Success, key: MessageKey);
         }
         catch (SortException ex)

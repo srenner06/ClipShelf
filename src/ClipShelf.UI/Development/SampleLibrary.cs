@@ -9,6 +9,8 @@ internal static class SampleLibrary
     private const string LongName = "A Game With Such a Long Name That It Does Not Fit Into Most Places";
     private const string YouTubeUrl = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
 
+    private static readonly string[] SampleVideos = ["boss.mp4", "city.mp4", "castle.mp4"];
+
     public static void Create(ClipShelfSettings settings)
     {
         var library = settings.LibraryFolder!;
@@ -19,6 +21,7 @@ internal static class SampleLibrary
             CreateVideo(Path.Combine(library, "Hollow Knight", settings.InboxFolderName), GetClipName(hours));
 
         CreateVideo(Path.Combine(library, "Cuphead", settings.InboxFolderName), GetClipName(50));
+        CreateDamagedVideo(Path.Combine(library, "Cuphead", settings.InboxFolderName), "Damaged video");
         CreateVideo(Path.Combine(library, LongName, settings.InboxFolderName), GetClipName(75));
 
         CreateProject(settings, "Hollow Knight", "Mantis Lords", new ProjectData());
@@ -45,9 +48,23 @@ internal static class SampleLibrary
 
     private static void CreateVideo(string folder, string name)
     {
+        using var video = typeof(SampleLibrary).Assembly.GetManifestResourceStream(SampleVideos[name.Sum(c => c) % SampleVideos.Length])!;
+        SaveVideo(folder, name, video);
+    }
+
+    private static void CreateDamagedVideo(string folder, string name)
+    {
+        using var content = new MemoryStream("This is not a real video."u8.ToArray());
+        SaveVideo(folder, name, content);
+    }
+
+    private static void SaveVideo(string folder, string name, Stream content)
+    {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, $"{name}.mp4");
-        File.WriteAllText(path, "This is not a real video.");
+        using (var file = File.Create(path))
+            content.CopyTo(file);
+
         File.SetLastWriteTime(path, DateTime.Now.AddHours(-1));
     }
 

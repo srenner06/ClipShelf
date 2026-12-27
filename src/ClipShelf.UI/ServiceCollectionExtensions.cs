@@ -1,5 +1,6 @@
 using ClipShelf.UI.Appearance;
 using ClipShelf.UI.Library;
+using ClipShelf.UI.Previews;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
 using MudBlazor.Services;
@@ -14,6 +15,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<MudLocalizer, ComponentLocalizer>();
         services.AddSingleton<ThemeState>();
         services.AddSingleton<ZoomState>();
+        services.AddSingleton<ClipPreviews>();
         services.AddScoped<ErrorNotifier>();
         services.AddScoped<LibraryView>();
         return services;

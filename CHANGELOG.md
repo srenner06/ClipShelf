@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- New: The inbox shows a picture and the length of each clip
+- New: Open the pages with Ctrl+1 to Ctrl+5, and press ? on any page to see all keyboard shortcuts
+- New: Close a clip in the inbox by clicking it again or pressing Esc
+- New: Jump 5 seconds back or forward in a video with the left and right arrow keys
+- Fixed: The space key plays or pauses even after you clicked another button in the video
+
 ## 1.3.0
 
 - New: Light theme. Choose light, dark or the same as Windows in the settings or on the setup screen

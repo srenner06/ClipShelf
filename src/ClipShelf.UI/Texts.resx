@@ -510,6 +510,9 @@
   <data name="LastUsed" xml:space="preserve">
     <value>Last used</value>
   </data>
+  <data name="Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
   <data name="LibraryNotOpened" xml:space="preserve">
     <value>Your recordings folder can't be opened</value>
   </data>
@@ -753,6 +756,9 @@
   <data name="OpenOnYouTube" xml:space="preserve">
     <value>Open on YouTube</value>
   </data>
+  <data name="OpenPageKeys" xml:space="preserve">
+    <value>Open a page from the menu</value>
+  </data>
   <data name="OpenSettings" xml:space="preserve">
     <value>Open settings</value>
   </data>
@@ -930,6 +936,9 @@
   <data name="SearchProjects" xml:space="preserve">
     <value>Search projects, games or tags</value>
   </data>
+  <data name="SeekKeys" xml:space="preserve">
+    <value>Jump 5 seconds back or forward</value>
+  </data>
   <data name="SelectClip" xml:space="preserve">
     <value>Select {0}</value>
   </data>
@@ -996,6 +1005,12 @@
   <data name="SharedSize" xml:space="preserve">
     <value>{0} shared with other projects</value>
   </data>
+  <data name="ShortcutsEverywhere" xml:space="preserve">
+    <value>On every page</value>
+  </data>
+  <data name="ShortcutsForOpenVideo" xml:space="preserve">
+    <value>When a video is open</value>
+  </data>
   <data name="ShowAll" xml:space="preserve">
     <value>Show all</value>
   </data>
@@ -1007,6 +1022,9 @@
   </data>
   <data name="ShowFile" xml:space="preserve">
     <value>Show file</value>
+  </data>
+  <data name="ShowShortcuts" xml:space="preserve">
+    <value>Show this list</value>
   </data>
   <data name="SomeNotFound" xml:space="preserve">
     <value>Some recordings weren't found. Check that their drive is connected, or whether they were moved or renamed.</value>
