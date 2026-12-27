@@ -1,4 +1,4 @@
-using ClipShelf.Core;
+using ClipShelf.Core.Updates;
 
 namespace ClipShelf.UI;
 

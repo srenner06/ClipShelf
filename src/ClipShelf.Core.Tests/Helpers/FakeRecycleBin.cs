@@ -1,3 +1,5 @@
+using ClipShelf.Core.Files;
+
 namespace ClipShelf.Core.Tests.Helpers;
 
 public sealed class FakeRecycleBin : IRecycleBin

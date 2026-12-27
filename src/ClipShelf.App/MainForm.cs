@@ -1,4 +1,6 @@
-using ClipShelf.Core;
+using ClipShelf.App.Desktop;
+using ClipShelf.Core.Files;
+using ClipShelf.Core.Settings;
 using ClipShelf.UI;
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
 using Microsoft.Extensions.DependencyInjection;

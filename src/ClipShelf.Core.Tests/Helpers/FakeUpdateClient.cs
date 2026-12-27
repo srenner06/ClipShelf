@@ -1,3 +1,5 @@
+using ClipShelf.Core.Updates;
+
 namespace ClipShelf.Core.Tests.Helpers;
 
 internal sealed class FakeUpdateClient : IUpdateClient

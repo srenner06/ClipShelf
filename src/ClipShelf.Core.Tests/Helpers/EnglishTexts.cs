@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using ClipShelf.Core.Settings;
 
 namespace ClipShelf.Core.Tests.Helpers;
 

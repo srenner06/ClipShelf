@@ -1,0 +1,44 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ClipShelf.Core.Clips;
+using ClipShelf.Core.Library;
+
+namespace ClipShelf.Core.Settings;
+
+public sealed record ClipShelfSettings
+{
+    public string? LibraryFolder { get; init; }
+
+    public string? Language { get; init; }
+
+    public string InboxFolderName { get; init; } = "Raw";
+
+    public string ProjectsFolderName { get; init; } = "Projects";
+
+    public string FootageFolderName { get; init; } = "Footage";
+
+    public string UnusedFolderName { get; init; } = "Unused";
+
+    public UnusedClips UnusedClips { get; init; } = UnusedClips.GameFolder;
+
+    public string? ArchiveFolder { get; init; }
+
+    public string? VideoEditorPath { get; init; }
+
+    public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;
+
+    public bool ChecksForUpdates { get; init; } = true;
+
+    public string? LastVersion { get; init; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Other { get; init; }
+
+    public ClipShelfSettings Normalize(ClipShelfSettings previous) => this with
+    {
+        InboxFolderName = InboxFolderName.Trim(),
+        ProjectsFolderName = ProjectsFolderName.Trim(),
+        FootageFolderName = FootageFolderName.Trim(),
+        UnusedFolderName = UnusedClips == UnusedClips.GameFolder ? UnusedFolderName.Trim() : previous.UnusedFolderName,
+    };
+}

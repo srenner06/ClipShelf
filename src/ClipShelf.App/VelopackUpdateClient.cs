@@ -1,5 +1,5 @@
 using System.Reflection;
-using ClipShelf.Core;
+using ClipShelf.Core.Updates;
 using Velopack;
 using Velopack.Sources;
 

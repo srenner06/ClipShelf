@@ -1,4 +1,6 @@
-using ClipShelf.Core;
+using ClipShelf.Core.Clips;
+using ClipShelf.Core.Files;
+using ClipShelf.UI.Desktop;
 using MudBlazor;
 
 namespace ClipShelf.UI;

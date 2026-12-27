@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using ClipShelf.Core.Files;
+using ClipShelf.Core.Settings;
 
 namespace ClipShelf.Core.Tests;
 

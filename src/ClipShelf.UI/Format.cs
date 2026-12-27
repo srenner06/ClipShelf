@@ -1,5 +1,8 @@
 using System.Globalization;
 using ClipShelf.Core;
+using ClipShelf.Core.Files;
+using ClipShelf.Core.Library;
+using ClipShelf.Core.Storage;
 
 namespace ClipShelf.UI;
 

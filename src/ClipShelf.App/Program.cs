@@ -1,5 +1,10 @@
+using ClipShelf.App.Desktop;
 using ClipShelf.Core;
+using ClipShelf.Core.Files;
+using ClipShelf.Core.Settings;
+using ClipShelf.Core.Updates;
 using ClipShelf.UI;
+using ClipShelf.UI.Desktop;
 using Microsoft.Extensions.DependencyInjection;
 using Velopack;
 

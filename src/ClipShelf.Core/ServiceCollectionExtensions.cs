@@ -1,3 +1,11 @@
+using ClipShelf.Core.Clips;
+using ClipShelf.Core.Covers;
+using ClipShelf.Core.Files;
+using ClipShelf.Core.Library;
+using ClipShelf.Core.Pins;
+using ClipShelf.Core.Settings;
+using ClipShelf.Core.Updates;
+using ClipShelf.Core.YouTube;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ClipShelf.Core;
