@@ -246,6 +246,9 @@
   <data name="CopyCommand" xml:space="preserve">
     <value>Copy command</value>
   </data>
+  <data name="CoverSearchName" xml:space="preserve">
+    <value>Name of the game</value>
+  </data>
   <data name="CreateGame" xml:space="preserve">
     <value>Create game</value>
   </data>
@@ -362,6 +365,12 @@
   </data>
   <data name="FindAutomatically" xml:space="preserve">
     <value>Find automatically</value>
+  </data>
+  <data name="FindCover" xml:space="preserve">
+    <value>Find cover</value>
+  </data>
+  <data name="FindCoverHint" xml:space="preserve">
+    <value>Covers come from Steam. The name you search for is sent there.</value>
   </data>
   <data name="FolderMissing" xml:space="preserve">
     <value>It may have been moved or renamed, or its drive is not connected.</value>
@@ -570,6 +579,9 @@
   <data name="NoClips" xml:space="preserve">
     <value>No clips yet.</value>
   </data>
+  <data name="NoCoversFound" xml:space="preserve">
+    <value>Steam has no game with this name. Try another spelling, or choose your own picture.</value>
+  </data>
   <data name="NoDetails" xml:space="preserve">
     <value>No title and description yet. They can't be fetched while the video is private.</value>
   </data>
@@ -662,6 +674,9 @@
   </data>
   <data name="NowAlsoIn" xml:space="preserve">
     <value>{0} is now also in {1}.</value>
+  </data>
+  <data name="OlderCover" xml:space="preserve">
+    <value>Older cover</value>
   </data>
   <data name="OnHold" xml:space="preserve">
     <value>On hold</value>
@@ -843,8 +858,14 @@
   <data name="Save" xml:space="preserve">
     <value>Save</value>
   </data>
+  <data name="SearchAction" xml:space="preserve">
+    <value>Search</value>
+  </data>
   <data name="SearchGames" xml:space="preserve">
     <value>Search games</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching…</value>
   </data>
   <data name="SearchProjects" xml:space="preserve">
     <value>Search projects, games or tags</value>
@@ -1098,6 +1119,9 @@
   <data name="UseClipInOtherProject" xml:space="preserve">
     <value>Use {0} in another project</value>
   </data>
+  <data name="UseCoverOf" xml:space="preserve">
+    <value>Use the cover of {0}</value>
+  </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Use default names</value>
   </data>
@@ -1112,6 +1136,9 @@
   </data>
   <data name="UseNoArchiveHint" xml:space="preserve">
     <value>Stops using this folder. The recordings in it stay there.</value>
+  </data>
+  <data name="UseOlderCoverOf" xml:space="preserve">
+    <value>Use the older cover of {0}</value>
   </data>
   <data name="VersionAvailable" xml:space="preserve">
     <value>Version {0} is available</value>

@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SharedFootage>();
         services.AddSingleton<CoverStore>();
         services.AddSingleton<LibraryWatcher>();
+        services.AddSingleton(new CoverSearch(new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = CoverStore.MaxSizeInBytes }));
         services.AddSingleton(new YouTubeLookup(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
         return services;
     }

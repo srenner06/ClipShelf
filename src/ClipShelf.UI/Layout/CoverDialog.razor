@@ -1,0 +1,105 @@
+@implements IDisposable
+@inject CoverSearch Search
+@inject ErrorNotifier Errors
+
+<MudDialog>
+    <DialogContent>
+        <p class="shelf-dialog-hint">@Texts.FindCoverHint</p>
+        <form class="shelf-sort-new" @onsubmit="SearchAsync">
+            <MudTextField @bind-Value="_name" Immediate="true" AutoFocus="true" Label="@Texts.CoverSearchName" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="string.IsNullOrWhiteSpace(_name) || _isDownloading">@Texts.SearchAction</MudButton>
+        </form>
+        <div class="shelf-covers" aria-live="polite">
+            @if (_isSearching)
+            {
+                <p class="shelf-hint">@Texts.Searching</p>
+            }
+            else if (_covers is { Count: 0 })
+            {
+                <p class="shelf-hint">@Texts.NoCoversFound</p>
+            }
+            else if (_covers is not null)
+            {
+                <ul>
+                    @foreach (var cover in _covers)
+                    {
+                        <li @key="cover">
+                            <button type="button" disabled="@_isDownloading" aria-label="@((cover.IsOlder ? Texts.UseOlderCoverOf : Texts.UseCoverOf).With(cover.GameName))" title="@cover.GameName" @onclick="() => PickAsync(cover)">
+                                <img src="@cover.PreviewUri.AbsoluteUri" alt="" referrerpolicy="no-referrer" />
+                                <span>@cover.GameName</span>
+                                @if (cover.IsOlder)
+                                {
+                                    <span class="shelf-subtitle">@Texts.OlderCover</span>
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly CancellationTokenSource _closed = new();
+    private string _name = "";
+    private IReadOnlyList<GameCover>? _covers;
+    private int _searchCount;
+    private bool _isSearching;
+    private bool _isDownloading;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public string GameName { get; set; } = "";
+
+    protected override Task OnInitializedAsync()
+    {
+        _name = GameName;
+        return SearchAsync();
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    private async Task SearchAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+            return;
+
+        var search = ++_searchCount;
+        IReadOnlyList<GameCover>? covers = null;
+        _isSearching = true;
+        await RunAsync(async cancellationToken => covers = await Search.SearchAsync(_name, cancellationToken));
+        if (search != _searchCount)
+            return;
+
+        _covers = covers;
+        _isSearching = false;
+    }
+
+    private async Task PickAsync(GameCover cover)
+    {
+        byte[]? image = null;
+        _isDownloading = true;
+        await RunAsync(async cancellationToken => image = await Search.DownloadAsync(cover, cancellationToken));
+        _isDownloading = false;
+        if (image is not null)
+            Dialog.Close(DialogResult.Ok(image));
+    }
+
+    private async Task RunAsync(Func<CancellationToken, Task> request)
+    {
+        try
+        {
+            await Errors.TryAsync(() => request(_closed.Token));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+}

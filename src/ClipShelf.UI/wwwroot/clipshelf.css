@@ -1258,6 +1258,63 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     white-space: nowrap;
 }
 
+.shelf-covers {
+    overflow-y: auto;
+    height: 50vh;
+    margin-top: 16px;
+}
+
+.shelf-covers ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+}
+
+.shelf-covers button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.shelf-covers span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.shelf-covers button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.shelf-covers img {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    border-radius: var(--mud-default-borderradius);
+    background: #2b303a;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
+.shelf-covers button:hover img,
+.shelf-covers button:focus-visible img {
+    outline: 2px solid var(--mud-palette-primary);
+}
+
+.shelf-covers button:focus-visible {
+    outline: none;
+}
+
 .shelf-dialog-hint {
     margin: 0 0 12px;
 }

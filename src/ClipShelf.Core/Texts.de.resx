@@ -195,6 +195,9 @@
   <data name="SameNameTwice" xml:space="preserve">
     <value>Zwei Clips in diesem Projekt haben denselben Namen. Benenne zuerst einen davon um.</value>
   </data>
+  <data name="SteamNotReached" xml:space="preserve">
+    <value>Steam ist gerade nicht erreichbar. Prüfe deine Verbindung oder versuche es später noch einmal.</value>
+  </data>
   <data name="TransferFailed" xml:space="preserve">
     <value>{0} konnte nicht verschoben werden: {1}</value>
   </data>

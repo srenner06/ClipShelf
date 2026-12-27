@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inject CoverStore Covers
 @inject IImagePicker Images
+@inject IDialogService Dialogs
 @inject ErrorNotifier Errors
 
 <MudMenu ActivationEvent="MouseEvent.RightClick" PositionAtCursor="true" Dense="true" Class="shelf-picture-menu">
@@ -19,6 +20,10 @@
         </div>
     </ActivatorContent>
     <ChildContent>
+        @if (HasCoverSearch)
+        {
+            <MudMenuItem OnClick="FindCoverAsync">@Texts.FindCover</MudMenuItem>
+        }
         <MudMenuItem OnClick="ChooseAsync">@Texts.ChoosePicture</MudMenuItem>
         <MudMenuItem OnClick="PasteAsync">@Texts.PastePicture</MudMenuItem>
         @if (HasPicture)
@@ -37,7 +42,21 @@
     [Parameter] public string Class { get; set; } = "";
     [Parameter, EditorRequired] public string Folder { get; set; } = "";
     [Parameter] public bool HasPicture { get; set; }
+    [Parameter] public bool HasCoverSearch { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task FindCoverAsync()
+    {
+        var parameters = new DialogParameters<CoverDialog> { { d => d.GameName, Name } };
+        var dialog = await Dialogs.ShowAsync<CoverDialog>(Texts.FindCover, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        _ = SetFromAsync(dialog);
+    }
+
+    private async Task SetFromAsync(IDialogReference dialog)
+    {
+        if (await dialog.Result is { Canceled: false, Data: byte[] image })
+            await SetAsync(image);
+    }
 
     private async Task ChooseAsync()
     {

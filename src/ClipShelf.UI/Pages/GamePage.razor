@@ -14,7 +14,7 @@
 else if (_game is not null)
 {
     <header class="shelf-hero">
-        <PictureMenu Name="@_game.Name" Image="_game.Cover" Class="shelf-picture-game" Folder="@Folder" HasPicture="_game.Cover is not null" OnChanged="LoadAsync" />
+        <PictureMenu Name="@_game.Name" Image="_game.Cover" Class="shelf-picture-game" Folder="@Folder" HasPicture="_game.Cover is not null" HasCoverSearch="true" OnChanged="LoadAsync" />
         <div class="shelf-hero-text">
             <div class="shelf-hero-title">
                 <h1>@_game.Name</h1>

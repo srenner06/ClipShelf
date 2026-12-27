@@ -246,6 +246,9 @@
   <data name="CopyCommand" xml:space="preserve">
     <value>Befehl kopieren</value>
   </data>
+  <data name="CoverSearchName" xml:space="preserve">
+    <value>Name des Spiels</value>
+  </data>
   <data name="CreateGame" xml:space="preserve">
     <value>Spiel erstellen</value>
   </data>
@@ -362,6 +365,12 @@
   </data>
   <data name="FindAutomatically" xml:space="preserve">
     <value>Automatisch suchen</value>
+  </data>
+  <data name="FindCover" xml:space="preserve">
+    <value>Cover suchen</value>
+  </data>
+  <data name="FindCoverHint" xml:space="preserve">
+    <value>Die Cover kommen von Steam. Der Name, nach dem du suchst, wird dorthin gesendet.</value>
   </data>
   <data name="FolderMissing" xml:space="preserve">
     <value>Vielleicht wurde der Ordner verschoben oder umbenannt, oder das Laufwerk ist nicht verbunden.</value>
@@ -570,6 +579,9 @@
   <data name="NoClips" xml:space="preserve">
     <value>Noch keine Clips.</value>
   </data>
+  <data name="NoCoversFound" xml:space="preserve">
+    <value>Auf Steam gibt es kein Spiel mit diesem Namen. Versuche eine andere Schreibweise oder wähle ein eigenes Bild.</value>
+  </data>
   <data name="NoDetails" xml:space="preserve">
     <value>Noch kein Titel und keine Beschreibung. Solange das Video privat ist, können sie nicht abgerufen werden.</value>
   </data>
@@ -662,6 +674,9 @@
   </data>
   <data name="NowAlsoIn" xml:space="preserve">
     <value>{0} ist jetzt auch in {1}.</value>
+  </data>
+  <data name="OlderCover" xml:space="preserve">
+    <value>Älteres Cover</value>
   </data>
   <data name="OnHold" xml:space="preserve">
     <value>Pausiert</value>
@@ -843,8 +858,14 @@
   <data name="Save" xml:space="preserve">
     <value>Speichern</value>
   </data>
+  <data name="SearchAction" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
   <data name="SearchGames" xml:space="preserve">
     <value>Spiele suchen</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Suche läuft…</value>
   </data>
   <data name="SearchProjects" xml:space="preserve">
     <value>Projekte, Spiele oder Tags suchen</value>
@@ -1098,6 +1119,9 @@
   <data name="UseClipInOtherProject" xml:space="preserve">
     <value>{0} in einem anderen Projekt verwenden</value>
   </data>
+  <data name="UseCoverOf" xml:space="preserve">
+    <value>Cover von {0} verwenden</value>
+  </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Standardnamen verwenden</value>
   </data>
@@ -1112,6 +1136,9 @@
   </data>
   <data name="UseNoArchiveHint" xml:space="preserve">
     <value>Dieser Ordner wird nicht mehr verwendet. Die Aufnahmen darin bleiben dort.</value>
+  </data>
+  <data name="UseOlderCoverOf" xml:space="preserve">
+    <value>Älteres Cover von {0} verwenden</value>
   </data>
   <data name="VersionAvailable" xml:space="preserve">
     <value>Version {0} ist verfügbar</value>

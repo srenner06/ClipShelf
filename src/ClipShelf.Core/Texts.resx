@@ -195,6 +195,9 @@
   <data name="SameNameTwice" xml:space="preserve">
     <value>Two clips of this project have the same name. Rename one of them first.</value>
   </data>
+  <data name="SteamNotReached" xml:space="preserve">
+    <value>Steam can't be reached right now. Check your connection or try again later.</value>
+  </data>
   <data name="TransferFailed" xml:space="preserve">
     <value>{0} could not be moved: {1}</value>
   </data>
