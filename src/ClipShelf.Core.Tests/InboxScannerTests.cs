@@ -25,10 +25,24 @@ public sealed class InboxScannerTests : IDisposable
     }
 
     [Fact]
-    public void Ignores_files_outside_the_inbox()
+    public void Finds_recordings_next_to_the_inbox_and_without_a_game()
     {
-        _library.AddFile("2026-01-01 10-00-00.mp4");
-        _library.AddFile("Sekiro/2026-01-01 10-00-00.mp4");
+        var withoutGame = _library.AddFile("2026-01-03 10-00-00.mp4", size: 3);
+        var inGame = _library.AddFile("Sekiro/2026-01-02 10-00-00.mp4", size: 2);
+        var inInbox = _library.AddFile("Sekiro/Raw/2026-01-01 10-00-00.mp4", size: 1);
+
+        Assert.Equal(
+            [
+                new Recording(withoutGame, "", new DateTime(2026, 1, 3, 10, 0, 0), 3),
+                new Recording(inGame, "Sekiro", new DateTime(2026, 1, 2, 10, 0, 0), 2),
+                new Recording(inInbox, "Sekiro", new DateTime(2026, 1, 1, 10, 0, 0), 1),
+            ],
+            Scan());
+    }
+
+    [Fact]
+    public void Ignores_files_in_other_folders()
+    {
         _library.AddFile("Sekiro/Finished/Genichiro.mov");
         _library.AddFile("Sekiro/Videos/Genichiro/Footage/2026-01-01 10-00-00.mp4");
 

@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace ClipShelf.Core.Tests;
+namespace ClipShelf.Core.Tests.Helpers;
 
 internal static class EnglishTexts
 {

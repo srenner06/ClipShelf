@@ -278,7 +278,7 @@ else if (_project is not null)
     private async Task ShareAsync(Recording clip)
     {
         var usedNames = _otherProjects.GetValueOrDefault(clip.FullPath, []).Append(_project!.Name).ToArray();
-        IReadOnlyList<ProjectChoice> projects = [];
+        IReadOnlyList<Choice> projects = [];
         if (!await Errors.TryAsync(() => Task.Run(() => projects = ProjectLibrary.GetChoices(_settings, clip.Game))))
             return;
 

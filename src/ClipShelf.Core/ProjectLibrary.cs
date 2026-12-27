@@ -5,9 +5,9 @@ public static class ProjectLibrary
     public static IReadOnlyList<Project> GetProjects(ClipShelfSettings settings, string game) =>
         ClipSorter.GetProjectNames(settings, game).Select(name => GetProject(settings, game, name)).ToArray();
 
-    public static IReadOnlyList<ProjectChoice> GetChoices(ClipShelfSettings settings, string game) =>
+    public static IReadOnlyList<Choice> GetChoices(ClipShelfSettings settings, string game) =>
         ClipSorter.GetProjectNames(settings, game)
-            .Select(name => new ProjectChoice(name, CoverStore.Find(GetFolder(settings, game, name))))
+            .Select(name => new Choice(name, CoverStore.Find(GetFolder(settings, game, name))))
             .ToArray();
 
     public static Project GetProject(ClipShelfSettings settings, string game, string name)
@@ -70,7 +70,7 @@ public static class ProjectLibrary
     public static string GetFolder(ClipShelfSettings settings, string game, string name) =>
         Path.Combine(GameLibrary.GetFolder(settings, game), settings.ProjectsFolderName, name);
 
-    private static IReadOnlyList<ProjectVideo> GetVideos(string folder, string game, ProjectData data)
+    private static ProjectVideo[] GetVideos(string folder, string game, ProjectData data)
     {
         var files = new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true }).ToList();
         var exports = ToDictionaryByName(files.Where(MediaFiles.IsVideo));

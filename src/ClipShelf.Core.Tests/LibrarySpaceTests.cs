@@ -47,6 +47,18 @@ public sealed class LibrarySpaceTests : IDisposable
     }
 
     [Fact]
+    public void Counts_clips_outside_the_inbox_as_new()
+    {
+        _library.AddFile("a.mp4", size: 9);
+        _library.AddFile("Sekiro/b.mp4", size: 4);
+        _library.AddFile("Sekiro/Raw/c.mp4", size: 1);
+
+        var space = LibrarySpace.Measure(_settings);
+
+        Assert.Equal([("", 9, 9), ("Sekiro", 5, 5)], space.Games.Select(g => (g.Name, g.NewRecordings, g.Total)));
+    }
+
+    [Fact]
     public void Counts_only_finished_projects_as_archivable()
     {
         _library.AddFile("Sekiro/Projects/Ape/Footage/a.mp4", size: 7);

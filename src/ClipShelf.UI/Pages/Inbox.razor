@@ -54,8 +54,8 @@ else
                 {
                     <section class="shelf-group" @key="game.Key" id="@(IsRequested(game.Key) ? RequestedGameId : null)">
                         <h2>
-                            <label class="shelf-check"><input type="checkbox" checked="@game.All(IsMarked)" disabled="@_busy" @onclick="() => MarkAll(game.ToArray())" aria-label="@(Texts.SelectGameClips.With(game.Key))" /></label>
-                            <Picture Name="@game.Key" Image="_covers.GetValueOrDefault(game.Key)" Class="shelf-picture-icon" />@game.Key <span>@game.Count()</span>
+                            <label class="shelf-check"><input type="checkbox" checked="@game.All(IsMarked)" disabled="@_busy" @onclick="() => MarkAll(game.ToArray())" aria-label="@(Texts.SelectGameClips.With(Format.GameName(game.Key)))" /></label>
+                            <Picture Name="@Format.GameName(game.Key)" Image="_covers.GetValueOrDefault(game.Key)" Class="shelf-picture-icon" />@Format.GameName(game.Key) <span>@game.Count()</span>
                         </h2>
                         <ul>
                             @foreach (var recording in game)
@@ -85,6 +85,10 @@ else
                                Clips="_targets"
                                IsSelection="_marked.Count > 0"
                                Projects="_projects"
+                               Games="_games"
+                               Game="@_game"
+                               IsGameSuggested="_game.Length > 0 && _game == _suggestedGame"
+                               GameChanged="ChooseGame"
                                UnusedTarget="@UnusedTarget"
                                ShowRecycle="_settings.UnusedClips != UnusedClips.RecycleBin"
                                Busy="_busy"
@@ -110,7 +114,11 @@ else
     private Recording? _lastMarked;
     private int _unfinishedClips;
     private string? _error;
-    private IReadOnlyList<ProjectChoice> _projects = [];
+    private IReadOnlyList<Choice> _projects = [];
+    private IReadOnlyList<Choice> _games = [];
+    private string _game = "";
+    private string _lastGame = "";
+    private string? _suggestedGame;
     private Dictionary<string, ImageFile?> _covers = [];
     private bool _loading;
     private bool _busy;
@@ -118,14 +126,32 @@ else
 
     [SupplyParameterFromQuery(Name = "game")] private string? RequestedGame { get; set; }
 
-    private string UnusedTarget => _settings.UnusedClips switch
+    private string? UnusedTarget => _settings.UnusedClips switch
     {
         UnusedClips.RecycleBin => Texts.RecycleBinTarget,
+        _ when IsGameMissing => null,
         UnusedClips.Archive => Texts.ArchiveTarget.With(Path.Combine(_settings.ArchiveFolder ?? "", TargetGame ?? "")),
         _ => _settings.UnusedFolderName,
     };
 
-    private string? TargetGame => _targets.Select(t => t.Game).Distinct().Count() == 1 ? _targets.First().Game : null;
+    private bool HasClipsWithoutGame => _targets.Any(t => !t.HasGame);
+
+    private bool IsGameMissing => HasClipsWithoutGame && TargetGame is null;
+
+    private string? TargetGame
+    {
+        get
+        {
+            if (_targets.Select(t => t.Game).Distinct().Count() != 1)
+                return null;
+
+            return HasClipsWithoutGame ? ChosenGame : _targets.First().Game;
+        }
+    }
+
+    private string? ChosenGame =>
+        _games.FirstOrDefault(g => g.Name.Equals(_game.Trim(), StringComparison.OrdinalIgnoreCase))?.Name
+        ?? (ItemName.GetError(_game) is null ? _game.Trim() : null);
 
     protected override Task OnInitializedAsync()
     {
@@ -165,6 +191,13 @@ else
     }
 
     private bool IsRequested(string game) => game.Equals(RequestedGame, StringComparison.OrdinalIgnoreCase);
+
+    private void ChooseGame(string game)
+    {
+        _game = game;
+        _lastGame = game;
+        UpdateTargets();
+    }
 
     private void Select(Recording? recording)
     {
@@ -220,11 +253,30 @@ else
         UpdateTargets();
     }
 
+    private void SuggestGame()
+    {
+        var names = _targets
+            .Where(t => !t.HasGame)
+            .Select(t => GameNameFinder.Find(t.FileName, _games.Select(g => g.Name).ToArray()))
+            .OfType<string>()
+            .Distinct()
+            .ToArray();
+        var suggestion = names.Length > 1 ? "" : names.FirstOrDefault();
+        if (suggestion == _suggestedGame)
+            return;
+
+        _suggestedGame = suggestion;
+        _game = suggestion ?? _lastGame;
+    }
+
     private void UpdateTargets()
     {
         _targets = _marked.Count > 0
             ? GetOrdered().Where(IsMarked).ToArray()
             : new[] { _selected }.OfType<Recording>().ToArray();
+        if (HasClipsWithoutGame)
+            SuggestGame();
+
         _projects = TargetGame is { } game ? ProjectLibrary.GetChoices(_settings, game) : [];
     }
 
@@ -252,11 +304,13 @@ else
             return;
 
         var clips = _targets;
+        var game = HasClipsWithoutGame ? TargetGame : null;
+        _lastGame = game ?? _lastGame;
         var next = _selected is not null && !clips.Contains(_selected) ? _selected : FindNext(clips);
 
         await RunAsync(() =>
         {
-            sort(clips);
+            sort(game is null ? clips : GameLibrary.AssignGame(_settings, clips, game));
             return Task.FromResult((next?.FullPath, (clips.Count == 1 ? messageForOne : messageForMany).With(clips.Count, folderName)));
         });
     }
@@ -333,7 +387,8 @@ else
             }
 
             var selectedPath = pathToSelect ?? _selected?.FullPath;
-            _covers = recordings.Select(r => r.Game).Distinct().ToDictionary(g => g, g => CoverStore.Find(GameLibrary.GetFolder(_settings, g)));
+            _games = recordings.Any(r => !r.HasGame) ? await Task.Run(() => GameLibrary.GetChoices(_settings)) : [];
+            _covers = recordings.Where(r => r.HasGame).Select(r => r.Game).Distinct().ToDictionary(g => g, g => CoverStore.Find(GameLibrary.GetFolder(_settings, g)));
             _recordings = recordings;
             _marked.IntersectWith(recordings.Select(r => r.FullPath));
             Select(_recordings.FirstOrDefault(r => r.FullPath == selectedPath));

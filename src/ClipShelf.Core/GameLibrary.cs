@@ -20,10 +20,25 @@ public static class GameLibrary
         if (!Directory.Exists(folder))
             throw new SortException(Texts.ItemGone.With(name));
 
-        return ToGame(settings, name, MediaFiles.FindRecordings(Path.Combine(folder, settings.InboxFolderName), name).Count);
+        return ToGame(settings, name, InboxScanner.FindClips(folder, name, settings.InboxFolderName).Count);
     }
 
     public static string GetFolder(ClipShelfSettings settings, string game) => Path.Combine(GetLibraryFolder(settings), game);
+
+    public static IReadOnlyList<Choice> GetChoices(ClipShelfSettings settings) =>
+        GetNames(settings)
+            .Select(name => new Choice(name, CoverStore.Find(GetFolder(settings, name))))
+            .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+
+    public static IReadOnlyList<Recording> AssignGame(ClipShelfSettings settings, IReadOnlyList<Recording> recordings, string game)
+    {
+        var name = GetNames(settings).FirstOrDefault(n => n.Equals(game.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (name is null && ItemName.GetError(game) is { } error)
+            throw new SortException(error);
+
+        return recordings.Select(r => r with { Game = name ?? game.Trim() }).ToArray();
+    }
 
     public static void Create(ClipShelfSettings settings, string name)
     {
@@ -56,10 +71,15 @@ public static class GameLibrary
             unsortedClips,
             projects.Count,
             projects.Count(p => p.IsOpen),
-            GetGameFolders(settings, folder).All(Directory.Exists),
+            Directory.Exists(Path.Combine(folder, settings.ProjectsFolderName)),
             projects.Select(p => p.LastUsed).Append(FolderActivity.GetLastUsed(folder, Path.Combine(folder, settings.InboxFolderName))).Max(),
             CoverStore.Find(folder));
     }
+
+    private static IEnumerable<string> GetNames(ClipShelfSettings settings) =>
+        new DirectoryInfo(GetLibraryFolder(settings))
+            .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = true })
+            .Select(folder => folder.Name);
 
     private static string GetLibraryFolder(ClipShelfSettings settings) =>
         settings.LibraryFolder ?? throw new SortException(Texts.ChooseLibraryFirst);

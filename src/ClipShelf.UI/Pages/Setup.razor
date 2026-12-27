@@ -66,8 +66,9 @@
     {
         ({ } error, _) => error,
         (_, null) => "",
-        (_, { Games: 0 }) => Texts.SetupNoGames.With(_settings.InboxFolderName),
-        (_, { GamesWithInbox: 0 }) => Texts.SetupNoInbox.With(_settings.InboxFolderName),
+        (_, { Games: 0, UnsortedClips: 0 }) => Texts.SetupNoGames,
+        (_, { Games: 0 } summary) => Format.Count(summary.UnsortedClips, Texts.SetupFoundClipsOne, Texts.SetupFoundClipsMany),
+        (_, { GamesWithInbox: 0, UnsortedClips: 0 }) => Texts.SetupNoInbox.With(_settings.InboxFolderName),
         (_, { } summary) => Texts.SetupFound.With(Format.Count(summary.Games, Texts.GameCountOne, Texts.GameCountMany), Format.Count(summary.UnsortedClips, Texts.NewClipCountOne, Texts.NewClipCountMany)),
     };
 

@@ -18,5 +18,8 @@ public sealed class LibrarySummaryTests : IDisposable
         Assert.Equal(new LibrarySummary(2, 1, 2), LibrarySummary.Load(_library.Path, "Raw"));
         Assert.Equal(new LibrarySummary(2, 1, 1), LibrarySummary.Load(_library.Path, "New"));
         Assert.Equal(new LibrarySummary(2, 0, 0), LibrarySummary.Load(_library.Path, "Clips"));
+
+        _library.AddFile("d.mp4");
+        Assert.Equal(new LibrarySummary(2, 1, 3), LibrarySummary.Load(_library.Path, "Raw"));
     }
 }

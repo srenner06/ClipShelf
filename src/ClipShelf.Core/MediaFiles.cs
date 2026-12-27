@@ -22,14 +22,14 @@ public static class MediaFiles
 
     public static bool IsImage(FileInfo file) => ImageExtensions.Contains(file.Extension);
 
-    public static IReadOnlyList<Recording> FindRecordings(string folder, string game)
+    public static IReadOnlyList<Recording> FindRecordings(string folder, string game, bool includesSubfolders = true)
     {
         var directory = new DirectoryInfo(folder);
         if (!directory.Exists)
             return [];
 
         return directory
-            .EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true })
+            .EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = includesSubfolders })
             .Where(IsVideo)
             .Select(file => ToRecording(file, game))
             .OrderByDescending(r => r.RecordedAt)

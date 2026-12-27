@@ -46,6 +46,18 @@ internal static class JsonFile
         }
     }
 
+    public static void Delete(string path, string problem)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw FileError.ToSortException(problem, ex);
+        }
+    }
+
     public static SortException Damaged(string path, Exception? exception = null) =>
         new(Texts.FileDamaged.With(Path.GetFileName(path)), exception);
 

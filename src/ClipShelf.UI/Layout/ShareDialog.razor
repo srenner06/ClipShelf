@@ -2,7 +2,7 @@
     <DialogContent>
         <p class="shelf-dialog-hint">@Texts.UseInOtherProjectHint.With(FileName)</p>
         <form id="share-form" @onsubmit="Submit">
-            <ProjectField @bind-Value="_name" Projects="Projects" Error="@(_name.Length > 0 ? Error : null)" />
+            <SuggestionField @bind-Value="_name" Choices="Projects" Label="@Texts.ProjectName" ListLabel="@Texts.ExistingProjects" Shortcut="p" Error="@(_name.Length > 0 ? Error : null)" />
         </form>
         @if (Projects.Count > 0)
         {
@@ -34,13 +34,13 @@
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter, EditorRequired] public string FileName { get; set; } = "";
-    [Parameter, EditorRequired] public IReadOnlyList<ProjectChoice> Projects { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Choice> Projects { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<string> UnavailableNames { get; set; } = [];
 
     private string? Error => ItemName.GetError(_name)
         ?? (UnavailableNames.Contains(_name.Trim(), StringComparer.OrdinalIgnoreCase) ? Texts.AlreadyUsesRecording.With(_name.Trim()) : null);
 
-    private ProjectChoice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
+    private Choice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
 
     private void Submit()
     {

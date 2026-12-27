@@ -63,8 +63,10 @@ public sealed class FileMover
         if (settings.LibraryFolder is { } libraryFolder)
         {
             DeleteLeftovers(libraryFolder, settings.InboxFolderName);
+            DeleteLeftovers(libraryFolder, "");
             if (Directory.Exists(libraryFolder))
             {
+                DeleteLeftoversIn(libraryFolder);
                 foreach (var gameFolder in Directory.EnumerateDirectories(libraryFolder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
                     DeleteLeftovers(Path.Combine(gameFolder, settings.ProjectsFolderName), settings.FootageFolderName);
             }
@@ -79,16 +81,18 @@ public sealed class FileMover
         if (!Directory.Exists(parentFolder))
             return;
 
-        var options = new EnumerationOptions { IgnoreInaccessible = true };
-        foreach (var childFolder in Directory.EnumerateDirectories(parentFolder, "*", options))
+        foreach (var childFolder in Directory.EnumerateDirectories(parentFolder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
         {
             var clipsFolder = Path.Combine(childFolder, clipsFolderName);
-            if (!Directory.Exists(clipsFolder))
-                continue;
-
-            foreach (var leftover in Directory.EnumerateFiles(clipsFolder, "*" + PartialExtension, options))
-                TryDelete(leftover);
+            if (Directory.Exists(clipsFolder))
+                DeleteLeftoversIn(clipsFolder);
         }
+    }
+
+    private static void DeleteLeftoversIn(string folder)
+    {
+        foreach (var leftover in Directory.EnumerateFiles(folder, "*" + PartialExtension, new EnumerationOptions { IgnoreInaccessible = true }))
+            TryDelete(leftover);
     }
 
     private static bool IsSameDrive(string firstPath, string secondPath) =>

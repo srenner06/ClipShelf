@@ -14,9 +14,19 @@
     }
     else
     {
+        @if (NeedsGame)
+        {
+            <div class="shelf-sort-game">
+                <SuggestionField Value="@Game" ValueChanged="GameChanged" Choices="Games" Label="@Texts.Game" ListLabel="@Texts.ExistingGames" Shortcut="g" Disabled="Busy" Error="@(Game.Length > 0 ? GameError : null)" />
+                @if (IsGameSuggested || IsNewGame)
+                {
+                    <p class="shelf-hint" role="status">@(IsGameSuggested ? Texts.GameFromFileName : "") @(IsNewGame ? Texts.GameIsNew.With(Game.Trim()) : "")</p>
+                }
+            </div>
+        }
         <form class="shelf-sort-new" @onsubmit="SubmitAsync">
-            <ProjectField @bind-Value="_name" Projects="Projects" Disabled="Busy" Error="@(_name.Length > 0 ? NameError : null)" />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || NameError is not null">
+            <SuggestionField @bind-Value="_name" Choices="Projects" Label="@Texts.ProjectName" ListLabel="@Texts.ExistingProjects" Shortcut="p" Disabled="Busy || IsGameMissing" Error="@(_name.Length > 0 ? NameError : null)" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || IsGameMissing || NameError is not null">
                 @(ExistingProject is not null ? Texts.AddToProject : Texts.CreateProject)
             </MudButton>
         </form>
@@ -40,8 +50,8 @@
     }
 
     <div class="shelf-sort-other">
-        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
-        <span class="shelf-sort-target" title="@UnusedTarget">@((Clips.Count > 1 ? Texts.TheyGoTo : Texts.GoesTo).With(UnusedTarget))</span>
+        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy || UnusedTarget is null" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
+        <span class="shelf-sort-target" title="@UnusedTarget">@(UnusedTarget is null ? Texts.ChooseGameFirst : (Clips.Count > 1 ? Texts.TheyGoTo : Texts.GoesTo).With(UnusedTarget))</span>
         @if (ShowRecycle)
         {
             <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">@(Clips.Count > 1 ? Texts.MoveClipsToRecycleBin.With(Clips.Count) : Texts.MoveToRecycleBin)</MudButton>
@@ -55,8 +65,12 @@
     private string _name = "";
 
     [Parameter, EditorRequired] public IReadOnlyList<Recording> Clips { get; set; } = [];
-    [Parameter, EditorRequired] public IReadOnlyList<ProjectChoice> Projects { get; set; } = [];
-    [Parameter, EditorRequired] public string UnusedTarget { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Choice> Projects { get; set; } = [];
+    [Parameter, EditorRequired] public string? UnusedTarget { get; set; }
+    [Parameter] public IReadOnlyList<Choice> Games { get; set; } = [];
+    [Parameter] public string Game { get; set; } = "";
+    [Parameter] public bool IsGameSuggested { get; set; }
+    [Parameter] public EventCallback<string> GameChanged { get; set; }
     [Parameter] public bool IsSelection { get; set; }
     [Parameter] public bool ShowRecycle { get; set; }
     [Parameter] public bool Busy { get; set; }
@@ -65,9 +79,19 @@
     [Parameter] public EventCallback OnRecycle { get; set; }
     [Parameter] public EventCallback OnClear { get; set; }
 
+    private bool NeedsGame => Clips.Any(c => !c.HasGame);
+
+    private string? GameError => ItemName.GetError(Game);
+
+    private bool IsExistingGame => Games.Any(g => g.Name.Equals(Game.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private bool IsNewGame => GameError is null && !IsExistingGame;
+
+    private bool IsGameMissing => NeedsGame && GameError is not null && !IsExistingGame;
+
     private string? NameError => ItemName.GetError(_name);
 
-    private ProjectChoice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
+    private Choice? ExistingProject => Projects.FirstOrDefault(p => p.Name.Equals(_name.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    private Task SubmitAsync() => Busy || NameError is not null ? Task.CompletedTask : OnProject.InvokeAsync(ExistingProject?.Name ?? _name.Trim());
+    private Task SubmitAsync() => Busy || IsGameMissing || NameError is not null ? Task.CompletedTask : OnProject.InvokeAsync(ExistingProject?.Name ?? _name.Trim());
 }

@@ -61,6 +61,7 @@ const shortcuts = {
     ' ': play,
     'm': () => press('m'),
     'p': () => press('p'),
+    'g': () => press('g'),
     'u': () => press('u'),
     'x': () => {
         const box = findSelectedRow()?.closest('li').querySelector('input[type=checkbox]');

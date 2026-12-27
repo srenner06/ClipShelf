@@ -43,7 +43,7 @@ internal sealed class WindowsRecycleBin : IRecycleBin
 
         var name = Path.GetFileName(recycledPath);
         if (name.StartsWith("$R", StringComparison.OrdinalIgnoreCase))
-            File.Delete(Path.Combine(Path.GetDirectoryName(recycledPath)!, "$I" + name.Substring(2)));
+            File.Delete(Path.Combine(Path.GetDirectoryName(recycledPath)!, string.Concat("$I", name.AsSpan(2))));
     }
 
     private static string? RecycleWithShell(string path)

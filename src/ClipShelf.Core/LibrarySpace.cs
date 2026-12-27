@@ -12,6 +12,7 @@ public sealed record LibrarySpace(IReadOnlyList<GameSpace> Games, string? Drive,
         var games = new DirectoryInfo(library)
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = false })
             .Select(folder => MeasureGame(settings, folder))
+            .Append(MeasureClipsWithoutGame(library))
             .Where(g => g.Total > 0)
             .OrderByDescending(g => g.Total)
             .ToArray();
@@ -26,18 +27,24 @@ public sealed record LibrarySpace(IReadOnlyList<GameSpace> Games, string? Drive,
         var openFootage = projects.Where(p => p.Status != ProjectStatus.Done).SelectMany(p => p.Footage).ToHashSet();
         var recordings = SharedFootage.GroupByFile(projects.SelectMany(p => p.Footage)).ToList();
         var sharedFootage = recordings.Where(clips => clips.Count > 1).SelectMany(clips => clips).ToHashSet();
-        var footage = recordings.Sum(clips => clips.First().SizeInBytes);
+        var footage = recordings.Sum(clips => clips[0].SizeInBytes);
         var countedTwice = projects.Sum(MeasureFootage) - footage;
 
         return new GameSpace(
             folder.Name,
             CoverStore.Find(folder.FullName),
             projects.Select(p => MeasureProject(p, sharedFootage)).OrderByDescending(p => p.Total).ToArray(),
-            MeasureVideos(Path.Combine(folder.FullName, settings.InboxFolderName)),
+            InboxScanner.FindClips(folder.FullName, folder.Name, settings.InboxFolderName).Sum(c => c.SizeInBytes),
             footage,
-            recordings.Where(clips => !clips.Any(openFootage.Contains)).Sum(clips => clips.First().SizeInBytes),
+            recordings.Where(clips => !clips.Any(openFootage.Contains)).Sum(clips => clips[0].SizeInBytes),
             MeasureVideos(Path.Combine(folder.FullName, settings.UnusedFolderName)),
             MeasureFiles(folder.FullName, _ => true) - countedTwice);
+    }
+
+    private static GameSpace MeasureClipsWithoutGame(string libraryFolder)
+    {
+        var size = InboxScanner.FindClipsWithoutGame(libraryFolder).Sum(c => c.SizeInBytes);
+        return new GameSpace("", null, [], size, 0, 0, 0, size);
     }
 
     private static ProjectSpace MeasureProject(Project project, HashSet<Recording> sharedFootage)

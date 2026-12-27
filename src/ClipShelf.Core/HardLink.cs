@@ -3,7 +3,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace ClipShelf.Core;
 
-internal static class HardLink
+internal static partial class HardLink
 {
     public static void Create(string path, string existingPath)
     {
@@ -52,13 +52,13 @@ internal static class HardLink
         };
     }
 
-    [DllImport("kernel32.dll", EntryPoint = "CreateHardLinkW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateHardLinkW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CreateHardLink(string path, string existingPath, IntPtr securityAttributes);
+    private static partial bool CreateHardLink(string path, string existingPath, IntPtr securityAttributes);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetFileInformationByHandle(SafeFileHandle file, out FileInformation information);
+    private static partial bool GetFileInformationByHandle(SafeFileHandle file, out FileInformation information);
 
     internal readonly record struct FileId(uint Volume, uint IndexHigh, uint IndexLow);
 

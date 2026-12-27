@@ -19,7 +19,7 @@
     <div class="shelf-player-bar">
         <div class="shelf-player-info">
             <div class="shelf-file" title="@Recording.FullPath">@Recording.FileName</div>
-            <div class="shelf-subtitle">@Recording.Game · @Recording.RecordedAt.ToString("g") · @Format.FileSize(Recording.SizeInBytes)</div>
+            <div class="shelf-subtitle">@Format.GameName(Recording.Game) · @Recording.RecordedAt.ToString("g") · @Format.FileSize(Recording.SizeInBytes)</div>
         </div>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">@Texts.OpenInPlayer</MudButton>
         <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="@Texts.ClosePreview" />

@@ -36,14 +36,14 @@ To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed ap
 
 ## How it works
 
-Choose the folder that contains one folder per game. New recordings are expected in each game's `Raw` folder, and ClipShelf sorts them into the others:
+Choose the folder OBS saves to. ClipShelf keeps one folder per game in it and sorts new recordings into projects:
 
 ```
 OBS Captures\
 └─ Elden Ring\
    ├─ cover.jpg                     picture of the game, optional
    ├─ moments.json                  moments you marked in its recordings
-   ├─ Raw\                          new recordings
+   ├─ Raw\                          new recordings, optional
    ├─ Unused\                       clips you don't need for a project
    └─ Projects\
       └─ Messmer\
@@ -55,9 +55,39 @@ OBS Captures\
          └─ project.json            tags, notes, video details and archived recordings
 ```
 
+New recordings appear in the inbox from three places:
+
+| Where the recording is | What you do |
+|---|---|
+| In a game's `Raw` folder | Pick a project |
+| Directly in a game's folder | Pick a project |
+| Directly in the recordings folder | Pick a game, then a project |
+
+If the file name contains the game, such as `Elden Ring 2026-12-26 20-00-00.mp4`, ClipShelf fills it in and you only confirm it. Many recorders name their files this way.
+
+`Raw` can have another name, which you set in the settings. Videos in other subfolders are left alone. Finished videos lying directly in one of these folders also show up as new recordings, so keep them in a project or a folder of their own.
+
 Sort a recording before importing it into your video editor. It stays in `Footage` from then on, so the editor's links keep working.
 
 ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app. Pages update on their own when files change.
+
+### Recording with OBS
+
+ClipShelf works with plain OBS: choose the folder set under **Settings > Output > Recording Path**, and pick the game when you sort a recording.
+
+To skip that step, let OBS sort by game. This is the setup ClipShelf was made with. It uses the free script [Smart Replay Mover](https://github.com/SlonickLab/Smart-Replay-Mover), which detects the game you are playing:
+
+1. Download the script from its [releases](https://github.com/SlonickLab/Smart-Replay-Mover/releases), extract it and move the `.lua` file to a folder where it can stay.
+2. In OBS, open **Tools > Scripts**, click **+** and select the file.
+3. Set **Folder template** to `{game}/Raw`. The default `{game}` works too, but `Raw` keeps new recordings apart from everything else.
+4. Tick **Organize recordings**, unless you only use the replay buffer.
+5. In ClipShelf, choose the folder OBS saves to, not the folder of a single game.
+
+If the script doesn't recognize a game, the recording goes to its fallback folder, `Desktop` by default, and ClipShelf shows that as a game. You can teach the script the game's name under **Custom Names**.
+
+The script isn't part of ClipShelf. These steps are for version 2.21.
+
+Other recorders work as well if they save to one folder, or to one folder per game.
 
 ### Status
 
@@ -91,7 +121,7 @@ Clips you don't need go to the archive, to a folder in the game or to the Recycl
 
 ### Where ClipShelf keeps its data
 
-- **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments.
+- **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments. For recordings without a game, it is in the recordings folder until you sort them.
 - **In `%APPDATA%\ClipShelf`:** your settings, pins and the window's size. If ClipShelf can't read `settings.json`, it keeps a copy as `settings.damaged.json` and asks again.
 
 ## Development

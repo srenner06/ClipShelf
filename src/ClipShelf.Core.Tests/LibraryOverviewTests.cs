@@ -42,11 +42,10 @@ public sealed class LibraryOverviewTests : IDisposable
     {
         _library.AddFile("Sekiro/Raw/a.mp4");
         _library.AddFile("Sekiro/Raw/b.mp4");
+        _library.AddFile("2026-01-01 10-00-00.mp4");
         AddProject("Cuphead", "Insta Death", 1);
 
-        var game = Assert.Single(Overview.GamesToSort);
-
-        Assert.Equal(("Sekiro", 2), (game.Name, game.UnsortedClips));
+        Assert.Equal([("", 1), ("Sekiro", 2)], Overview.ClipsToSort.Select(c => (c.Game, c.Count)));
     }
 
     [Fact]

@@ -1,0 +1,13 @@
+@inject IDesktop Desktop
+@inject ErrorNotifier Errors
+
+<p class="shelf-obs-tip">
+    @Texts.ObsTip
+    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">@Texts.ObsTipLink</MudButton>
+</p>
+
+@code {
+    private static readonly Uri Guide = new("https://github.com/srenner06/ClipShelf#recording-with-obs");
+
+    private void Open() => Errors.Try(() => Desktop.OpenLink(Guide));
+}

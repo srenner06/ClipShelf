@@ -37,8 +37,8 @@ public sealed class CoverSearchTests : IDisposable
         var covers = await SearchAsync(" Hollow Knight & more ");
 
         Assert.Equal(["Hollow Knight", "Silksong"], covers.Select(c => c.GameName));
-        Assert.Equal(new Uri(ImageFolder + "2/x/small.jpg?t=5"), covers.First().PreviewUri);
-        Assert.Equal(new Uri(ImageFolder + "2/x/large.jpg?t=5"), covers.First().ImageUri);
+        Assert.Equal(new Uri(ImageFolder + "2/x/small.jpg?t=5"), covers[0].PreviewUri);
+        Assert.Equal(new Uri(ImageFolder + "2/x/large.jpg?t=5"), covers[0].ImageUri);
         Assert.Contains("term=Hollow%20Knight%20%26%20more&", _web.RequestedUrls.First());
     }
 

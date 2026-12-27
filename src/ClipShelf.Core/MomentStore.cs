@@ -18,6 +18,16 @@ public static class MomentStore
     public static void Remove(string gameFolder, string clipName, Moment moment) =>
         Update(gameFolder, clipName, moments => moments.Where(m => m != moment).ToArray());
 
+    internal static void Move(string sourceFolder, string targetFolder, string clipName)
+    {
+        var moments = Load(sourceFolder, clipName);
+        if (moments.Count == 0)
+            return;
+
+        Update(targetFolder, clipName, existing => existing.Concat(moments).DistinctBy(m => m.At).OrderBy(m => m.At).ToArray());
+        Update(sourceFolder, clipName, _ => []);
+    }
+
     private static MomentData Load(string gameFolder)
     {
         var path = Path.Combine(gameFolder, FileName);
@@ -40,7 +50,11 @@ public static class MomentStore
             if (clips[clipName].Count == 0)
                 clips.Remove(clipName);
 
-            JsonFile.Save(Path.Combine(gameFolder, FileName), data with { Clips = clips }, Texts.MomentNotSaved);
+            var path = Path.Combine(gameFolder, FileName);
+            if (clips.Count == 0 && data.Other is null)
+                JsonFile.Delete(path, Texts.MomentNotSaved);
+            else
+                JsonFile.Save(path, data with { Clips = clips }, Texts.MomentNotSaved);
         }
     }
 }

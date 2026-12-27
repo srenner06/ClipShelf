@@ -3,7 +3,7 @@
                   Value="Value"
                   ValueChanged="TypeAsync"
                   Immediate="true"
-                  Label="@Texts.ProjectName"
+                  Label="@Label"
                   Variant="Variant.Outlined"
                   Margin="Margin.Dense"
                   Disabled="Disabled"
@@ -11,23 +11,23 @@
                   ErrorText="@Error"
                   OnKeyDown="OnKeyDownAsync"
                   autocomplete="off"
-                  data-shortcut="p"
+                  data-shortcut="@Shortcut"
                   role="combobox"
                   aria-autocomplete="list"
                   aria-expanded="@(IsOpen ? "true" : "false")"
                   aria-controls="@ListId" />
     @if (IsOpen)
     {
-        <ul id="@ListId" role="listbox" aria-label="@Texts.ExistingProjects">
-            @foreach (var project in _suggestions)
+        <ul id="@ListId" role="listbox" aria-label="@ListLabel">
+            @foreach (var suggestion in _suggestions)
             {
-                <li @key="project.Name"
+                <li @key="suggestion.Name"
                     role="option"
-                    aria-selected="@(project.Name == Value ? "true" : "false")"
+                    aria-selected="@(suggestion.Name == Value ? "true" : "false")"
                     @onmousedown:preventDefault="true"
-                    @onclick="() => PickAsync(project)">
-                    <Picture Name="@project.Name" Image="project.Cover" Class="shelf-picture-icon" />
-                    <span class="shelf-file">@project.Name</span>
+                    @onclick="() => PickAsync(suggestion)">
+                    <Picture Name="@suggestion.Name" Image="suggestion.Cover" Class="shelf-picture-icon" />
+                    <span class="shelf-file">@suggestion.Name</span>
                 </li>
             }
         </ul>
@@ -35,18 +35,22 @@
 </div>
 
 @code {
-    private const string ListId = "project-suggestions";
     private const int MaxSuggestions = 5;
 
-    private IReadOnlyList<ProjectChoice> _suggestions = [];
+    private IReadOnlyList<Choice> _suggestions = [];
     private string _typed = "";
     private int _highlighted = -1;
 
     [Parameter, EditorRequired] public string Value { get; set; } = "";
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
-    [Parameter, EditorRequired] public IReadOnlyList<ProjectChoice> Projects { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Choice> Choices { get; set; } = [];
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string ListLabel { get; set; } = "";
+    [Parameter, EditorRequired] public string Shortcut { get; set; } = "";
     [Parameter] public string? Error { get; set; }
     [Parameter] public bool Disabled { get; set; }
+
+    private string ListId => $"suggestions-{Shortcut}";
 
     private bool IsOpen => _suggestions.Count > 0 && !Disabled;
 
@@ -94,18 +98,18 @@
         return ValueChanged.InvokeAsync(_suggestions[_highlighted].Name);
     }
 
-    private Task PickAsync(ProjectChoice project)
+    private Task PickAsync(Choice choice)
     {
         Close();
-        return ValueChanged.InvokeAsync(project.Name);
+        return ValueChanged.InvokeAsync(choice.Name);
     }
 
     private void Suggest()
     {
         var text = _typed.Trim();
-        _suggestions = Projects
-            .Where(p => p.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(p => p.Name.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+        _suggestions = Choices
+            .Where(c => c.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(c => c.Name.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
             .Take(MaxSuggestions)
             .ToArray();
     }

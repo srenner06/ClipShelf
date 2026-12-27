@@ -42,15 +42,19 @@ public sealed class ClipSorter
 
         SortEach(recordings, (recording, batch) =>
         {
-            var projectsFolder = Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.ProjectsFolderName);
+            var gameFolder = GetGameFolder(settings, recording);
+            var projectsFolder = Path.Combine(gameFolder, settings.ProjectsFolderName);
             var projectFolder = Path.Combine(projectsFolder, projectName.Trim());
 
-            MoveTo(recording, batch, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
+            MoveTo(recording, batch, gameFolder, [projectsFolder, projectFolder, Path.Combine(projectFolder, settings.FootageFolderName)]);
         });
     }
 
-    public void MoveToInbox(ClipShelfSettings settings, Recording recording) =>
-        MoveTo(recording, Guid.NewGuid(), [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.InboxFolderName)]);
+    public void MoveToInbox(ClipShelfSettings settings, Recording recording)
+    {
+        var gameFolder = GetGameFolder(settings, recording);
+        MoveTo(recording, Guid.NewGuid(), gameFolder, [Path.Combine(gameFolder, settings.InboxFolderName)]);
+    }
 
     public void MoveToUnused(ClipShelfSettings settings, IReadOnlyList<Recording> recordings) =>
         SortEach(recordings, (recording, batch) =>
@@ -64,7 +68,8 @@ public sealed class ClipSorter
                     MoveToArchive(settings, recording, batch);
                     break;
                 default:
-                    MoveTo(recording, batch, [Path.Combine(GameLibrary.GetFolder(settings, recording.Game), settings.UnusedFolderName)]);
+                    var gameFolder = GetGameFolder(settings, recording);
+                    MoveTo(recording, batch, gameFolder, [Path.Combine(gameFolder, settings.UnusedFolderName)]);
                     break;
             }
         });
@@ -180,6 +185,9 @@ public sealed class ClipSorter
         });
 
         Forget(clip);
+        if (clip.MomentsFolder is { } momentsFolder)
+            MomentStore.Move(momentsFolder, Path.GetDirectoryName(clip.OriginalPath)!, clip.FileName);
+
         FolderActivity.DeleteIfEmpty(clip.CreatedFolders);
         return new UndoneClip(clip.OriginalPath, IsBack: true);
     }
@@ -200,6 +208,9 @@ public sealed class ClipSorter
     {
         if (SettingsValidator.GetUnusedFolderError(settings) is { } error)
             throw new SortException(error);
+
+        if (!recording.HasGame)
+            throw new SortException(Texts.ChooseGameFirst);
 
         _transfers.EnsureCanMove(recording.FullPath);
         TransferQueue.EnsureFolderIsThere(settings.ArchiveFolder!);
@@ -223,19 +234,22 @@ public sealed class ClipSorter
         _transfers.Add(transfer);
     }
 
-    private void MoveTo(Recording recording, Guid batch, IReadOnlyList<string> folders)
+    private static string GetGameFolder(ClipShelfSettings settings, Recording recording) =>
+        recording.HasGame ? GameLibrary.GetFolder(settings, recording.Game) : throw new SortException(Texts.ChooseGameFirst);
+
+    private void MoveTo(Recording recording, Guid batch, string gameFolder, IReadOnlyList<string> folders)
     {
         _transfers.EnsureCanMove(recording.FullPath);
 
-        var target = Path.Combine(folders.Last(), recording.FileName);
+        var target = Path.Combine(folders[folders.Count - 1], recording.FileName);
         _transfers.EnsureFree(target);
 
-        var createdFolders = folders.Where(f => !Directory.Exists(f)).ToArray();
+        var createdFolders = folders.Prepend(gameFolder).Where(f => !Directory.Exists(f)).ToArray();
         try
         {
             Run(recording.FullPath, () =>
             {
-                Directory.CreateDirectory(folders.Last());
+                Directory.CreateDirectory(folders[folders.Count - 1]);
                 File.Move(recording.FullPath, target);
                 return target;
             });
@@ -246,7 +260,11 @@ public sealed class ClipSorter
             throw;
         }
 
-        Remember(new SortedClip(batch, recording.FullPath, target, createdFolders));
+        var originalFolder = Path.GetDirectoryName(recording.FullPath)!;
+        var hadNoGame = string.Equals(originalFolder, Path.GetDirectoryName(gameFolder), StringComparison.OrdinalIgnoreCase);
+        Remember(new SortedClip(batch, recording.FullPath, target, createdFolders, MomentsFolder: hadNoGame ? gameFolder : null));
+        if (hadNoGame)
+            MomentStore.Move(originalFolder, gameFolder, recording.FileName);
     }
 
     private static string Run(string path, Func<string> action)

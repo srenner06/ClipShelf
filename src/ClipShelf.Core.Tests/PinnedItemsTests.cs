@@ -21,9 +21,9 @@ public sealed class PinnedItemsTests : IDisposable
 
         Assert.Equal(["Inari", "Sekiro", "Abersham", "Kanae"], items.Select(i => i.Name));
         Assert.Equal([null, null, "Abersham", "Kanae"], items.Select(i => i.Project));
-        Assert.Equal("Inari", items.Last().Game);
+        Assert.Equal("Inari", items[items.Count - 1].Game);
         Assert.Equal(cover, items[1].Picture?.FullPath);
-        Assert.Equal(thumbnail, items.Last().Picture?.FullPath);
+        Assert.Equal(thumbnail, items[items.Count - 1].Picture?.FullPath);
     }
 
     [Fact]

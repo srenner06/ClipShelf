@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New: ClipShelf works without an OBS script. Recordings without a game appear in the inbox, and you choose the game when you sort them
+- New: Recordings directly in a game's folder appear in the inbox too, not only those in `Raw`
+- New: If a recording's file name contains the game, the inbox fills it in for you
+
 ## 1.0.0
 
 - New: ClipShelf is available in German. It follows your Windows language, and you can change it in the settings

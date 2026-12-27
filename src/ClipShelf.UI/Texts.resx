@@ -183,8 +183,11 @@
   <data name="ChooseFolder" xml:space="preserve">
     <value>Choose folder</value>
   </data>
+  <data name="ChooseGameFirst" xml:space="preserve">
+    <value>Choose a game first</value>
+  </data>
   <data name="ChooseLibrary" xml:space="preserve">
-    <value>Choose the folder that contains your game folders</value>
+    <value>Choose the folder your recordings are saved to</value>
   </data>
   <data name="ChooseLibraryToContinue" xml:space="preserve">
     <value>Choose your recordings folder to continue.</value>
@@ -333,6 +336,9 @@
   <data name="EditorTitle" xml:space="preserve">
     <value>Video editor</value>
   </data>
+  <data name="ExistingGames" xml:space="preserve">
+    <value>Existing games</value>
+  </data>
   <data name="ExistingProjects" xml:space="preserve">
     <value>Existing projects</value>
   </data>
@@ -408,11 +414,17 @@
   <data name="GameCountOne" xml:space="preserve">
     <value>{0} game</value>
   </data>
+  <data name="GameFromFileName" xml:space="preserve">
+    <value>Taken from the file name.</value>
+  </data>
   <data name="GameHasClips" xml:space="preserve">
     <value>{0} has {1} in the inbox.</value>
   </data>
   <data name="GameHasNoClips" xml:space="preserve">
     <value>{0} has no unsorted clips in the inbox either.</value>
+  </data>
+  <data name="GameIsNew" xml:space="preserve">
+    <value>"{0}" is new. ClipShelf creates a folder for it.</value>
   </data>
   <data name="GameNotOpened" xml:space="preserve">
     <value>This game can't be opened</value>
@@ -484,7 +496,7 @@
     <value>You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.</value>
   </data>
   <data name="LibraryText" xml:space="preserve">
-    <value>Contains one folder per game.</value>
+    <value>The folder OBS saves to. Each game gets its own folder in it.</value>
   </data>
   <data name="LibraryTitle" xml:space="preserve">
     <value>Recordings folder</value>
@@ -597,6 +609,9 @@
   <data name="NoGamesText" xml:space="preserve">
     <value>Record something with OBS, or create a game here.</value>
   </data>
+  <data name="NoGameYet" xml:space="preserve">
+    <value>No game yet</value>
+  </data>
   <data name="NoPreview" xml:space="preserve">
     <value>This clip can't be previewed</value>
   </data>
@@ -655,7 +670,7 @@
     <value>No new clips. Record something with OBS.</value>
   </data>
   <data name="NothingToSortText" xml:space="preserve">
-    <value>There are no videos in any game's "{0}" folder.</value>
+    <value>New videos appear here when they are in your recordings folder, in a game's folder or in its "{0}" folder.</value>
   </data>
   <data name="NothingToUpload" xml:space="preserve">
     <value>Nothing to upload. Switch on Upload to YouTube for a video to see it here.</value>
@@ -674,6 +689,12 @@
   </data>
   <data name="NowAlsoIn" xml:space="preserve">
     <value>{0} is now also in {1}.</value>
+  </data>
+  <data name="ObsTip" xml:space="preserve">
+    <value>A free script lets OBS put recordings into the right game's folder.</value>
+  </data>
+  <data name="ObsTipLink" xml:space="preserve">
+    <value>Show how</value>
   </data>
   <data name="OlderCover" xml:space="preserve">
     <value>Older cover</value>
@@ -909,11 +930,17 @@
   <data name="SetupFound" xml:space="preserve">
     <value>Found {0} with {1}.</value>
   </data>
+  <data name="SetupFoundClipsMany" xml:space="preserve">
+    <value>Found {0} new clips. You choose their game when you sort them.</value>
+  </data>
+  <data name="SetupFoundClipsOne" xml:space="preserve">
+    <value>Found {0} new clip. You choose its game when you sort it.</value>
+  </data>
   <data name="SetUpHint" xml:space="preserve">
     <value>Creates the missing {0} and {1} folders. Your files stay where they are.</value>
   </data>
   <data name="SetupNoGames" xml:space="preserve">
-    <value>No games yet. Each game gets its own folder here, with new recordings in "{0}".</value>
+    <value>No clips yet. New recordings saved here appear in the inbox.</value>
   </data>
   <data name="SetupNoInbox" xml:space="preserve">
     <value>No game has a "{0}" folder yet. If yours has another name, enter it here.</value>
@@ -1034,6 +1061,9 @@
   </data>
   <data name="TransferWaiting" xml:space="preserve">
     <value>Waiting</value>
+  </data>
+  <data name="TypeGameName" xml:space="preserve">
+    <value>Type a game's name</value>
   </data>
   <data name="TypeProjectName" xml:space="preserve">
     <value>Type a project name</value>

@@ -183,8 +183,11 @@
   <data name="ChooseFolder" xml:space="preserve">
     <value>Ordner auswählen</value>
   </data>
+  <data name="ChooseGameFirst" xml:space="preserve">
+    <value>Wähle zuerst ein Spiel</value>
+  </data>
   <data name="ChooseLibrary" xml:space="preserve">
-    <value>Wähle den Ordner, in dem deine Spieleordner liegen</value>
+    <value>Wähle den Ordner, in dem deine Aufnahmen gespeichert werden</value>
   </data>
   <data name="ChooseLibraryToContinue" xml:space="preserve">
     <value>Wähle deinen Aufnahmeordner, um fortzufahren.</value>
@@ -333,6 +336,9 @@
   <data name="EditorTitle" xml:space="preserve">
     <value>Schnittprogramm</value>
   </data>
+  <data name="ExistingGames" xml:space="preserve">
+    <value>Vorhandene Spiele</value>
+  </data>
   <data name="ExistingProjects" xml:space="preserve">
     <value>Vorhandene Projekte</value>
   </data>
@@ -408,11 +414,17 @@
   <data name="GameCountOne" xml:space="preserve">
     <value>{0} Spiel</value>
   </data>
+  <data name="GameFromFileName" xml:space="preserve">
+    <value>Aus dem Dateinamen übernommen.</value>
+  </data>
   <data name="GameHasClips" xml:space="preserve">
     <value>{0} hat {1} im Eingang.</value>
   </data>
   <data name="GameHasNoClips" xml:space="preserve">
     <value>Auch im Eingang hat {0} keine unsortierten Clips.</value>
+  </data>
+  <data name="GameIsNew" xml:space="preserve">
+    <value>„{0}“ ist neu. ClipShelf erstellt einen Ordner dafür.</value>
   </data>
   <data name="GameNotOpened" xml:space="preserve">
     <value>Dieses Spiel kann nicht geöffnet werden</value>
@@ -484,7 +496,7 @@
     <value>Du kannst Clips ansehen, aber nicht sortieren. Falls der Ransomware-Schutz an ist, lass ClipShelf zu. Prüfe sonst die Berechtigungen des Ordners.</value>
   </data>
   <data name="LibraryText" xml:space="preserve">
-    <value>Enthält einen Ordner pro Spiel.</value>
+    <value>Der Ordner, in dem OBS speichert. Jedes Spiel bekommt darin einen eigenen Ordner.</value>
   </data>
   <data name="LibraryTitle" xml:space="preserve">
     <value>Aufnahmeordner</value>
@@ -597,6 +609,9 @@
   <data name="NoGamesText" xml:space="preserve">
     <value>Nimm etwas mit OBS auf oder erstelle hier ein Spiel.</value>
   </data>
+  <data name="NoGameYet" xml:space="preserve">
+    <value>Noch kein Spiel</value>
+  </data>
   <data name="NoPreview" xml:space="preserve">
     <value>Für diesen Clip gibt es keine Vorschau</value>
   </data>
@@ -655,7 +670,7 @@
     <value>Keine neuen Clips. Nimm etwas mit OBS auf.</value>
   </data>
   <data name="NothingToSortText" xml:space="preserve">
-    <value>Bei keinem Spiel liegen Videos im Ordner „{0}“.</value>
+    <value>Neue Videos erscheinen hier, wenn sie in deinem Aufnahmeordner, im Ordner eines Spiels oder in dessen Ordner „{0}“ liegen.</value>
   </data>
   <data name="NothingToUpload" xml:space="preserve">
     <value>Nichts hochzuladen. Schalte bei einem Video „Auf YouTube hochladen“ ein, um es hier zu sehen.</value>
@@ -674,6 +689,12 @@
   </data>
   <data name="NowAlsoIn" xml:space="preserve">
     <value>{0} ist jetzt auch in {1}.</value>
+  </data>
+  <data name="ObsTip" xml:space="preserve">
+    <value>Mit einem kostenlosen Skript legt OBS Aufnahmen gleich in den Ordner des richtigen Spiels.</value>
+  </data>
+  <data name="ObsTipLink" xml:space="preserve">
+    <value>Anleitung</value>
   </data>
   <data name="OlderCover" xml:space="preserve">
     <value>Älteres Cover</value>
@@ -909,11 +930,17 @@
   <data name="SetupFound" xml:space="preserve">
     <value>{0} mit {1} gefunden.</value>
   </data>
+  <data name="SetupFoundClipsMany" xml:space="preserve">
+    <value>{0} neue Clips gefunden. Das Spiel wählst du beim Sortieren.</value>
+  </data>
+  <data name="SetupFoundClipsOne" xml:space="preserve">
+    <value>{0} neuer Clip gefunden. Das Spiel wählst du beim Sortieren.</value>
+  </data>
   <data name="SetUpHint" xml:space="preserve">
     <value>Erstellt die fehlenden Ordner {0} und {1}. Deine Dateien bleiben, wo sie sind.</value>
   </data>
   <data name="SetupNoGames" xml:space="preserve">
-    <value>Noch keine Spiele. Jedes Spiel bekommt hier seinen eigenen Ordner, mit neuen Aufnahmen in „{0}“.</value>
+    <value>Noch keine Clips. Neue Aufnahmen in diesem Ordner erscheinen im Eingang.</value>
   </data>
   <data name="SetupNoInbox" xml:space="preserve">
     <value>Noch kein Spiel hat einen Ordner „{0}“. Falls deiner anders heißt, gib den Namen hier ein.</value>
@@ -1034,6 +1061,9 @@
   </data>
   <data name="TransferWaiting" xml:space="preserve">
     <value>Wartet</value>
+  </data>
+  <data name="TypeGameName" xml:space="preserve">
+    <value>Namen eines Spiels eingeben</value>
   </data>
   <data name="TypeProjectName" xml:space="preserve">
     <value>Projektnamen eingeben</value>

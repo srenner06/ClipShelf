@@ -1,28 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net11.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>ClipShelf</AssemblyName>
-    <ApplicationIcon>ClipShelf.ico</ApplicationIcon>
-    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" />
-    <PackageReference Include="Microsoft.Extensions.Validation" VersionOverride="11.0.0" />
-    <PackageReference Include="Velopack" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="ClipShelf.ico" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\ClipShelf.UI\ClipShelf.UI.csproj" />
-  </ItemGroup>
-  <!-- WebView2 also references its WPF control, which is unused here and causes a WindowsBase version conflict. -->
-  <Target Name="RemoveWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
-    </ItemGroup>
-  </Target>
-</Project>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net11.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<AssemblyName>ClipShelf</AssemblyName>
+		<ApplicationIcon>ClipShelf.ico</ApplicationIcon>
+		<SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+		<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+		<!-- The Recycle Bin and video info use classic COM interfaces, which LibraryImport does not support. -->
+		<NoWarn>$(NoWarn);SYSLIB1054;SYSLIB1096</NoWarn>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" />
+		<PackageReference Include="Velopack" />
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="ClipShelf.ico" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\ClipShelf.UI\ClipShelf.UI.csproj" />
+	</ItemGroup>
+</Project>

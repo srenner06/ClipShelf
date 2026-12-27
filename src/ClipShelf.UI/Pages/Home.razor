@@ -55,12 +55,12 @@ else
         }
 
         <div class="shelf-home">
-            <HomeList Title="@Texts.ToSort" Items="_overview.GamesToSort" Count="_overview.GamesToSort.Sum(g => g.UnsortedClips)" EmptyText="@Texts.NothingToSortHome" MoreLink="@LibraryLinks.AllClips">
-                <ItemTemplate Context="game">
-                    <a class="shelf-item" href="@LibraryLinks.Inbox(game.Name)">
-                        <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-small" />
-                        <span class="shelf-item-text"><span class="shelf-file" title="@game.Name">@game.Name</span></span>
-                        <span class="shelf-size">@Format.Count(game.UnsortedClips, Texts.ClipCountOne, Texts.ClipCountMany)</span>
+            <HomeList Title="@Texts.ToSort" Items="_overview.ClipsToSort" Count="_overview.ClipsToSort.Sum(c => c.Count)" EmptyText="@Texts.NothingToSortHome" MoreLink="@LibraryLinks.AllClips">
+                <ItemTemplate Context="clips">
+                    <a class="shelf-item" href="@LibraryLinks.Inbox(clips.Game)">
+                        <Picture Name="@Format.GameName(clips.Game)" Image="clips.Cover" Class="shelf-picture-small" />
+                        <span class="shelf-item-text"><span class="shelf-file" title="@Format.GameName(clips.Game)">@Format.GameName(clips.Game)</span></span>
+                        <span class="shelf-size">@Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany)</span>
                     </a>
                 </ItemTemplate>
             </HomeList>

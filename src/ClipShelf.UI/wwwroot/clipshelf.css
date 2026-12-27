@@ -440,6 +440,18 @@ html, body {
     margin-top: 8px;
 }
 
+.shelf-sort-game {
+    margin-bottom: 8px;
+}
+
+.shelf-sort-game .shelf-hint {
+    margin: 4px 0 0;
+}
+
+.shelf-settings .shelf-obs-tip {
+    margin: 12px 0 0;
+}
+
 .shelf-suggest {
     position: relative;
     flex: 1;

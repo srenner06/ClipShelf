@@ -8,4 +8,8 @@
       <StronglyTypedFileName>$(IntermediateOutputPath)Texts.g.cs</StronglyTypedFileName>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup>
+    <!-- WebView2 also references its WPF control, which is unused here and causes a WindowsBase version conflict. -->
+    <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.Wpf'))" />
+  </ItemGroup>
 </Project>

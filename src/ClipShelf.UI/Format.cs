@@ -23,8 +23,16 @@ internal static class Format
         return game.UnsortedClips > 0 ? $"{projects} · {Texts.UnsortedCount.With(game.UnsortedClips)}" : projects;
     }
 
-    public static string Total(LibrarySpace space) =>
-        (space.Games.Count == 1 ? Texts.StorageUsedOne : Texts.StorageUsedMany).With(FileSize(space.Total), space.Games.Count);
+    public static string GameName(string game) => game.Length == 0 ? Texts.NoGameYet : game;
+
+    public static string Total(LibrarySpace space)
+    {
+        var games = space.Games.Count(g => g.IsGame);
+        if (games == 0)
+            return FileSize(space.Total);
+
+        return (games == 1 ? Texts.StorageUsedOne : Texts.StorageUsedMany).With(FileSize(space.Total), games);
+    }
 
     public static string FolderError(Exception exception) => exception switch
     {

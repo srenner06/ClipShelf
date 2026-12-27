@@ -2,8 +2,8 @@
 
 <details class="shelf-space">
     <summary>
-        <Picture Name="@Game.Name" Image="Game.Cover" Class="shelf-picture-small" />
-        <span class="shelf-space-name" title="@Game.Name">@Game.Name</span>
+        <Picture Name="@Name" Image="Game.Cover" Class="shelf-picture-small" />
+        <span class="shelf-space-name" title="@Name">@Name</span>
         <span class="shelf-space-track">
             <span class="shelf-space-bar" style="width: @Percent(Game.Total, LargestTotal)" role="img" aria-label="@string.Join(", ", Parts.Select(p => p.Text))">
                 @foreach (var part in Parts.Where(IsVisible))
@@ -42,13 +42,22 @@
                 }
             </ul>
         }
-        <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Game(Game.Name)">@Texts.OpenGame</MudButton>
+        @if (Game.IsGame)
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Game(Game.Name)">@Texts.OpenGame</MudButton>
+        }
+        else
+        {
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Inbox(Game.Name)">@Texts.Inbox</MudButton>
+        }
     </div>
 </details>
 
 @code {
     [Parameter, EditorRequired] public GameSpace Game { get; set; } = null!;
     [Parameter, EditorRequired] public long LargestTotal { get; set; }
+
+    private string Name => Format.GameName(Game.Name);
 
     private IReadOnlyList<SpacePart> Parts => SpacePart.GetParts(Game);
 
