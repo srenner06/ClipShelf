@@ -19,6 +19,15 @@ jobs:
       REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Check the address for error reports
+        env:
+          CLIPSHELF_REPORT_DSN: ${{ secrets.CLIPSHELF_REPORT_DSN }}
+        run: |
+          $address = $env:CLIPSHELF_REPORT_DSN -as [uri]
+          if (-not $address.IsAbsoluteUri -or -not $address.UserInfo) {
+              throw 'The secret CLIPSHELF_REPORT_DSN is missing or not a valid DSN. Set it under Settings > Secrets and variables > Actions, then run this job again.'
+          }
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6

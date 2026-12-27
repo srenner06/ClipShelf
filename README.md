@@ -178,7 +178,7 @@ git tag v1.2.0 -m "ClipShelf 1.2.0"
 git push origin v1.2.0
 ```
 
-GitHub then tests, builds and publishes the release. The version comes from the tag, so there is nothing else to change. Without a changelog entry, the release stops before anything is published.
+GitHub then tests, builds and publishes the release. The version comes from the tag, so there is nothing else to change. Without a changelog entry, or without the address for error reports in the secret `CLIPSHELF_REPORT_DSN`, the release stops before anything is published.
 
 If the tag doesn't start the release, open **Actions > Release > Run workflow** on GitHub and choose the tag there.
 
