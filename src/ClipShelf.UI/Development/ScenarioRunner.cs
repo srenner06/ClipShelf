@@ -32,6 +32,7 @@ internal sealed class ScenarioRunner
     private void Prepare(Scenario scenario, string dataFolder)
     {
         var libraryFolder = Path.Combine(dataFolder, "Recordings");
+        var recordingFolder = Path.Combine(dataFolder, "Radeon ReLive");
         var settings = new ClipShelfSettings { LibraryFolder = libraryFolder, Language = AppLanguage.Current, Theme = _theme.Theme };
 
         switch (scenario)
@@ -44,11 +45,11 @@ internal sealed class ScenarioRunner
                 new SettingsStore(dataFolder).Save(settings);
                 break;
             case Scenario.SampleLibrary:
-                SampleLibrary.Create(settings);
-                new SettingsStore(dataFolder).Save(settings);
+                SampleLibrary.Create(settings, recordingFolder);
+                new SettingsStore(dataFolder).Save(settings with { RecordingFolders = new FolderList(recordingFolder) });
                 break;
             case Scenario.MissingFolders:
-                new SettingsStore(dataFolder).Save(settings with { ArchiveFolder = Path.Combine(dataFolder, "Archive") });
+                new SettingsStore(dataFolder).Save(settings with { ArchiveFolder = Path.Combine(dataFolder, "Archive"), RecordingFolders = new FolderList(recordingFolder) });
                 break;
         }
     }

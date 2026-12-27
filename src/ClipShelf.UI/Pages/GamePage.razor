@@ -4,7 +4,7 @@
 @inject ErrorNotifier Errors
 @inject LibraryView View
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects.Any(p => p.IsExporting)" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects.Any(p => p.IsExporting)" />
 <LibraryTrail OnRefresh="LoadAsync" />
 
 @if (_error is not null)

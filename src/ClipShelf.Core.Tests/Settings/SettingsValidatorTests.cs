@@ -52,4 +52,17 @@ public sealed class SettingsValidatorTests
     [InlineData(@"\\server\share\Backup")]
     public void Accepts_folders_outside_the_library(string folder) =>
         Assert.Null(SettingsValidator.GetUnusedFolderError(WithArchive(folder)));
+
+    [Theory]
+    [InlineData(@"C:\Games", false)]
+    [InlineData(@"C:\Games\Sekiro", false)]
+    [InlineData(@"D:\Archive\Old", false)]
+    [InlineData(@"C:\", true)]
+    [InlineData(@"C:\Videos", true)]
+    public void Checks_recording_folders(string folder, bool isValid)
+    {
+        var settings = new ClipShelfSettings { LibraryFolder = @"C:\Games", ArchiveFolder = @"D:\Archive", RecordingFolders = new FolderList(folder) };
+
+        Assert.Equal(isValid, SettingsValidator.GetRecordingFoldersError(settings) is null);
+    }
 }

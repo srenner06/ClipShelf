@@ -1,7 +1,6 @@
 @page "/inbox"
 @implements IDisposable
 @inject SettingsStore SettingsStore
-@inject IFolderPicker FolderPicker
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ClipSorter Sorter
@@ -22,14 +21,19 @@ else
 {
     <div class="shelf-toolbar">
         <MudIcon Icon="@Icons.Material.Rounded.Folder" Size="Size.Small" />
-        <span class="shelf-path" title="@_settings.LibraryFolder">@_settings.LibraryFolder</span>
+        <span class="shelf-path" title="@string.Join('\n', _settings.ClipFolders)">@FolderText</span>
         @if (Sorter.LastSorted is { Count: > 0 } last)
         {
             <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@(Texts.PutBack.With(last.Count == 1 ? last.Single().FileName : Format.Count(last.Count, Texts.ClipCountOne, Texts.ClipCountMany)))" data-shortcut="ctrl+z">@Texts.Undo</MudButton>
         }
-        <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">@Texts.ChangeFolder</MudButton>
+        <MudButton Size="Size.Small" Disabled="_busy" Href="/settings">@Texts.ChangeFolder</MudButton>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">@Texts.Refresh</MudButton>
     </div>
+
+    @foreach (var folder in _missingFolders)
+    {
+        <p class="shelf-hint" role="status" @key="folder">@Texts.RecordingFolderNotReachedText.With(folder)</p>
+    }
 
     @if (_unfinishedClips > 0)
     {
@@ -44,7 +48,7 @@ else
     {
         <EmptyState Icon="@Icons.Material.Rounded.Inbox"
                     Title="@Texts.NothingToSort"
-                    Text="@(Texts.NothingToSortText.With(_settings.InboxFolderName))" />
+                    Text="@((_settings.RecordingFolders.Count == 0 ? Texts.NothingToSortText : Texts.NothingToSortInFoldersText).With(_settings.InboxFolderName))" />
     }
     else if (_recordings is not null)
     {
@@ -63,7 +67,7 @@ else
                                 <li @key="recording.FullPath" class="@(IsMarked(recording) ? "shelf-marked" : null)">
                                     <label class="shelf-check"><input type="checkbox" checked="@IsMarked(recording)" disabled="@_busy" @onclick="args => Mark(recording, args.ShiftKey)" aria-label="@(Texts.SelectClip.With(recording.FileName))" /></label>
                                     <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="args => OnRowClick(recording, args)">
-                                        <ClipSummary @key="recording.SizeInBytes" Recording="recording" />
+                                        <ClipSummary @key="recording.SizeInBytes" Recording="recording" Source="@GetSource(recording)" />
                                     </button>
                                 </li>
                             }
@@ -77,7 +81,7 @@ else
                 <div class="shelf-detail">
                     @if (_selected is not null)
                     {
-                        <ClipPlayer Recording="_selected" GameFolder="@GameLibrary.GetFolder(_settings, _selected.Game)" OnClose="() => Select(null)" />
+                        <ClipPlayer Recording="_selected" GameFolder="@ClipOrigin.GetMomentsFolder(_settings, _selected.FullPath)" Source="@GetSource(_selected)" OnClose="() => Select(null)" />
                     }
                     <SortPanel @key="@(_marked.Count > 0 ? "selection" : _targets.Single().FullPath)"
                                Clips="_targets"
@@ -87,6 +91,8 @@ else
                                Game="@_game"
                                IsGameSuggested="_game.Length > 0 && _game == _suggestedGame"
                                GameChanged="ChooseGame"
+                               IsGameChanging="_isGameChanging"
+                               OnChangeGame="StartChangingGame"
                                UnusedTarget="@UnusedTarget"
                                ShowRecycle="_settings.UnusedClips != UnusedClips.RecycleBin"
                                Busy="_busy"
@@ -121,8 +127,14 @@ else
     private bool _loading;
     private bool _busy;
     private bool _hasScrolled;
+    private bool _isGameChanging;
+    private IReadOnlyList<string> _missingFolders = [];
 
     [SupplyParameterFromQuery(Name = "game")] private string? RequestedGame { get; set; }
+
+    private string FolderText => _settings.RecordingFolders.Count == 0
+        ? _settings.LibraryFolder!
+        : Texts.ClipsFromFolders.With(string.Join(", ", _settings.ClipFolders.Select(Format.FolderName)));
 
     private string? UnusedTarget => _settings.UnusedClips switch
     {
@@ -134,7 +146,9 @@ else
 
     private bool HasClipsWithoutGame => _targets.Any(t => !t.HasGame);
 
-    private bool IsGameMissing => HasClipsWithoutGame && TargetGame is null;
+    private bool IsGameChosen => HasClipsWithoutGame || _isGameChanging;
+
+    private bool IsGameMissing => IsGameChosen && TargetGame is null;
 
     private string? TargetGame
     {
@@ -143,7 +157,7 @@ else
             if (_targets.Select(t => t.Game).Distinct().Count() != 1)
                 return null;
 
-            return HasClipsWithoutGame ? ChosenGame : _targets.First().Game;
+            return IsGameChosen ? ChosenGame : _targets.First().Game;
         }
     }
 
@@ -174,21 +188,17 @@ else
         Watcher.Changed -= Reload;
     }
 
-    private async Task ChooseFolderAsync()
-    {
-        var folder = await FolderPicker.PickFolderAsync(Texts.ChooseLibrary, _settings.LibraryFolder);
-        if (folder is null)
-            return;
-
-        _settings = _settings with { LibraryFolder = folder };
-        SettingsStore.Save(_settings);
-        _recordings = null;
-        _marked.Clear();
-        Select(null);
-        await LoadAsync();
-    }
+    private string? GetSource(Recording recording) =>
+        _settings.RecordingFolders.Count == 0 ? null : Format.FolderName(ClipOrigin.FindRoot(_settings, recording.FullPath));
 
     private bool IsRequested(string game) => game.Equals(RequestedGame, StringComparison.OrdinalIgnoreCase);
+
+    private void StartChangingGame()
+    {
+        _game = TargetGame ?? "";
+        _suggestedGame = null;
+        _isGameChanging = true;
+    }
 
     private void ChooseGame(string game)
     {
@@ -271,9 +281,11 @@ else
 
     private void UpdateTargets()
     {
-        _targets = _marked.Count > 0
+        var targets = _marked.Count > 0
             ? GetOrdered().Where(IsMarked).ToArray()
             : new[] { _selected }.OfType<Recording>().ToArray();
+        _isGameChanging = _isGameChanging && targets.Select(t => t.FullPath).SequenceEqual(_targets.Select(t => t.FullPath));
+        _targets = targets;
         if (HasClipsWithoutGame)
             SuggestGame();
 
@@ -283,35 +295,41 @@ else
     private List<Recording> GetOrdered() => (_recordings ?? []).GroupBy(r => r.Game).SelectMany(g => g).ToList();
 
     private Task MoveToProjectAsync(string name) =>
-        SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), Texts.ClipMovedTo, Texts.ClipsMovedTo, name);
+        SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), clips => DescribeMove(clips, name));
 
-    private Task MoveToUnusedAsync()
+    private Task MoveToUnusedAsync() => SortAsync(clips => Sorter.MoveToUnused(_settings, clips), clips => _settings.UnusedClips switch
     {
-        var (one, many) = _settings.UnusedClips switch
-        {
-            UnusedClips.Archive => (Texts.ClipMovingToArchive, Texts.ClipsMovingToArchive),
-            UnusedClips.RecycleBin => (Texts.ClipRecycled, Texts.ClipsRecycled),
-            _ => (Texts.ClipMovedTo, Texts.ClipsMovedTo),
-        };
-        return SortAsync(clips => Sorter.MoveToUnused(_settings, clips), one, many, _settings.UnusedFolderName);
+        UnusedClips.Archive => Format.Count(clips.Count, Texts.ClipMovingToArchive, Texts.ClipsMovingToArchive),
+        UnusedClips.RecycleBin => DescribeRecycled(clips),
+        _ => DescribeMove(clips, _settings.UnusedFolderName),
+    });
+
+    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, DescribeRecycled);
+
+    private string DescribeMove(IReadOnlyList<Recording> clips, string folderName)
+    {
+        var (one, many) = clips.Any(c => Transfers.Contains(c.FullPath))
+            ? (Texts.ClipMovingTo, Texts.ClipsMovingTo)
+            : (Texts.ClipMovedTo, Texts.ClipsMovedTo);
+        return (clips.Count == 1 ? one : many).With(clips.Count, folderName);
     }
 
-    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, Texts.ClipRecycled, Texts.ClipsRecycled);
+    private static string DescribeRecycled(IReadOnlyList<Recording> clips) => Format.Count(clips.Count, Texts.ClipRecycled, Texts.ClipsRecycled);
 
-    private async Task SortAsync(Action<IReadOnlyList<Recording>> sort, string messageForOne, string messageForMany, string folderName = "")
+    private async Task SortAsync(Action<IReadOnlyList<Recording>> sort, Func<IReadOnlyList<Recording>, string> describe)
     {
         if (_busy || _targets.Count == 0)
             return;
 
         var clips = _targets;
-        var game = HasClipsWithoutGame ? TargetGame : null;
+        var game = IsGameChosen ? TargetGame : null;
         _lastGame = game ?? _lastGame;
         var next = _selected is not null && !clips.Contains(_selected) ? _selected : FindNext(clips);
 
         await RunAsync(() =>
         {
             sort(game is null ? clips : GameLibrary.AssignGame(_settings, clips, game));
-            return Task.FromResult((next?.FullPath, (clips.Count == 1 ? messageForOne : messageForMany).With(clips.Count, folderName)));
+            return Task.FromResult((next?.FullPath, describe(clips)));
         });
     }
 
@@ -367,27 +385,30 @@ else
 
     private async Task LoadAsync(string? pathToSelect)
     {
-        if (_settings.LibraryFolder is not { } folder)
+        if (_settings.LibraryFolder is not { } library)
             return;
 
-        Watcher.Watch(folder);
+        var folders = _settings.ClipFolders;
+        _ = Task.Run(() => Watcher.Watch(folders));
         _loading = true;
         try
         {
-            var clips = await Task.Run(() => InboxScanner.Scan(folder, _settings.InboxFolderName)
+            var reachableFolders = Task.Run(() => FolderCheck.FindReachable(folders));
+            var clips = await Task.Run(() => InboxScanner.Scan(_settings)
                 .Where(r => !Transfers.Contains(r.FullPath))
                 .ToLookup(MediaFiles.IsBeingWritten));
             var recordings = clips[false].ToArray();
             _unfinishedClips = clips[true].Count();
+            _missingFolders = folders.Except(await reachableFolders).Where(f => f != library).ToArray();
             _error = null;
-            if (MediaSource.TryChangeFolder(folder))
+            if (MediaSource.TryAddFolders(await reachableFolders))
             {
                 Navigation.Refresh(forceReload: true);
                 return;
             }
 
             var selectedPath = pathToSelect ?? _selected?.FullPath;
-            _games = recordings.Any(r => !r.HasGame) ? await Task.Run(() => GameLibrary.GetChoices(_settings)) : [];
+            _games = await Task.Run(() => GameLibrary.GetChoices(_settings));
             _covers = recordings.Where(r => r.HasGame).Select(r => r.Game).Distinct().ToDictionary(g => g, g => CoverStore.Find(GameLibrary.GetFolder(_settings, g)));
             _recordings = recordings;
             _marked.IntersectWith(recordings.Select(r => r.FullPath));

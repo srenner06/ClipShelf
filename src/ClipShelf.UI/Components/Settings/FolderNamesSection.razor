@@ -1,0 +1,36 @@
+<section>
+    <details class="shelf-details">
+        <summary>
+            <h2>@Texts.FolderNames</h2>
+            <span>@string.Join(", ", Value.InboxFolderName, Value.ProjectsFolderName, Value.FootageFolderName)</span>
+        </summary>
+        <div class="shelf-fields">
+            <MudTextField Value="Value.InboxFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { InboxFolderName = value })" Immediate="true" Label="@Texts.NewRecordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField Value="Value.ProjectsFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { ProjectsFolderName = value })" Immediate="true" Label="@Texts.Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField Value="Value.FootageFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { FootageFolderName = value })" Immediate="true" Label="@Texts.FootageInProject" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+        <p>@Texts.FolderNamesText</p>
+        @if (Value != WithDefaultNames)
+        {
+            <MudButton Size="Size.Small" OnClick="() => ValueChanged.InvokeAsync(WithDefaultNames)">@Texts.UseDefaultNames</MudButton>
+        }
+    </details>
+    @if (SettingsValidator.GetFolderNameError(Value) is { } error)
+    {
+        <p class="shelf-settings-error" role="alert">@error</p>
+    }
+</section>
+
+@code {
+    private static readonly ClipShelfSettings Defaults = new();
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    private ClipShelfSettings WithDefaultNames => Value with
+    {
+        InboxFolderName = Defaults.InboxFolderName,
+        ProjectsFolderName = Defaults.ProjectsFolderName,
+        FootageFolderName = Defaults.FootageFolderName,
+    };
+}

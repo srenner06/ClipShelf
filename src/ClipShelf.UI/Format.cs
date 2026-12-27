@@ -28,6 +28,8 @@ internal static class Format
 
     public static string GameName(string game) => game.Length == 0 ? Texts.NoGameYet : game;
 
+    public static string FolderName(string folder) => Path.GetFileName(folder) is { Length: > 0 } name ? name : folder;
+
     public static string Total(LibrarySpace space)
     {
         var games = space.Games.Count(g => g.IsGame);

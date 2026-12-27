@@ -9,7 +9,7 @@ public sealed class InboxScannerTests : IDisposable
 
     public void Dispose() => _library.Dispose();
 
-    private IReadOnlyList<Recording> Scan(string inbox = "Raw") => InboxScanner.Scan(_library.Path, inbox);
+    private IReadOnlyList<Recording> Scan(string inbox = "Raw") => InboxScanner.ScanLibrary(_library.Path, inbox, "Projects");
 
     [Fact]
     public void Finds_recordings_of_every_game_newest_first()
@@ -98,6 +98,6 @@ public sealed class InboxScannerTests : IDisposable
     [Fact]
     public void Reports_a_missing_library_folder()
     {
-        Assert.Throws<DirectoryNotFoundException>(() => InboxScanner.Scan(Path.Combine(_library.Path, "missing"), "Raw"));
+        Assert.Throws<DirectoryNotFoundException>(() => InboxScanner.ScanLibrary(Path.Combine(_library.Path, "missing"), "Raw", "Projects"));
     }
 }

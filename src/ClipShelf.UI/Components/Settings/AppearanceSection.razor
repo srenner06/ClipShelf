@@ -4,7 +4,6 @@
         <ThemeSelect Value="@Value.Theme" ValueChanged="theme => ValueChanged.InvokeAsync(Value with { Theme = theme })" />
         <LanguageSelect Value="@Value.Language" ValueChanged="language => ValueChanged.InvokeAsync(Value with { Language = language })" />
     </div>
-    <p>@Texts.LanguageText</p>
 </section>
 
 @code {

@@ -10,13 +10,14 @@ public sealed class LibraryWatcherTests : IDisposable
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
     private readonly TemporaryFolder _library = new();
+    private readonly TemporaryFolder _recordings = new();
     private readonly LibraryWatcher _watcher = new();
     private readonly SemaphoreSlim _changes = new(0);
 
     public LibraryWatcherTests()
     {
         _watcher.Changed += () => _changes.Release();
-        _watcher.Watch(_library.Path);
+        _watcher.Watch([_library.Path, _recordings.Path]);
     }
 
     public void Dispose()
@@ -24,6 +25,7 @@ public sealed class LibraryWatcherTests : IDisposable
         _watcher.Dispose();
         _changes.Dispose();
         _library.Dispose();
+        _recordings.Dispose();
     }
 
     private Task<bool> WaitForChangeAsync(TimeSpan time) => _changes.WaitAsync(time, TestContext.Current.CancellationToken);
@@ -65,7 +67,22 @@ public sealed class LibraryWatcherTests : IDisposable
     }
 
     [Fact]
-    public void Accepts_a_missing_folder() => _watcher.Watch(Path.Combine(_library.Path, "gone"));
+    public async Task Watches_several_folders_until_they_are_removed()
+    {
+        _recordings.AddFile("a.mp4");
+        Assert.True(await WaitForChangeAsync(Patience));
+
+        _watcher.Watch([_library.Path]);
+        await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        while (_changes.CurrentCount > 0)
+            await WaitForChangeAsync(Patience);
+
+        _recordings.AddFile("b.mp4");
+        Assert.False(await WaitForChangeAsync(TimeSpan.FromSeconds(2)));
+    }
+
+    [Fact]
+    public void Accepts_a_missing_folder() => _watcher.Watch([Path.Combine(_library.Path, "gone")]);
 
     [Fact]
     public void Notices_that_a_recording_is_still_being_written()

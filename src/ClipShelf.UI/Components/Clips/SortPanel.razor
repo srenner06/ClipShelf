@@ -17,11 +17,18 @@
         @if (NeedsGame)
         {
             <div class="shelf-sort-game">
-                <SuggestionField Value="@Game" ValueChanged="GameChanged" Choices="Games" Label="@Texts.Game" ListLabel="@Texts.ExistingGames" Shortcut="g" Disabled="Busy" Error="@(Game.Length > 0 ? GameError : null)" />
+                <SuggestionField Value="@Game" ValueChanged="GameChanged" Choices="Games" Label="@Texts.Game" ListLabel="@Texts.ExistingGames" Shortcut="g" Disabled="Busy" IsFocused="IsGameChanging" Error="@(Game.Length > 0 ? GameError : null)" />
                 @if (IsGameSuggested || IsNewGame)
                 {
                     <p class="shelf-hint" role="status">@(IsGameSuggested ? Texts.GameFromFileName : "") @(IsNewGame ? Texts.GameIsNew.With(Game.Trim()) : "")</p>
                 }
+            </div>
+        }
+        else if (Clips.FirstOrDefault() is { } clip)
+        {
+            <div class="shelf-sort-into">
+                <span>@Texts.SortIntoGame <strong>@clip.Game</strong></span>
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="OnChangeGame" data-shortcut="g">@Texts.OtherGame</MudButton>
             </div>
         }
         <form class="shelf-sort-new" @onsubmit="SubmitAsync">
@@ -71,6 +78,8 @@
     [Parameter] public string Game { get; set; } = "";
     [Parameter] public bool IsGameSuggested { get; set; }
     [Parameter] public EventCallback<string> GameChanged { get; set; }
+    [Parameter] public bool IsGameChanging { get; set; }
+    [Parameter] public EventCallback OnChangeGame { get; set; }
     [Parameter] public bool IsSelection { get; set; }
     [Parameter] public bool ShowRecycle { get; set; }
     [Parameter] public bool Busy { get; set; }
@@ -79,7 +88,7 @@
     [Parameter] public EventCallback OnRecycle { get; set; }
     [Parameter] public EventCallback OnClear { get; set; }
 
-    private bool NeedsGame => Clips.Any(c => !c.HasGame);
+    private bool NeedsGame => IsGameChanging || Clips.Any(c => !c.HasGame);
 
     private string? GameError => ItemName.GetError(Game);
 

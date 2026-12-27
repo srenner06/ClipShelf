@@ -25,6 +25,17 @@ public static class SettingsValidator
     public static string? GetArchiveFolderError(ClipShelfSettings settings) =>
         settings.ArchiveFolder is { } folder && IsInLibrary(settings, folder) ? Texts.OutsideLibrary : null;
 
+    public static string? GetRecordingFoldersError(ClipShelfSettings settings) =>
+        settings.RecordingFolders.Select(f => GetRecordingFolderError(settings, f)).FirstOrDefault(e => e is not null);
+
+    public static string? GetRecordingFolderError(ClipShelfSettings settings, string folder)
+    {
+        if (IsInLibrary(settings, folder))
+            return Texts.RecordingFolderInLibrary;
+
+        return settings.ArchiveFolder is { } archive && IsSameOrInside(folder, archive) ? Texts.RecordingFolderInArchive : null;
+    }
+
     internal static bool IsInLibrary(ClipShelfSettings settings, string path) =>
         settings.LibraryFolder is { } library && IsSameOrInside(path, library);
 
@@ -36,7 +47,7 @@ public static class SettingsValidator
 
     private static bool IsSameName(string first, string second) => first.Trim().Equals(second.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    internal static bool IsSameOrInside(string path, string folder)
+    public static bool IsSameOrInside(string path, string folder)
     {
         var relative = Path.GetRelativePath(folder, path);
         return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);

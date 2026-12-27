@@ -8,8 +8,9 @@ public sealed class LibraryWatcher : IDisposable
     private static readonly TimeSpan CheckAgainTime = TimeSpan.FromSeconds(2);
 
     private readonly Lock _lock = new();
+    private readonly Lock _watchLock = new();
+    private readonly Dictionary<string, FileSystemWatcher> _watchers = [];
     private readonly Timer _timer;
-    private FileSystemWatcher? _watcher;
     private DateTime? _dueAt;
 
     public LibraryWatcher()
@@ -19,15 +20,28 @@ public sealed class LibraryWatcher : IDisposable
 
     public event Action? Changed;
 
-    public void Watch(string folder)
+    public void Watch(IReadOnlyList<string> folders)
     {
-        lock (_lock)
-        {
-            if (_watcher is { EnableRaisingEvents: true } && _watcher.Path == folder)
-                return;
+        if (!_watchLock.TryEnter())
+            return;
 
-            _watcher?.Dispose();
-            _watcher = Create(folder);
+        try
+        {
+            foreach (var (folder, watcher) in _watchers.Where(w => !w.Value.EnableRaisingEvents || !folders.Contains(w.Key)).ToArray())
+            {
+                watcher.Dispose();
+                _watchers.Remove(folder);
+            }
+
+            foreach (var folder in folders.Where(f => !_watchers.ContainsKey(f)))
+            {
+                if (Create(folder) is { } watcher)
+                    _watchers.Add(folder, watcher);
+            }
+        }
+        finally
+        {
+            _watchLock.Exit();
         }
     }
 
@@ -35,8 +49,14 @@ public sealed class LibraryWatcher : IDisposable
 
     public void Dispose()
     {
-        lock (_lock)
-            _watcher?.Dispose();
+        if (_watchLock.TryEnter(TimeSpan.FromSeconds(1)))
+        {
+            foreach (var watcher in _watchers.Values)
+                watcher.Dispose();
+
+            _watchers.Clear();
+            _watchLock.Exit();
+        }
 
         _timer.Dispose();
     }

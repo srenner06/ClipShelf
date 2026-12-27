@@ -9,12 +9,13 @@ public sealed class BatchTests : IDisposable
 {
     private readonly TemporaryFolder _library = new();
     private readonly TemporaryFolder _other = new();
-    private readonly TransferQueue _transfers = new(new FileMover((_, _) => false));
+    private readonly TransferQueue _transfers;
     private readonly ClipSorter _sorter;
     private readonly ClipShelfSettings _settings;
 
     public BatchTests()
     {
+        _transfers = new TransferQueue(new FileMover((_, targetPath) => targetPath.StartsWith(_library.Path, StringComparison.Ordinal)));
         _sorter = new ClipSorter(new FakeRecycleBin(Path.Combine(_other.Path, "bin")), _transfers);
         _settings = new ClipShelfSettings { LibraryFolder = _library.Path };
     }

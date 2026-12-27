@@ -2,7 +2,7 @@
 @inject SettingsStore SettingsStore
 @inject LibraryView View
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
 <PageHeader Title="@Texts.Projects" Subtitle="@Texts.ProjectsSubtitle">
     <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
 </PageHeader>

@@ -33,7 +33,7 @@ public sealed class SettingsStoreTests : IDisposable
     public void Saves_and_overwrites_settings()
     {
         var folder = Path.Combine(_data.Path, "not", "created", "yet");
-        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", InboxFolderName = "New", UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup", VideoEditorPath = @"D:\Editor\Editor.exe", LibrarySort = LibrarySort.Name, Theme = AppTheme.Light };
+        var expected = new ClipShelfSettings { LibraryFolder = @"C:\Vidéos\OBS", RecordingFolders = new FolderList(@"D:\Radeon ReLive", @"E:\"), InboxFolderName = "New", UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup", VideoEditorPath = @"D:\Editor\Editor.exe", LibrarySort = LibrarySort.Name, Theme = AppTheme.Light };
 
         new SettingsStore(folder).Save(new ClipShelfSettings { LibraryFolder = "old" });
         new SettingsStore(folder).Save(expected);

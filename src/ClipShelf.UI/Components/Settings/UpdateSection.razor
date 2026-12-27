@@ -17,16 +17,15 @@
         }
         <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.WhatsNew">@Texts.WhatsNew</MudButton>
     </div>
+    @if (Updater.IsInstalled)
+    {
+        <details class="shelf-details">
+            <summary>@Texts.Uninstall</summary>
+            <p>@Texts.UninstallText</p>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(Desktop.OpenInstalledApps)">@Texts.OpenInstalledApps</MudButton>
+        </details>
+    }
 </section>
-
-@if (Updater.IsInstalled)
-{
-    <section>
-        <h2>@Texts.Uninstall</h2>
-        <p>@Texts.UninstallText</p>
-        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(Desktop.OpenInstalledApps)">@Texts.OpenInstalledApps</MudButton>
-    </section>
-}
 
 @code {
     private bool _hasChecked;

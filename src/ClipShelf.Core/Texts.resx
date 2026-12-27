@@ -25,7 +25,7 @@
     <value>{0} already exists there. Nothing was moved.</value>
   </data>
   <data name="ArchiveInLibrary" xml:space="preserve">
-    <value>The archive folder is inside your recordings folder. Choose another one in the settings.</value>
+    <value>The archive folder is inside your main folder. Choose another one in the settings.</value>
   </data>
   <data name="ChangeBlocked" xml:space="preserve">
     <value>Windows didn't allow this change. If ransomware protection is on, ClipShelf needs your permission to change files here.</value>
@@ -37,7 +37,7 @@
     <value>Choose a game first.</value>
   </data>
   <data name="ChooseLibraryFirst" xml:space="preserve">
-    <value>Choose a recordings folder first.</value>
+    <value>Choose a main folder first.</value>
   </data>
   <data name="ClipNotMoved" xml:space="preserve">
     <value>{0} could not be moved</value>
@@ -106,7 +106,7 @@
     <value>{0} is no longer there. Refresh the list.</value>
   </data>
   <data name="InLibrary" xml:space="preserve">
-    <value>{0} is in your recordings folder. Only recordings stored somewhere else can be linked.</value>
+    <value>{0} is in your main folder. Only recordings stored somewhere else can be linked.</value>
   </data>
   <data name="InUse" xml:space="preserve">
     <value>{0} is in use. If it is still recording, stop the recording first.</value>
@@ -160,7 +160,7 @@
     <value>The original could not be removed.</value>
   </data>
   <data name="OutsideLibrary" xml:space="preserve">
-    <value>Choose a folder outside your recordings folder.</value>
+    <value>Choose a folder outside your main folder. In it, the archive would show up as a game.</value>
   </data>
   <data name="PictureNotRemoved" xml:space="preserve">
     <value>The picture could not be removed</value>
@@ -182,6 +182,12 @@
   </data>
   <data name="ProjectNotSaved" xml:space="preserve">
     <value>The project could not be saved</value>
+  </data>
+  <data name="RecordingFolderInArchive" xml:space="preserve">
+    <value>This folder is in your archive. Recordings there are already put away.</value>
+  </data>
+  <data name="RecordingFolderInLibrary" xml:space="preserve">
+    <value>This folder is in your main folder, where new recordings are found anyway.</value>
   </data>
   <data name="RecordingNotAdded" xml:space="preserve">
     <value>The recording could not be added</value>

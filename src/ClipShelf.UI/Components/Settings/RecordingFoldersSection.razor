@@ -1,0 +1,78 @@
+@inject IFolderPicker FolderPicker
+
+<section>
+    <h2>@Texts.RecordingFolders</h2>
+    <p>@Texts.RecordingFoldersText</p>
+    @if (Value.RecordingFolders.Count > 0)
+    {
+        <ul class="shelf-folder-list">
+            @foreach (var folder in Value.RecordingFolders)
+            {
+                <li @key="folder">
+                    <FolderRow Path="@folder" Note="@GetNote(folder)">
+                        <MudButton Size="Size.Small" OnClick="() => RemoveAsync(folder)" aria-label="@(Texts.RemoveFolder.With(folder))">@Texts.Remove</MudButton>
+                    </FolderRow>
+                    @if (GetError(folder) is { } error)
+                    {
+                        <p class="shelf-settings-error" role="alert">@error</p>
+                    }
+                    else if (_summaries.GetValueOrDefault(folder) is { Projects: > 0 })
+                    {
+                        <p>@Texts.ProjectsInRecordingFolder</p>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.CreateNewFolder" OnClick="AddAsync">@Texts.AddFolder</MudButton>
+</section>
+
+@code {
+    private Dictionary<string, RecordingFolderSummary> _summaries = [];
+    private ClipShelfSettings? _summarized;
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_summarized is not null && GetScannedParts(_summarized) == GetScannedParts(Value))
+            return;
+
+        var settings = Value;
+        _summarized = settings;
+        var summaries = await Task.Run(() => settings.RecordingFolders.ToDictionary(f => f, f => RecordingFolderSummary.Load(settings, f)));
+        if (_summarized == settings)
+            _summaries = summaries;
+    }
+
+    private static (string?, FolderList, string, string) GetScannedParts(ClipShelfSettings settings) =>
+        (settings.LibraryFolder, settings.RecordingFolders, settings.InboxFolderName, settings.ProjectsFolderName);
+
+    private string? GetError(string folder)
+    {
+        if (SettingsValidator.GetRecordingFolderError(Value, folder) is { } error)
+            return error;
+
+        return _summaries.GetValueOrDefault(folder) switch
+        {
+            { IsReachable: false } => Texts.FolderNotReached,
+            { CanWrite: false } => Texts.FolderNotWritable,
+            _ => null,
+        };
+    }
+
+    private string? GetNote(string folder) =>
+        GetError(folder) is null && _summaries.GetValueOrDefault(folder) is { } summary
+            ? Format.Count(summary.Clips, Texts.RecordingFolderClipsOne, Texts.RecordingFolderClipsMany)
+            : null;
+
+    private async Task AddAsync()
+    {
+        var currentFolder = Value.RecordingFolders.LastOrDefault() ?? Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
+        if (await FolderPicker.PickFolderAsync(Texts.ChooseRecordingFolder, currentFolder) is { } folder)
+            await ValueChanged.InvokeAsync(Value with { RecordingFolders = Value.RecordingFolders.Add(folder) });
+    }
+
+    private Task RemoveAsync(string folder) => ValueChanged.InvokeAsync(Value with { RecordingFolders = Value.RecordingFolders.Remove(folder) });
+}

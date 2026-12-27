@@ -1,7 +1,7 @@
 @page "/games/storage"
 @inject SettingsStore SettingsStore
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="LoadAsync" />
 <PageHeader Title="@Texts.Games" Subtitle="@Texts.StorageSubtitle">
     <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
 </PageHeader>

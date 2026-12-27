@@ -18,7 +18,7 @@
     <HomeWarning Title="@Texts.SettingsDamaged" Text="@(Texts.SettingsDamagedText.With(damagedPath))" />
 }
 
-<form @key="AppLanguage.Current" class="shelf-settings" @onsubmit="Finish">
+<form @key="AppLanguage.Current" class="shelf-settings" @onsubmit="FinishAsync">
     <PageLanguage />
     <h2 class="shelf-setup-title">@Texts.Required</h2>
     <LibrarySection Value="_settings" ValueChanged="ChangeLibraryAsync">
@@ -33,10 +33,14 @@
         {
             <p class="shelf-settings-error" role="alert">@NamesError</p>
         }
+        <ObsTip />
     </LibrarySection>
     <h2 class="shelf-setup-title">@Texts.Optional <span>@Texts.OptionalHint</span></h2>
-    <ArchiveSection @bind-Value="_settings" />
-    <UnusedClipsSection @bind-Value="_settings" />
+    <RecordingFoldersSection @bind-Value="_settings" />
+    <div class="shelf-settings-group">
+        <ArchiveSection @bind-Value="_settings" />
+        <UnusedClipsSection @bind-Value="_settings" />
+    </div>
     <EditorSection @bind-Value="_settings" />
 
     <div class="shelf-form-bar">
@@ -61,6 +65,9 @@
 
             if (_libraryError is not null || NamesError is not null)
                 return Texts.CheckLibrary;
+
+            if (SettingsValidator.GetRecordingFoldersError(_settings) is not null)
+                return Texts.CheckRecordingFolders;
 
             if (SettingsValidator.GetArchiveFolderError(_settings) is not null)
                 return Texts.CheckArchive;
@@ -103,7 +110,7 @@
 
         try
         {
-            var summary = await Task.Run(() => LibrarySummary.Load(folder, settings.InboxFolderName.Trim()));
+            var summary = await Task.Run(() => LibrarySummary.Load(folder, settings.InboxFolderName.Trim(), settings.ProjectsFolderName));
             if (IsSameLibrary(settings))
                 _summary = summary;
         }
@@ -117,7 +124,7 @@
     private bool IsSameLibrary(ClipShelfSettings settings) =>
         (settings.LibraryFolder, settings.InboxFolderName) == (_settings.LibraryFolder, _settings.InboxFolderName);
 
-    private void Finish()
+    private async Task FinishAsync()
     {
         try
         {
@@ -129,6 +136,7 @@
             return;
         }
 
-        Navigation.NavigateTo("/", forceLoad: MediaSource.TryChangeFolder(_settings.LibraryFolder!), replace: true);
+        var folders = await Task.Run(() => FolderCheck.FindReachable(_settings.ClipFolders));
+        Navigation.NavigateTo("/", forceLoad: MediaSource.TryAddFolders(folders), replace: true);
     }
 }

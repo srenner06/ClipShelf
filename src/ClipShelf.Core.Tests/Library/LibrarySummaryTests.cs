@@ -16,11 +16,11 @@ public sealed class LibrarySummaryTests : IDisposable
         _library.AddFile("Sekiro/Raw/b.mkv");
         _library.AddFile("Cuphead/New/c.mp4");
 
-        Assert.Equal(new LibrarySummary(2, 1, 2), LibrarySummary.Load(_library.Path, "Raw"));
-        Assert.Equal(new LibrarySummary(2, 1, 1), LibrarySummary.Load(_library.Path, "New"));
-        Assert.Equal(new LibrarySummary(2, 0, 0), LibrarySummary.Load(_library.Path, "Clips"));
+        Assert.Equal(new LibrarySummary(2, 1, 2), LibrarySummary.Load(_library.Path, "Raw", "Projects"));
+        Assert.Equal(new LibrarySummary(2, 1, 1), LibrarySummary.Load(_library.Path, "New", "Projects"));
+        Assert.Equal(new LibrarySummary(2, 0, 0), LibrarySummary.Load(_library.Path, "Clips", "Projects"));
 
         _library.AddFile("d.mp4");
-        Assert.Equal(new LibrarySummary(2, 1, 3), LibrarySummary.Load(_library.Path, "Raw"));
+        Assert.Equal(new LibrarySummary(2, 1, 3), LibrarySummary.Load(_library.Path, "Raw", "Projects"));
     }
 }

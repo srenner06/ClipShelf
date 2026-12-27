@@ -85,6 +85,8 @@ public sealed class TransferQueue
             transfer.Cancel();
     }
 
+    internal bool IsNeeded(string sourcePath, string targetPath) => !_mover.IsOnSameDrive(sourcePath, targetPath);
+
     internal static void EnsureFolderIsThere(string folder)
     {
         if (!Directory.Exists(folder))

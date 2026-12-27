@@ -7,7 +7,9 @@ public static partial class GameNameFinder
 {
     private static readonly HashSet<string> RecorderWords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "replay", "recording", "record", "clip", "capture", "video", "desktop", "obs", "aufnahme", "bildschirmaufnahme",
+        "replay", "replays", "recording", "recordings", "record", "clip", "clips", "capture", "captures", "video", "videos",
+        "desktop", "obs", "aufnahme", "aufnahmen", "bildschirmaufnahme", "bildschirmaufnahmen",
+        "unknown", "unbekannt",
     };
 
     private static readonly HashSet<string> TrailingRecorderWords = new(StringComparer.OrdinalIgnoreCase) { "replay", "recording" };
@@ -26,6 +28,17 @@ public static partial class GameNameFinder
         return games.FirstOrDefault(g => GetLettersAndDigits(g) == GetLettersAndDigits(title))
             ?? (title.Any(char.IsLetter) && ItemName.GetError(title) is null ? title : null);
     }
+
+    internal static string FindByFolder(string folderName, IReadOnlyList<string> games)
+    {
+        if (IsRecorderFolder(folderName))
+            return "";
+
+        return games.FirstOrDefault(g => GetLettersAndDigits(g) == GetLettersAndDigits(folderName)) ?? folderName;
+    }
+
+    internal static bool IsRecorderFolder(string folderName) =>
+        folderName.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(RecorderWords.Contains);
 
     private static string CleanTitle(string text)
     {

@@ -1,15 +1,17 @@
 @inject ErrorLog Log
+@inject AppUpdater Updater
 @inject IDesktop Desktop
 @inject ErrorNotifier Errors
 
 <section>
     <h2>@Texts.ProblemsTitle</h2>
-    <p>@Texts.ProblemsText @(Log.HasEntries ? null : Texts.NoErrorsYet)</p>
+    <p>@Texts.ProblemsText @(Log.HasEntries ? Texts.ErrorLogHint : null)</p>
     <div class="shelf-actions">
         @if (Log.HasEntries)
         {
             <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(Log.FilePath))">@Texts.ShowErrorLog</MudButton>
         }
-        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="() => Errors.Try(() => Desktop.OpenLink(WebLinks.NewIssue))">@Texts.ReportOnGitHub</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="() => Errors.Try(() => Desktop.OpenLink(GitHubIssue.CreateBugLink(Updater.CurrentVersion)))">@Texts.ReportOnGitHub</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.Lightbulb" OnClick="() => Errors.Try(() => Desktop.OpenLink(GitHubIssue.IdeaLink))">@Texts.SuggestIdea</MudButton>
     </div>
 </section>

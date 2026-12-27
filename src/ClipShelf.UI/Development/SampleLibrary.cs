@@ -11,7 +11,7 @@ internal static class SampleLibrary
 
     private static readonly string[] SampleVideos = ["boss.mp4", "city.mp4", "castle.mp4"];
 
-    public static void Create(ClipShelfSettings settings)
+    public static void Create(ClipShelfSettings settings, string recordingFolder)
     {
         var library = settings.LibraryFolder!;
         CreateVideo(library, $"Hollow Knight {GetClipName(1)}");
@@ -23,6 +23,10 @@ internal static class SampleLibrary
         CreateVideo(Path.Combine(library, "Cuphead", settings.InboxFolderName), GetClipName(50));
         CreateDamagedVideo(Path.Combine(library, "Cuphead", settings.InboxFolderName), "Damaged video");
         CreateVideo(Path.Combine(library, LongName, settings.InboxFolderName), GetClipName(75));
+
+        CreateVideo(Path.Combine(recordingFolder, "HollowKnight"), GetClipName(5));
+        CreateVideo(Path.Combine(recordingFolder, "Hades"), GetClipName(6));
+        CreateVideo(Path.Combine(recordingFolder, "Desktop"), GetClipName(7));
 
         CreateProject(settings, "Hollow Knight", "Mantis Lords", new ProjectData());
         CreateProject(settings, "Hollow Knight", "Gameplay", new ProjectData { State = ProjectState.Editing, Tags = ["Boss", "No hit"], Notes = "Cut the first two attempts." });

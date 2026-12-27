@@ -15,6 +15,9 @@
   <data name="Add" xml:space="preserve">
     <value>Add</value>
   </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
   <data name="AddToProject" xml:space="preserve">
     <value>Add to project</value>
   </data>
@@ -73,7 +76,7 @@
     <value>{0} is not available. Clips stay where they are until it is.</value>
   </data>
   <data name="ArchiveSectionText" xml:space="preserve">
-    <value>Optional. Where recordings go when you no longer need them here, for example another drive. Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</value>
+    <value>Optional, for example on another drive. Recordings you no longer need here go there, into one folder per game.</value>
   </data>
   <data name="ArchiveSharedMany" xml:space="preserve">
     <value>{0} of them are also used in {1}. They stay there, so their space on this PC is only freed once they are archived there too.</value>
@@ -145,7 +148,7 @@
     <value>Cancel moving {0}</value>
   </data>
   <data name="ChangeFolder" xml:space="preserve">
-    <value>Change folder</value>
+    <value>Change folders</value>
   </data>
   <data name="ChangePicture" xml:space="preserve">
     <value>Change picture</value>
@@ -166,10 +169,13 @@
     <value>Checking for updates…</value>
   </data>
   <data name="CheckLibrary" xml:space="preserve">
-    <value>Check your recordings folder to continue.</value>
+    <value>Check your main folder to continue.</value>
   </data>
   <data name="CheckNow" xml:space="preserve">
     <value>Check now</value>
+  </data>
+  <data name="CheckRecordingFolders" xml:space="preserve">
+    <value>Check the other recording folders to continue.</value>
   </data>
   <data name="CheckRedSettings" xml:space="preserve">
     <value>Check the settings marked in red.</value>
@@ -193,16 +199,19 @@
     <value>Choose a game first</value>
   </data>
   <data name="ChooseLibrary" xml:space="preserve">
-    <value>Choose the folder your recordings are saved to</value>
+    <value>Choose the folder for your games and projects</value>
   </data>
   <data name="ChooseLibraryToContinue" xml:space="preserve">
-    <value>Choose your recordings folder to continue.</value>
+    <value>Choose your main folder to continue.</value>
   </data>
   <data name="ChoosePicture" xml:space="preserve">
     <value>Choose picture</value>
   </data>
   <data name="ChooseProgram" xml:space="preserve">
     <value>Choose program</value>
+  </data>
+  <data name="ChooseRecordingFolder" xml:space="preserve">
+    <value>Choose another folder with new recordings</value>
   </data>
   <data name="ChooseRecordings" xml:space="preserve">
     <value>Choose recordings that belong to this project</value>
@@ -228,14 +237,23 @@
   <data name="ClipMovedTo" xml:space="preserve">
     <value>Moved to {1}</value>
   </data>
+  <data name="ClipMovingTo" xml:space="preserve">
+    <value>Moving to {1}</value>
+  </data>
   <data name="ClipMovingToArchive" xml:space="preserve">
     <value>Moving to the archive</value>
   </data>
   <data name="ClipRecycled" xml:space="preserve">
     <value>Moved to the Recycle Bin</value>
   </data>
+  <data name="ClipsFromFolders" xml:space="preserve">
+    <value>Clips from {0}</value>
+  </data>
   <data name="ClipsMovedTo" xml:space="preserve">
     <value>{0} clips moved to {1}</value>
+  </data>
+  <data name="ClipsMovingTo" xml:space="preserve">
+    <value>{0} clips moving to {1}</value>
   </data>
   <data name="ClipsMovingToArchive" xml:space="preserve">
     <value>{0} clips moving to the archive</value>
@@ -340,13 +358,16 @@
     <value>None found</value>
   </data>
   <data name="EditorText" xml:space="preserve">
-    <value>The program that a project's start button opens. DaVinci Resolve is found automatically.</value>
+    <value>Your projects open in this program. DaVinci Resolve is found automatically.</value>
   </data>
   <data name="EditorTitle" xml:space="preserve">
     <value>Video editor</value>
   </data>
   <data name="ErrorComment" xml:space="preserve">
     <value>What were you doing? (optional)</value>
+  </data>
+  <data name="ErrorLogHint" xml:space="preserve">
+    <value>If you report a problem, add the newest entry from the error log.</value>
   </data>
   <data name="ErrorText" xml:space="preserve">
     <value>The details are saved on this PC. Nothing is sent unless you choose to. They can contain names of your files and folders.</value>
@@ -413,6 +434,9 @@
   </data>
   <data name="FolderNotOpened" xml:space="preserve">
     <value>This folder can't be opened</value>
+  </data>
+  <data name="FolderNotReached" xml:space="preserve">
+    <value>This folder can't be reached right now.</value>
   </data>
   <data name="FolderNotWritable" xml:space="preserve">
     <value>ClipShelf can't change files in this folder. Check its permissions, and allow ClipShelf if ransomware protection is on.</value>
@@ -504,9 +528,6 @@
   <data name="Language" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="LanguageText" xml:space="preserve">
-    <value>Names you chose yourself aren't translated, and What's new is always in English.</value>
-  </data>
   <data name="LastUsed" xml:space="preserve">
     <value>Last used</value>
   </data>
@@ -514,19 +535,19 @@
     <value>Length</value>
   </data>
   <data name="LibraryNotOpened" xml:space="preserve">
-    <value>Your recordings folder can't be opened</value>
+    <value>Your main folder can't be opened</value>
   </data>
   <data name="LibraryNotWritable" xml:space="preserve">
-    <value>ClipShelf can't change files in your recordings folder</value>
+    <value>ClipShelf can't change files in your main folder</value>
   </data>
   <data name="LibraryNotWritableText" xml:space="preserve">
     <value>You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.</value>
   </data>
   <data name="LibraryText" xml:space="preserve">
-    <value>The folder OBS saves to. Each game gets its own folder in it.</value>
+    <value>Your games and their projects live here. The easiest choice is the folder OBS saves to, because new recordings then appear in the inbox by themselves.</value>
   </data>
   <data name="LibraryTitle" xml:space="preserve">
-    <value>Recordings folder</value>
+    <value>Main folder</value>
   </data>
   <data name="LinkArchived" xml:space="preserve">
     <value>Link archived</value>
@@ -624,9 +645,6 @@
   <data name="NoDetails" xml:space="preserve">
     <value>No title and description yet. They can't be fetched while the video is private.</value>
   </data>
-  <data name="NoErrorsYet" xml:space="preserve">
-    <value>There are no saved errors.</value>
-  </data>
   <data name="NoGameFound" xml:space="preserve">
     <value>No game found</value>
   </data>
@@ -699,8 +717,11 @@
   <data name="NothingToSortHome" xml:space="preserve">
     <value>No new clips. Record something with OBS.</value>
   </data>
+  <data name="NothingToSortInFoldersText" xml:space="preserve">
+    <value>New videos appear here when they are in your main folder or another recording folder, in a game's folder or in its "{0}" folder.</value>
+  </data>
   <data name="NothingToSortText" xml:space="preserve">
-    <value>New videos appear here when they are in your recordings folder, in a game's folder or in its "{0}" folder.</value>
+    <value>New videos appear here when they are in your main folder, in a game's folder or in its "{0}" folder.</value>
   </data>
   <data name="NothingToUpload" xml:space="preserve">
     <value>Nothing to upload. Switch on Upload to YouTube for a video to see it here.</value>
@@ -774,6 +795,9 @@
   <data name="OtherFiles" xml:space="preserve">
     <value>Other files</value>
   </data>
+  <data name="OtherGame" xml:space="preserve">
+    <value>Other game</value>
+  </data>
   <data name="Overview" xml:space="preserve">
     <value>Overview</value>
   </data>
@@ -805,10 +829,10 @@
     <value>Preview</value>
   </data>
   <data name="ProblemsText" xml:space="preserve">
-    <value>ClipShelf saves errors in a file on this PC and never sends them by itself. If something doesn't work, you can add the newest entry to your report.</value>
+    <value>ClipShelf saves errors only on this PC and never sends them by itself.</value>
   </data>
   <data name="ProblemsTitle" xml:space="preserve">
-    <value>Problems</value>
+    <value>Problems and ideas</value>
   </data>
   <data name="ProjectCountMany" xml:space="preserve">
     <value>{0} projects</value>
@@ -827,6 +851,9 @@
   </data>
   <data name="Projects" xml:space="preserve">
     <value>Projects</value>
+  </data>
+  <data name="ProjectsInRecordingFolder" xml:space="preserve">
+    <value>This folder also contains projects. ClipShelf only shows projects in your main folder, so move their game folders there.</value>
   </data>
   <data name="ProjectsSubtitle" xml:space="preserve">
     <value>The projects of all your games</value>
@@ -855,6 +882,27 @@
   <data name="RecordingCountOne" xml:space="preserve">
     <value>{0} recording</value>
   </data>
+  <data name="RecordingFolderClipsMany" xml:space="preserve">
+    <value>{0} new clips</value>
+  </data>
+  <data name="RecordingFolderClipsOne" xml:space="preserve">
+    <value>{0} new clip</value>
+  </data>
+  <data name="RecordingFolderNotReached" xml:space="preserve">
+    <value>A recording folder can't be reached</value>
+  </data>
+  <data name="RecordingFolderNotReachedText" xml:space="preserve">
+    <value>{0} is not available. New recordings there appear in the inbox once it is.</value>
+  </data>
+  <data name="RecordingFolderNotWritable" xml:space="preserve">
+    <value>ClipShelf can't change files in {0}</value>
+  </data>
+  <data name="RecordingFolders" xml:space="preserve">
+    <value>Other recording folders</value>
+  </data>
+  <data name="RecordingFoldersText" xml:space="preserve">
+    <value>For a second recorder, or to keep recordings apart from your projects. Clips from here appear in the inbox too and move to your main folder when you sort them.</value>
+  </data>
   <data name="RecycleBinTarget" xml:space="preserve">
     <value>the Recycle Bin</value>
   </data>
@@ -866,6 +914,9 @@
   </data>
   <data name="RemoveClipFromProject" xml:space="preserve">
     <value>Remove {0} from the project</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>Remove {0}</value>
   </data>
   <data name="RemoveFromProject" xml:space="preserve">
     <value>Remove from project</value>
@@ -1044,6 +1095,9 @@
   <data name="SortingNotSaved" xml:space="preserve">
     <value>The sorting could not be saved: {0}</value>
   </data>
+  <data name="SortIntoGame" xml:space="preserve">
+    <value>Game:</value>
+  </data>
   <data name="SortTheseClips" xml:space="preserve">
     <value>Sort clips</value>
   </data>
@@ -1087,13 +1141,16 @@
     <value>{0} free on {1}</value>
   </data>
   <data name="StorageSubtitle" xml:space="preserve">
-    <value>What takes up space in your recordings folder</value>
+    <value>What takes up space in your main folder</value>
   </data>
   <data name="StorageUsedMany" xml:space="preserve">
     <value>{0} in {1} games</value>
   </data>
   <data name="StorageUsedOne" xml:space="preserve">
     <value>{0} in 1 game</value>
+  </data>
+  <data name="SuggestIdea" xml:space="preserve">
+    <value>Suggest an idea</value>
   </data>
   <data name="Tag" xml:space="preserve">
     <value>Tag</value>

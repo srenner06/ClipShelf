@@ -381,7 +381,7 @@ public sealed class ProjectLibraryTests : IDisposable
 
         sorter.MoveToInbox(_settings, Project.Footage.Single());
         Assert.Empty(Project.Footage);
-        Assert.Equal("2026-01-01 10-00-00.mp4", Assert.Single(InboxScanner.Scan(_library.Path, "Raw")).FileName);
+        Assert.Equal("2026-01-01 10-00-00.mp4", Assert.Single(InboxScanner.ScanLibrary(_library.Path, "Raw", "Projects")).FileName);
 
         await sorter.UndoAsync();
         Assert.Single(Project.Footage);

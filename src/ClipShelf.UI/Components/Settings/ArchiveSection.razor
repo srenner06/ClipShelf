@@ -3,14 +3,13 @@
 <section>
     <h2>@Texts.Archive</h2>
     <p>@Texts.ArchiveSectionText</p>
-    <div class="shelf-folder">
-        <span class="shelf-path" title="@Value.ArchiveFolder">@(Value.ArchiveFolder ?? Texts.NotChosen)</span>
+    <FolderRow Path="@Value.ArchiveFolder">
         @if (Value.ArchiveFolder is not null)
         {
             <MudButton Size="Size.Small" OnClick="ClearAsync" title="@Texts.UseNoArchiveHint">@Texts.UseNoArchive</MudButton>
         }
         <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="ChooseAsync">@Texts.ChooseFolder</MudButton>
-    </div>
+    </FolderRow>
     @if (Error is not null || !_canWrite)
     {
         <p class="shelf-settings-error" role="alert">@(Error ?? Texts.FolderNotWritable)</p>

@@ -42,6 +42,7 @@ public sealed class GameNameFinderTests
     [InlineData("2026-12-26 10-00-00 (2).mp4")]
     [InlineData("2026-12-26 10-00-00 boss.mp4")]
     [InlineData("Replay 2026-12-26 10-00-00.mp4")]
+    [InlineData("unknown_2025.08.17-22.14.mp4")]
     [InlineData("Replay_2026-12-26_10-00-00_trimmed.mp4")]
     [InlineData("Desktop 2026.12.26 - 10.00.00.02.DVR.mp4")]
     [InlineData("Desktop - Replay 2026-12-26 10-00-00.mp4")]

@@ -6,7 +6,7 @@
 @inject TransferQueue Transfers
 @inject ErrorNotifier Errors
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" OnPinned="StateHasChanged" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" OnPinned="StateHasChanged" />
 <PageHeader Title="@Texts.Home" Subtitle="@Texts.HomeSubtitle">
     @if (_settings.LibraryFolder is not null)
     {
@@ -29,6 +29,18 @@ else
     else if (!_canWrite)
     {
         <HomeWarning Icon="@Icons.Material.Rounded.Lock" Title="@Texts.LibraryNotWritable" Text="@Texts.LibraryNotWritableText">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">@Texts.AllowClipShelf</MudButton>
+        </HomeWarning>
+    }
+    @foreach (var folder in _missingFolders)
+    {
+        <HomeWarning @key="folder" Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.RecordingFolderNotReached" Text="@(Texts.RecordingFolderNotReachedText.With(folder))">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">@Texts.Settings</MudButton>
+        </HomeWarning>
+    }
+    @foreach (var folder in _lockedFolders)
+    {
+        <HomeWarning @key="folder" Icon="@Icons.Material.Rounded.Lock" Title="@(Texts.RecordingFolderNotWritable.With(folder))" Text="@Texts.LibraryNotWritableText">
             <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">@Texts.AllowClipShelf</MudButton>
         </HomeWarning>
     }
@@ -112,6 +124,8 @@ else
     private bool _loading;
     private bool _canWrite = true;
     private bool _isArchiveThere = true;
+    private IReadOnlyList<string> _missingFolders = [];
+    private IReadOnlyList<string> _lockedFolders = [];
 
     protected override Task OnInitializedAsync()
     {
@@ -148,7 +162,7 @@ else
         try
         {
             (_overview, _canWrite) = await Task.Run(() => (LibraryOverview.Load(_settings), FolderCheck.CanWrite(folder)));
-            if (MediaSource.TryChangeFolder(folder))
+            if (MediaSource.TryAddFolders([folder]))
             {
                 Navigation.Refresh(forceReload: true);
                 return;
@@ -165,6 +179,17 @@ else
         }
 
         StateHasChanged();
+        await CheckRecordingFoldersAsync();
         _isArchiveThere = _settings.ArchiveFolder is null || await Task.Run(() => Directory.Exists(_settings.ArchiveFolder));
+    }
+
+    private async Task CheckRecordingFoldersAsync()
+    {
+        IReadOnlyList<string> folders = _settings.RecordingFolders;
+        (_missingFolders, _lockedFolders) = await Task.Run(() =>
+        {
+            var reachable = FolderCheck.FindReachable(folders);
+            return (folders.Except(reachable).ToArray(), reachable.Where(f => !FolderCheck.CanWrite(f)).ToArray());
+        });
     }
 }

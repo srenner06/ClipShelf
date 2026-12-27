@@ -7,31 +7,18 @@
 
 <PageHeader Title="@Texts.Settings" Subtitle="@Texts.SettingsSubtitle" />
 
-<form class="shelf-settings shelf-settings-wide" @onsubmit="Save">
+<form class="shelf-settings shelf-settings-wide" @onsubmit="SaveAsync">
     <div class="shelf-settings-columns">
         <div>
-            <LibrarySection @bind-Value="_settings" />
-
-            <section>
-                <h2>@Texts.FolderNames</h2>
-                <p>@Texts.FolderNamesText</p>
-                <div class="shelf-fields">
-                    <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="@Texts.NewRecordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="@Texts.Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="@Texts.FootageInProject" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                </div>
-                @if (!HasDefaultNames)
-                {
-                    <MudButton Size="Size.Small" OnClick="UseDefaultNames">@Texts.UseDefaultNames</MudButton>
-                }
-                @if (NamesError is not null)
-                {
-                    <p class="shelf-settings-error" role="alert">@NamesError</p>
-                }
-            </section>
-
-            <ArchiveSection @bind-Value="_settings" />
-            <UnusedClipsSection @bind-Value="_settings" />
+            <div class="shelf-settings-group">
+                <LibrarySection @bind-Value="_settings" />
+                <RecordingFoldersSection @bind-Value="_settings" />
+                <FolderNamesSection @bind-Value="_settings" />
+            </div>
+            <div class="shelf-settings-group">
+                <ArchiveSection @bind-Value="_settings" />
+                <UnusedClipsSection @bind-Value="_settings" />
+            </div>
         </div>
         <div>
             <EditorSection @bind-Value="_settings" />
@@ -54,13 +41,10 @@
     private ClipShelfSettings _settings = new();
     private ClipShelfSettings _saved = new();
 
-    private bool HasErrors => NamesError is not null
+    private bool HasErrors => SettingsValidator.GetFolderNameError(_settings) is not null
         || SettingsValidator.GetUnusedFolderError(_settings) is not null
-        || SettingsValidator.GetArchiveFolderError(_settings) is not null;
-
-    private bool HasDefaultNames => _settings == WithDefaultNames(_settings);
-
-    private string? NamesError => SettingsValidator.GetFolderNameError(_settings);
+        || SettingsValidator.GetArchiveFolderError(_settings) is not null
+        || SettingsValidator.GetRecordingFoldersError(_settings) is not null;
 
     protected override void OnInitialized()
     {
@@ -68,20 +52,7 @@
         _settings = _saved;
     }
 
-    private static ClipShelfSettings WithDefaultNames(ClipShelfSettings settings)
-    {
-        var defaults = new ClipShelfSettings();
-        return settings with
-        {
-            InboxFolderName = defaults.InboxFolderName,
-            ProjectsFolderName = defaults.ProjectsFolderName,
-            FootageFolderName = defaults.FootageFolderName,
-        };
-    }
-
-    private void UseDefaultNames() => _settings = WithDefaultNames(_settings);
-
-    private void Save()
+    private async Task SaveAsync()
     {
         var settings = _settings.Normalize(_saved);
         try
@@ -96,7 +67,7 @@
             if (isLanguageNew)
                 AppLanguage.Use(settings.Language);
 
-            var isFolderNew = settings.LibraryFolder is { } folder && MediaSource.TryChangeFolder(folder);
+            var isFolderNew = MediaSource.TryAddFolders(await Task.Run(() => FolderCheck.FindReachable(settings.ClipFolders)));
             if (isFolderNew || isLanguageNew)
                 Navigation.Refresh(forceReload: true);
         }

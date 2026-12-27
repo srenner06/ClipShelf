@@ -1,0 +1,15 @@
+name: Suggest an idea
+description: Something you miss in ClipShelf or would like to be easier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: English or German is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?

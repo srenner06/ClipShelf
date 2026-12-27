@@ -8,13 +8,16 @@ namespace ClipShelf.Core.Library;
 
 public static class GameLibrary
 {
-    public static IReadOnlyList<Game> Scan(ClipShelfSettings settings)
+    public static IReadOnlyList<Game> Scan(ClipShelfSettings settings) => Scan(settings, InboxScanner.Scan(settings));
+
+    internal static IReadOnlyList<Game> Scan(ClipShelfSettings settings, IReadOnlyList<Recording> clips)
     {
         var library = GetLibraryFolder(settings);
-        var unsortedClips = InboxScanner.Scan(library, settings.InboxFolderName).ToLookup(r => r.Game);
+        var unsortedClips = clips.ToLookup(r => r.Game);
 
         return new DirectoryInfo(library)
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = false })
+            .Where(folder => IsGameFolder(folder, settings.ProjectsFolderName))
             .Select(folder => ToGame(settings, folder.Name, unsortedClips[folder.Name].Count()))
             .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
@@ -26,7 +29,7 @@ public static class GameLibrary
         if (!Directory.Exists(folder))
             throw new SortException(Texts.ItemGone.With(name));
 
-        return ToGame(settings, name, InboxScanner.FindClips(folder, name, settings.InboxFolderName).Count);
+        return ToGame(settings, name, InboxScanner.Scan(settings).Count(r => r.Game.Equals(name, StringComparison.OrdinalIgnoreCase)));
     }
 
     public static string GetFolder(ClipShelfSettings settings, string game) => Path.Combine(GetLibraryFolder(settings), game);
@@ -82,10 +85,14 @@ public static class GameLibrary
             CoverStore.Find(folder));
     }
 
-    private static IEnumerable<string> GetNames(ClipShelfSettings settings) =>
+    internal static IEnumerable<string> GetNames(ClipShelfSettings settings) =>
         new DirectoryInfo(GetLibraryFolder(settings))
             .EnumerateDirectories("*", new EnumerationOptions { IgnoreInaccessible = true })
+            .Where(folder => IsGameFolder(folder, settings.ProjectsFolderName))
             .Select(folder => folder.Name);
+
+    internal static bool IsGameFolder(DirectoryInfo folder, string projectsFolderName) =>
+        !GameNameFinder.IsRecorderFolder(folder.Name) || Directory.Exists(Path.Combine(folder.FullName, projectsFolderName));
 
     private static string GetLibraryFolder(ClipShelfSettings settings) =>
         settings.LibraryFolder ?? throw new SortException(Texts.ChooseLibraryFirst);

@@ -1,0 +1,22 @@
+name: Something doesn't work
+description: Report an error or anything that behaves differently than you expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What were you doing, and what did you expect instead? English or German is fine.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ClipShelf version
+      description: You can find it in the settings under Version and updates.
+  - type: textarea
+    id: error-details
+    attributes:
+      label: Error details
+      description: The newest entry from the error log, if there is one. It can contain names of files and folders, and everyone can read it here.
+      render: text

@@ -3,16 +3,14 @@
 <section>
     <h2>@Texts.LibraryTitle</h2>
     <p>@Texts.LibraryText</p>
-    <div class="shelf-folder">
-        <span class="shelf-path" title="@Value.LibraryFolder">@(Value.LibraryFolder ?? Texts.NotChosen)</span>
+    <FolderRow Path="@Value.LibraryFolder">
         <MudButton Size="Size.Small" Variant="@(Value.LibraryFolder is null ? Variant.Filled : Variant.Outlined)" Color="@(Value.LibraryFolder is null ? Color.Primary : Color.Default)" OnClick="ChooseAsync">@Texts.ChooseFolder</MudButton>
-    </div>
+    </FolderRow>
     @if (!_canWrite)
     {
         <p class="shelf-settings-error" role="alert">@Texts.FolderNotWritable</p>
     }
     @ChildContent
-    <ObsTip />
 </section>
 
 @code {

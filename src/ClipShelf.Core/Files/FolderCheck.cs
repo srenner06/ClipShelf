@@ -4,6 +4,15 @@ public static class FolderCheck
 {
     internal const string ProbePrefix = ".clipshelf-check-";
 
+    private static readonly TimeSpan MaximumWait = TimeSpan.FromSeconds(2);
+
+    public static IReadOnlyList<string> FindReachable(IReadOnlyList<string> folders)
+    {
+        var checks = folders.Select(f => Task.Run(() => Directory.Exists(f))).ToArray();
+        Task.WaitAll(checks, MaximumWait);
+        return folders.Where((_, i) => checks[i].IsCompleted && checks[i].Result).ToArray();
+    }
+
     public static bool CanWrite(string folder)
     {
         var probe = Path.Combine(folder, $"{ProbePrefix}{Guid.NewGuid():N}");

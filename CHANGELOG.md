@@ -2,10 +2,15 @@
 
 ## 1.4.0
 
-- New: The inbox shows a picture and the length of each clip
+- Highlight: **All your recordings in one inbox.** Record with several programs, or keep recordings apart from your projects: add as many recording folders as you like in the settings. Clips move to your main folder when you sort them
+- Highlight: **See your clips before you open them.** The inbox shows a picture and the length of each clip
+- New: Sort a clip into another game than the one of its folder
 - New: Open the pages with Ctrl+1 to Ctrl+5, and press ? on any page to see all keyboard shortcuts
 - New: Close a clip in the inbox by clicking it again or pressing Esc
 - New: Jump 5 seconds back or forward in a video with the left and right arrow keys
+- New: Suggest an idea from the settings
+- New: The settings are tidier, and important changes stand out in What's new
+- Fixed: Clips in folders such as unknown or Desktop no longer count as a game of that name
 - Fixed: The space key plays or pauses even after you clicked another button in the video
 
 ## 1.3.0

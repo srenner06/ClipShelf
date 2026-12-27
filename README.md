@@ -43,7 +43,7 @@ To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed ap
 
 ## How it works
 
-Choose the folder OBS saves to. ClipShelf keeps one folder per game in it and sorts new recordings into projects:
+Choose the folder OBS saves to as your main folder. ClipShelf keeps one folder per game in it and sorts new recordings into projects:
 
 ```
 OBS Captures\
@@ -68,19 +68,32 @@ New recordings appear in the inbox from three places:
 |---|---|
 | In a game's `Raw` folder | Pick a project |
 | Directly in a game's folder | Pick a project |
-| Directly in the recordings folder | Pick a game, then a project |
+| Directly in the main folder | Pick a game, then a project |
 
 If the file name contains the game, such as `Elden Ring 2026-12-26 20-00-00.mp4`, ClipShelf fills it in and you only confirm it. Many recorders name their files this way.
 
 `Raw` can have another name, which you set in the settings. Videos in other subfolders are left alone. Finished videos lying directly in one of these folders also show up as new recordings, so keep them in a project or a folder of their own.
 
+If a recording is in the wrong game, choose **Other game** when you sort it.
+
 Sort a recording before importing it into your video editor. It stays in `Footage` from then on, so the editor's links keep working.
 
 ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app. Pages update on their own when files change.
 
+### Several recording folders
+
+You can keep recordings apart from your projects, or record with several programs. Choose a main folder for your games and projects, then add the folders your programs save to under **Settings > Other recording folders**, or right on the setup screen.
+
+- **One inbox:** clips from all folders appear together, sorted by date. When you sort one, it moves to your main folder.
+- **Games:** a folder in a recording folder counts as a game. `HollowKnight` is recognized as your game `Hollow Knight`, and clips in folders such as `Desktop` or `Replays` wait for you to pick a game.
+- **Another drive:** ClipShelf copies the clip in the background, checks the copy and only then removes the original.
+- **Not connected:** if a folder can't be reached, the rest keeps working.
+
+ClipShelf only shows projects in the main folder. If you choose a new main folder, move your existing game folders there yourself.
+
 ### Recording with OBS
 
-ClipShelf works with plain OBS: choose the folder set under **Settings > Output > Recording Path**, and pick the game when you sort a recording.
+ClipShelf works with plain OBS: choose the folder set under **Settings > Output > Recording Path** as your main folder or add it as another recording folder, and pick the game when you sort a recording.
 
 To skip that step, let OBS sort by game. This is the setup ClipShelf was made with. It uses the free script [Smart Replay Mover](https://github.com/SlonickLab/Smart-Replay-Mover), which detects the game you are playing:
 
@@ -118,7 +131,7 @@ If you archive both projects, the archive keeps one copy. The space on your PC i
 
 ### Unused clips and the archive
 
-You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
+You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. It has to be outside the main folder, or it would show up as a game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 
 Clips you don't need go to the archive, to a folder in the game or to the Recycle Bin. When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
 
@@ -137,7 +150,7 @@ ClipShelf never uploads your recordings, and it sends nothing about you or your 
 
 ### Where ClipShelf keeps its data
 
-- **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments. For recordings without a game, it is in the recordings folder until you sort them.
+- **Next to your recordings:** `project.json` holds tags, notes, video details and archived recordings, and only appears when you add some. `moments.json` finds clips by their file name, so renaming a recording yourself loses its moments. For recordings without a game, it is in the folder they were recorded to until you sort them.
 - **In `%APPDATA%\ClipShelf`:** your settings, pins and the window's size. If ClipShelf can't read `settings.json`, it keeps a copy as `settings.damaged.json` and asks again. Errors are saved in `errors.log`. It is never sent by itself, and you find it under **Settings > Problems**.
 
 ## Development
@@ -170,7 +183,7 @@ A test then checks that no text or placeholder is missing.
 
 ### Releasing
 
-1. Add the new version to `CHANGELOG.md` and push it to `main`. Start each line with `New:` or `Fixed:`.
+1. Add the new version to `CHANGELOG.md` and push it to `main`. Start each line with `New:` or `Fixed:`. For changes worth reading, use `Highlight: **Title.** Text` at the top.
 2. Push a tag with the same version:
 
 ```powershell

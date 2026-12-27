@@ -11,6 +11,11 @@ public sealed record ClipShelfSettings
 
     public string? LibraryFolder { get; init; }
 
+    public FolderList RecordingFolders { get; init; } = new();
+
+    [JsonIgnore]
+    public IReadOnlyList<string> ClipFolders => RecordingFolders.Prepend(LibraryFolder).OfType<string>().ToArray();
+
     public string? Language { get; init; }
 
     // Settings saved before 1.3.0 have no theme, and those users only know ClipShelf in dark.

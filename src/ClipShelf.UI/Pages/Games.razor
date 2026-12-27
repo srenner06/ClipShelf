@@ -5,7 +5,7 @@
 @inject ErrorNotifier Errors
 @inject LibraryView View
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="LoadAsync" OnPinned="StateHasChanged" />
 <PageHeader Title="@Texts.Games" Subtitle="@Texts.GamesSubtitle" />
 <GameTabs Current="@LibraryLinks.Games" />
 
@@ -109,7 +109,7 @@ else if (_games is not null)
         {
             _games = await Task.Run(() => GameLibrary.Scan(_settings));
             _error = null;
-            if (MediaSource.TryChangeFolder(folder))
+            if (MediaSource.TryAddFolders([folder]))
                 Navigation.Refresh(forceReload: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)

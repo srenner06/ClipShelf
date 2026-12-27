@@ -25,7 +25,7 @@
     <value>{0} gibt es dort schon. Es wurde nichts verschoben.</value>
   </data>
   <data name="ArchiveInLibrary" xml:space="preserve">
-    <value>Der Archivordner liegt in deinem Aufnahmeordner. Wähle in den Einstellungen einen anderen.</value>
+    <value>Der Archivordner liegt in deinem Hauptordner. Wähle in den Einstellungen einen anderen.</value>
   </data>
   <data name="ChangeBlocked" xml:space="preserve">
     <value>Windows hat diese Änderung nicht erlaubt. Falls der Ransomware-Schutz an ist, braucht ClipShelf deine Erlaubnis, um hier Dateien zu ändern.</value>
@@ -37,7 +37,7 @@
     <value>Wähle zuerst ein Spiel.</value>
   </data>
   <data name="ChooseLibraryFirst" xml:space="preserve">
-    <value>Wähle zuerst einen Aufnahmeordner.</value>
+    <value>Wähle zuerst einen Hauptordner.</value>
   </data>
   <data name="ClipNotMoved" xml:space="preserve">
     <value>{0} konnte nicht verschoben werden</value>
@@ -106,7 +106,7 @@
     <value>{0} ist nicht mehr da. Aktualisiere die Liste.</value>
   </data>
   <data name="InLibrary" xml:space="preserve">
-    <value>{0} liegt in deinem Aufnahmeordner. Du kannst nur Aufnahmen verknüpfen, die woanders liegen.</value>
+    <value>{0} liegt in deinem Hauptordner. Du kannst nur Aufnahmen verknüpfen, die woanders liegen.</value>
   </data>
   <data name="InUse" xml:space="preserve">
     <value>{0} wird gerade verwendet. Falls die Aufnahme noch läuft, beende sie zuerst.</value>
@@ -160,7 +160,7 @@
     <value>Das Original konnte nicht entfernt werden.</value>
   </data>
   <data name="OutsideLibrary" xml:space="preserve">
-    <value>Wähle einen Ordner außerhalb deines Aufnahmeordners.</value>
+    <value>Wähle einen Ordner außerhalb deines Hauptordners. Darin würde das Archiv als Spiel erscheinen.</value>
   </data>
   <data name="PictureNotRemoved" xml:space="preserve">
     <value>Das Bild konnte nicht entfernt werden</value>
@@ -182,6 +182,12 @@
   </data>
   <data name="ProjectNotSaved" xml:space="preserve">
     <value>Das Projekt konnte nicht gespeichert werden</value>
+  </data>
+  <data name="RecordingFolderInArchive" xml:space="preserve">
+    <value>Dieser Ordner liegt in deinem Archiv. Aufnahmen darin sind schon aufgeräumt.</value>
+  </data>
+  <data name="RecordingFolderInLibrary" xml:space="preserve">
+    <value>Dieser Ordner liegt in deinem Hauptordner. Dort werden neue Aufnahmen sowieso gefunden.</value>
   </data>
   <data name="RecordingNotAdded" xml:space="preserve">
     <value>Die Aufnahme konnte nicht hinzugefügt werden</value>

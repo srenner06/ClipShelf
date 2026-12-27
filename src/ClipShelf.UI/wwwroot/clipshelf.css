@@ -347,9 +347,31 @@ html, body {
     gap: 24px;
 }
 
+.shelf-clip-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.shelf-source {
+    overflow: hidden;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shelf-split-open .shelf-clip-name {
+    display: contents;
+}
+
+.shelf-split-open .shelf-source {
+    align-self: start;
+}
+
 .shelf-split-open .shelf-row {
-    grid-template-columns: 96px auto minmax(0, 1fr);
-    gap: 0 12px;
+    grid-template-columns: 96px minmax(0, max-content) auto 1fr;
+    gap: 0 14px;
 }
 
 .shelf-split-open .shelf-preview {
@@ -364,6 +386,7 @@ html, body {
 .shelf-split-open .shelf-length,
 .shelf-split-open .shelf-size {
     align-self: start;
+    white-space: nowrap;
     font-size: 0.8rem;
     text-align: left;
 }
@@ -561,6 +584,22 @@ html, body {
 
 .shelf-sort-game .shelf-hint {
     margin: 4px 0 0;
+}
+
+.shelf-sort-into {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 12px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.875rem;
+}
+
+.shelf-sort-into strong {
+    color: var(--mud-palette-text-primary);
+    overflow-wrap: anywhere;
 }
 
 .shelf-settings .shelf-obs-tip {
@@ -793,6 +832,19 @@ html, body {
     font-size: 0.72rem;
     font-weight: 600;
     text-align: center;
+}
+
+.shelf-markdown .shelf-highlight {
+    margin: 0 0 10px -20px;
+    padding: 12px 14px;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--shelf-active-soft);
+    list-style: none;
+}
+
+.shelf-highlight strong {
+    display: block;
+    font-size: 1rem;
 }
 
 .shelf-change-new {
@@ -1721,6 +1773,41 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     background: var(--mud-palette-surface);
 }
 
+.shelf-settings-group {
+    margin-bottom: 20px;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-surface);
+}
+
+.shelf-settings .shelf-settings-group section {
+    margin: 0;
+    background: none;
+}
+
+.shelf-settings-group section + section {
+    border-top: 1px solid var(--mud-palette-divider);
+    border-radius: 0;
+}
+
+.shelf-details summary {
+    cursor: pointer;
+}
+
+.shelf-details summary h2 {
+    display: inline;
+}
+
+.shelf-details summary span {
+    margin-left: 8px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.85rem;
+}
+
+.shelf-actions + .shelf-details {
+    margin-top: 14px;
+    font-size: 0.85rem;
+}
+
 .shelf-settings h2 {
     margin: 0;
     font-size: 0.95rem;
@@ -1836,6 +1923,30 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-folder .mud-button-root {
     flex-shrink: 0;
+}
+
+.shelf-folder-note {
+    margin-left: 6px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.85rem;
+}
+
+.shelf-folder-list {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.shelf-folder-list li + li {
+    margin-top: 12px;
+}
+
+.shelf-folder-list .shelf-folder {
+    margin-bottom: 0;
+}
+
+.shelf-settings .shelf-folder-list p {
+    margin: 2px 0 0;
 }
 
 .shelf-fields {

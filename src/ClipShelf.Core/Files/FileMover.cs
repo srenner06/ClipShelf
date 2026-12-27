@@ -21,6 +21,8 @@ public sealed class FileMover
         _isSameDrive = isSameDrive;
     }
 
+    internal bool IsOnSameDrive(string firstPath, string secondPath) => _isSameDrive(firstPath, secondPath);
+
     public async Task MoveAsync(
         string sourcePath,
         string targetPath,
@@ -64,6 +66,7 @@ public sealed class FileMover
         if (settings.LibraryFolder is { } libraryFolder)
         {
             DeleteLeftovers(libraryFolder, settings.InboxFolderName);
+            DeleteLeftovers(libraryFolder, settings.UnusedFolderName);
             DeleteLeftovers(libraryFolder, "");
             if (Directory.Exists(libraryFolder))
             {
@@ -71,6 +74,13 @@ public sealed class FileMover
                 foreach (var gameFolder in Directory.EnumerateDirectories(libraryFolder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
                     DeleteLeftovers(Path.Combine(gameFolder, settings.ProjectsFolderName), settings.FootageFolderName);
             }
+        }
+
+        foreach (var recordingFolder in FolderCheck.FindReachable(settings.RecordingFolders))
+        {
+            DeleteLeftoversIn(recordingFolder);
+            DeleteLeftovers(recordingFolder, "");
+            DeleteLeftovers(recordingFolder, settings.InboxFolderName);
         }
 
         if (settings.ArchiveFolder is { } archiveFolder)

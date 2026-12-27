@@ -13,7 +13,7 @@
 @inject LibraryView View
 @inject PinStore Pins
 
-<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
+<AutoRefresh Folders="_settings.ClipFolders" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
 <LibraryTrail Game="@Game" OnRefresh="LoadAsync" />
 
 @if (_error is not null)

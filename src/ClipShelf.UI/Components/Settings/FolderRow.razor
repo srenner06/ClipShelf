@@ -1,0 +1,22 @@
+<div class="shelf-folder">
+    <span class="shelf-item-text">
+        <span class="shelf-file">
+            @(Path is null ? Texts.NotChosen : Format.FolderName(Path))
+            @if (Note is not null)
+            {
+                <span class="shelf-folder-note" role="status">@Note</span>
+            }
+        </span>
+        @if (Path is not null)
+        {
+            <span class="shelf-file shelf-subtitle" title="@Path">@Path</span>
+        }
+    </span>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string? Path { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
