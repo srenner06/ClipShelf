@@ -7,6 +7,7 @@ A Windows app for organizing game recordings: sort new clips into projects, with
 - **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo.
 - **Projects:** see what is still to do, as a list or as a board by status.
 - **DaVinci Resolve:** create a project with its footage and frame rate. This also works in the free edition.
+- **Storage:** see how much space each game and project uses.
 - **Archive:** move the footage of finished projects to another drive, and bring it back when you need it.
 - **Plain folders:** your files stay normal files in normal folders, also without ClipShelf.
 

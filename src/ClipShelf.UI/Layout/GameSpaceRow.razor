@@ -1,0 +1,64 @@
+@using System.Globalization
+
+<details class="shelf-space">
+    <summary>
+        <Picture Name="@Game.Name" Image="Game.Cover" Class="shelf-picture-small" />
+        <span class="shelf-space-name" title="@Game.Name">@Game.Name</span>
+        <span class="shelf-space-track">
+            <span class="shelf-space-bar" style="width: @Percent(Game.Total, LargestTotal)" role="img" aria-label="@string.Join(", ", Parts.Select(p => p.Text))">
+                @foreach (var part in Parts.Where(IsVisible))
+                {
+                    <span class="shelf-space-part shelf-space-@part.Kind" style="flex-grow: @part.Size" title="@part.Text"></span>
+                }
+            </span>
+        </span>
+        <span class="shelf-space-size">@Format.FileSize(Game.Total)</span>
+        <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
+    </summary>
+    <div class="shelf-space-content">
+        <ul class="shelf-space-legend">
+            @foreach (var part in Parts)
+            {
+                <li><span class="shelf-space-key shelf-space-@part.Kind"></span>@part.Name <strong>@Format.FileSize(part.Size)</strong></li>
+            }
+        </ul>
+        @if (Game.Projects.Count > 0)
+        {
+            <h3 class="shelf-list-title">@Texts.Projects</h3>
+            <ul class="shelf-list">
+                @foreach (var item in Game.Projects)
+                {
+                    <li @key="item.Project.Folder">
+                        <a class="shelf-item" href="@LibraryLinks.Project(Game.Name, item.Project.Name)">
+                            <Picture Name="@item.Project.Name" Image="item.Project.Picture" Class="shelf-picture-small" />
+                            <span class="shelf-item-text">
+                                <span class="shelf-file" title="@item.Project.Name">@item.Project.Name</span>
+                                <span class="shelf-subtitle">@GetContents(item)</span>
+                            </span>
+                            <StatusLabel Project="item.Project.Status" />
+                            <span class="shelf-space-size">@Format.FileSize(item.Total)</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Game(Game.Name)">@Texts.OpenGame</MudButton>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public GameSpace Game { get; set; } = null!;
+    [Parameter, EditorRequired] public long LargestTotal { get; set; }
+
+    private IReadOnlyList<SpacePart> Parts => SpacePart.GetParts(Game);
+
+    private bool IsVisible(SpacePart part) => part.Size * 200 >= Game.Total;
+
+    private static string Percent(long size, long whole) => string.Create(CultureInfo.InvariantCulture, $"{100d * size / whole:0.##}%");
+
+    private static string GetContents(ProjectSpace space) => string.Join(
+        " · ",
+        new[] { new SpacePart("footage", Texts.Footage, space.Footage), new SpacePart("videos", Texts.Videos, space.Videos) }
+            .Where(p => p.Size > 0)
+            .Select(p => p.Text));
+}

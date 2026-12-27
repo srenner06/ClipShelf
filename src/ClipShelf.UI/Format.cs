@@ -7,6 +7,7 @@ internal static class Format
 {
     public static string FileSize(long bytes) => bytes switch
     {
+        >= 1L << 40 => string.Create(CultureInfo.CurrentCulture, $"{bytes / (double)(1L << 40):0.0} TB"),
         >= 1L << 30 => string.Create(CultureInfo.CurrentCulture, $"{bytes / (double)(1L << 30):0.0} GB"),
         >= 1L << 20 => string.Create(CultureInfo.CurrentCulture, $"{bytes / (double)(1L << 20):0} MB"),
         _ => string.Create(CultureInfo.CurrentCulture, $"{Math.Ceiling(bytes / 1024d):0} KB"),
@@ -21,6 +22,9 @@ internal static class Format
         var projects = Count(game.Projects, Texts.ProjectCountOne, Texts.ProjectCountMany);
         return game.UnsortedClips > 0 ? $"{projects} · {Texts.UnsortedCount.With(game.UnsortedClips)}" : projects;
     }
+
+    public static string Total(LibrarySpace space) =>
+        (space.Games.Count == 1 ? Texts.StorageUsedOne : Texts.StorageUsedMany).With(FileSize(space.Total), space.Games.Count);
 
     public static string FolderError(Exception exception) => exception switch
     {

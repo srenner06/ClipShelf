@@ -4,6 +4,8 @@ internal static class LibraryLinks
 {
     public const string Games = "/games";
 
+    public const string Storage = "/games/storage";
+
     public const string Projects = "/projects";
 
     public const string Board = "/projects/board";

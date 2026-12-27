@@ -1,0 +1,12 @@
+@inject LibraryView View
+
+<nav class="shelf-filters shelf-tabs" aria-label="@Texts.View">
+    <a class="shelf-filter" href="@LibraryLinks.Games" aria-current="@(Current == LibraryLinks.Games ? "page" : null)">@Texts.Overview</a>
+    <a class="shelf-filter" href="@LibraryLinks.Storage" aria-current="@(Current == LibraryLinks.Storage ? "page" : null)">@Texts.Storage</a>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Current { get; set; } = "";
+
+    protected override void OnInitialized() => View.LastPage = Current;
+}

@@ -588,6 +588,12 @@
   <data name="NoProjectsText" xml:space="preserve">
     <value>Sort a clip into a project in the inbox.</value>
   </data>
+  <data name="NoStorage" xml:space="preserve">
+    <value>No recordings yet</value>
+  </data>
+  <data name="NoStorageText" xml:space="preserve">
+    <value>Once there are some, you can see here how much space they use.</value>
+  </data>
   <data name="NotAVideoLink" xml:space="preserve">
     <value>This isn't a link to a YouTube video.</value>
   </data>
@@ -651,6 +657,9 @@
   <data name="OpenFolder" xml:space="preserve">
     <value>Open folder</value>
   </data>
+  <data name="OpenGame" xml:space="preserve">
+    <value>Open game</value>
+  </data>
   <data name="OpenInPlayer" xml:space="preserve">
     <value>Open in player</value>
   </data>
@@ -671,6 +680,12 @@
   </data>
   <data name="OptionalHint" xml:space="preserve">
     <value>Skip these if you like. They already work as they are.</value>
+  </data>
+  <data name="OtherFiles" xml:space="preserve">
+    <value>Other files</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Overview</value>
   </data>
   <data name="PageNotFound" xml:space="preserve">
     <value>Page not found</value>
@@ -914,6 +929,24 @@
   </data>
   <data name="StillExporting" xml:space="preserve">
     <value>This file is still being written. The video appears here once it is finished.</value>
+  </data>
+  <data name="Storage" xml:space="preserve">
+    <value>Storage</value>
+  </data>
+  <data name="StorageArchivable" xml:space="preserve">
+    <value>{0} of footage belongs to finished projects. You can archive it on their pages.</value>
+  </data>
+  <data name="StorageFree" xml:space="preserve">
+    <value>{0} free on {1}</value>
+  </data>
+  <data name="StorageSubtitle" xml:space="preserve">
+    <value>What takes up space in your recordings folder</value>
+  </data>
+  <data name="StorageUsedMany" xml:space="preserve">
+    <value>{0} in {1} games</value>
+  </data>
+  <data name="StorageUsedOne" xml:space="preserve">
+    <value>{0} in 1 game</value>
   </data>
   <data name="Tag" xml:space="preserve">
     <value>Tag</value>

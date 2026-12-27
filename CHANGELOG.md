@@ -3,6 +3,7 @@
 ## 1.0.0
 
 - New: ClipShelf is available in German. It follows your Windows language, and you can change it in the settings
+- New: See how much space each game and project uses, under Games > Storage
 
 ## 0.9.1
 

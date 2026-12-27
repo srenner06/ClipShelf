@@ -7,6 +7,7 @@
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" />
 <PageHeader Title="@Texts.Games" Subtitle="@Texts.GamesSubtitle" />
+<GameTabs Current="@LibraryLinks.Games" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -79,11 +80,7 @@ else if (_games is not null)
 
     private IEnumerable<Game> Found => View.Arrange(_games ?? []).Where(g => g.Name.Contains(_search.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
-    protected override Task OnInitializedAsync()
-    {
-        View.LastPage = LibraryLinks.Games;
-        return LoadAsync();
-    }
+    protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task CreateAsync()
     {

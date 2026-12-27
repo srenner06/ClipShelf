@@ -1,0 +1,72 @@
+@page "/games/storage"
+@inject SettingsStore SettingsStore
+
+<AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" />
+<PageHeader Title="@Texts.Games" Subtitle="@Texts.StorageSubtitle">
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
+</PageHeader>
+<GameTabs Current="@LibraryLinks.Storage" />
+
+@if (_settings.LibraryFolder is null)
+{
+    <SetupRedirect />
+}
+else if (_error is not null)
+{
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.FolderNotOpened" Text="@_error" />
+}
+else if (_space is { Games.Count: 0 })
+{
+    <EmptyState Icon="@Icons.Material.Rounded.Storage" Title="@Texts.NoStorage" Text="@Texts.NoStorageText" />
+}
+else if (_space is not null)
+{
+    <div class="shelf-space-summary">
+        <strong>@Format.Total(_space)</strong>
+        @if (_space.Drive is not null)
+        {
+            <span>@Texts.StorageFree.With(Format.FileSize(_space.FreeSpace), _space.Drive)</span>
+        }
+    </div>
+    @if (_space.FootageOfFinishedProjects > 0)
+    {
+        <p class="shelf-hint">@Texts.StorageArchivable.With(Format.FileSize(_space.FootageOfFinishedProjects))</p>
+    }
+    <ul class="shelf-space-legend">
+        @foreach (var part in SpacePart.GetParts(_space.Games))
+        {
+            <li @key="part.Kind"><span class="shelf-space-key shelf-space-@part.Kind"></span>@part.Name <strong>@Format.FileSize(part.Size)</strong></li>
+        }
+    </ul>
+    <div class="shelf-space-list">
+        @foreach (var game in _space.Games)
+        {
+            <GameSpaceRow @key="game.Name" Game="game" LargestTotal="_space.Games[0].Total" />
+        }
+    </div>
+}
+
+@code {
+    private ClipShelfSettings _settings = new();
+    private LibrarySpace? _space;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _settings = SettingsStore.Load();
+        if (_settings.LibraryFolder is null)
+            return;
+
+        try
+        {
+            _space = await Task.Run(() => LibrarySpace.Measure(_settings));
+            _error = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _error = Format.FolderError(ex);
+        }
+    }
+}
