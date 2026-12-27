@@ -14,7 +14,7 @@ public static class ProjectLibrary
     {
         var folder = GetFolder(settings, game, name);
         if (!Directory.Exists(folder))
-            throw new SortException($"{name} is no longer there. It may have been moved or renamed.");
+            throw new SortException(Texts.ItemGone.With(name));
 
         var footageFolder = Path.Combine(folder, settings.FootageFolderName);
         var data = new ProjectData();
@@ -46,9 +46,9 @@ public static class ProjectLibrary
 
         var folder = GetFolder(settings, game, name.Trim());
         if (Path.Exists(folder))
-            throw new SortException($"{name.Trim()} already exists.");
+            throw new SortException(Texts.AlreadyExists.With(name.Trim()));
 
-        Run("The project could not be created", () => Directory.CreateDirectory(Path.Combine(folder, settings.FootageFolderName)));
+        Run(Texts.ProjectNotCreated, () => Directory.CreateDirectory(Path.Combine(folder, settings.FootageFolderName)));
     }
 
     public static void Rename(ClipShelfSettings settings, Project project, string newName)
@@ -61,9 +61,9 @@ public static class ProjectLibrary
         var target = GetFolder(settings, project.Game, newName.Trim());
         var onlyCaseChanged = string.Equals(project.Folder, target, StringComparison.OrdinalIgnoreCase);
         if (!onlyCaseChanged && Path.Exists(target))
-            throw new SortException($"{newName.Trim()} already exists.");
+            throw new SortException(Texts.AlreadyExists.With(newName.Trim()));
 
-        Run("The project could not be renamed. Close programs that use its files, such as DaVinci Resolve", () => Directory.Move(project.Folder, target));
+        Run(Texts.ProjectNotRenamed, () => Directory.Move(project.Folder, target));
         FolderActivity.MarkUsed(target);
     }
 

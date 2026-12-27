@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- New: ClipShelf is available in German. It follows your Windows language, and you can change it in the settings
+
 ## 0.9.1
 
 - New: Videos show the title and description from YouTube once you add their link

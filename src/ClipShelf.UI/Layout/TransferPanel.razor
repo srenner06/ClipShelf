@@ -4,14 +4,14 @@
 
 @if (Transfers.Active is { Count: > 0 } active)
 {
-    <section class="shelf-transfers" aria-label="Files being moved">
-        <div class="shelf-transfers-title">Moving @active.Count @(active.Count == 1 ? "file" : "files")</div>
+    <section class="shelf-transfers" aria-label="@Texts.FilesBeingMoved">
+        <div class="shelf-transfers-title">@Format.Count(active.Count, Texts.MovingFilesOne, Texts.MovingFilesMany)</div>
         <ul>
             @foreach (var transfer in active)
             {
                 <li @key="transfer">
-                    <span class="shelf-file" title="@($"To {transfer.TargetPath}")">@transfer.FileName</span>
-                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Cancel(transfer)" aria-label="@($"Cancel moving {transfer.FileName}")" />
+                    <span class="shelf-file" title="@(Texts.TransferTarget.With(transfer.TargetPath))">@transfer.FileName</span>
+                    <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Cancel(transfer)" aria-label="@(Texts.CancelMoving.With(transfer.FileName))" />
                     <MudProgressLinear Value="transfer.Percent" Color="Color.Primary" Rounded="true" />
                     <span class="shelf-transfer-state">@GetStatus(transfer)</span>
                 </li>
@@ -35,10 +35,10 @@
 
     private static string GetStatus(Transfer transfer) => transfer switch
     {
-        { State: TransferState.Waiting } => "Waiting",
-        { Percent: >= 50 } => $"{transfer.Percent}% · checking the copy",
-        { IsUndo: true } => $"{transfer.Percent}% · putting it back",
-        _ => $"{transfer.Percent}% · copying",
+        { State: TransferState.Waiting } => Texts.TransferWaiting,
+        { Percent: >= 50 } => Texts.TransferChecking.With(transfer.Percent),
+        { IsUndo: true } => Texts.TransferPuttingBack.With(transfer.Percent),
+        _ => Texts.TransferCopying.With(transfer.Percent),
     };
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);

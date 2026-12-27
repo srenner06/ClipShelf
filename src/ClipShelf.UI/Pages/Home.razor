@@ -7,10 +7,10 @@
 @inject ErrorNotifier Errors
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" HasUnfinishedFiles="_overview?.Projects.Any(p => p.IsExporting) == true" OnPinned="StateHasChanged" />
-<PageHeader Title="Home" Subtitle="What needs you next">
+<PageHeader Title="@Texts.Home" Subtitle="@Texts.HomeSubtitle">
     @if (_settings.LibraryFolder is not null)
     {
-        <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" Disabled="_loading" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+        <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" Disabled="_loading" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
     }
 </PageHeader>
 
@@ -22,26 +22,26 @@ else
 {
     @if (_error is not null)
     {
-        <HomeWarning Icon="@Icons.Material.Rounded.FolderOff" Title="Your recordings folder can't be opened" Text="@_error">
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">Settings</MudButton>
+        <HomeWarning Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.LibraryNotOpened" Text="@_error">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">@Texts.Settings</MudButton>
         </HomeWarning>
     }
     else if (!_canWrite)
     {
-        <HomeWarning Icon="@Icons.Material.Rounded.Lock" Title="ClipShelf can't change files in your recordings folder" Text="You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.">
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">Allow ClipShelf</MudButton>
+        <HomeWarning Icon="@Icons.Material.Rounded.Lock" Title="@Texts.LibraryNotWritable" Text="@Texts.LibraryNotWritableText">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="Errors.AllowAsync">@Texts.AllowClipShelf</MudButton>
         </HomeWarning>
     }
     @if (!_isArchiveThere)
     {
-        <HomeWarning Title="Your archive can't be reached" Text="@($"{_settings.ArchiveFolder} is not available. Clips stay where they are until it is.")">
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">Settings</MudButton>
+        <HomeWarning Title="@Texts.ArchiveNotReached" Text="@(Texts.ArchiveNotReachedText.With(_settings.ArchiveFolder))">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="/settings">@Texts.Settings</MudButton>
         </HomeWarning>
     }
     @foreach (var transfer in Transfers.Failed)
     {
-        <HomeWarning @key="transfer" Title="@($"{transfer.FileName} wasn't moved")" Text="@(transfer.Error ?? "")">
-            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Dismiss(transfer)" title="Dismiss" aria-label="@($"Dismiss the message about {transfer.FileName}")" />
+        <HomeWarning @key="transfer" Title="@(Texts.NotMoved.With(transfer.FileName))" Text="@(transfer.Error ?? "")">
+            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => Transfers.Dismiss(transfer)" title="@Texts.Dismiss" aria-label="@(Texts.DismissMessage.With(transfer.FileName))" />
         </HomeWarning>
     }
 
@@ -49,22 +49,22 @@ else
     {
         @foreach (var project in _overview.DamagedProjects)
         {
-            <HomeWarning @key="project.Folder" Title="@($"{project.Name} has a problem")" Text="@(project.Error ?? "")">
-                <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Project(project.Game, project.Name)">Open</MudButton>
+            <HomeWarning @key="project.Folder" Title="@(Texts.HasProblem.With(project.Name))" Text="@(project.Error ?? "")">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.Project(project.Game, project.Name)">@Texts.Open</MudButton>
             </HomeWarning>
         }
 
         <div class="shelf-home">
-            <HomeList Title="To sort" Items="_overview.GamesToSort" Count="_overview.GamesToSort.Sum(g => g.UnsortedClips)" EmptyText="No new clips. Record something with OBS." MoreLink="@LibraryLinks.AllClips">
+            <HomeList Title="@Texts.ToSort" Items="_overview.GamesToSort" Count="_overview.GamesToSort.Sum(g => g.UnsortedClips)" EmptyText="@Texts.NothingToSortHome" MoreLink="@LibraryLinks.AllClips">
                 <ItemTemplate Context="game">
                     <a class="shelf-item" href="@LibraryLinks.Inbox(game.Name)">
                         <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-small" />
                         <span class="shelf-item-text"><span class="shelf-file" title="@game.Name">@game.Name</span></span>
-                        <span class="shelf-size">@Format.Count(game.UnsortedClips, "clip")</span>
+                        <span class="shelf-size">@Format.Count(game.UnsortedClips, Texts.ClipCountOne, Texts.ClipCountMany)</span>
                     </a>
                 </ItemTemplate>
             </HomeList>
-            <HomeList Title="To edit" Items="_overview.ProjectsToEdit" EmptyText="No projects waiting to be edited." MoreLink="@LibraryLinks.Board">
+            <HomeList Title="@Texts.ToEdit" Items="_overview.ProjectsToEdit" EmptyText="@Texts.NothingToEdit" MoreLink="@LibraryLinks.Board">
                 <ItemTemplate Context="project">
                     <a class="shelf-item" href="@LibraryLinks.Project(project.Game, project.Name)">
                         <Picture Name="@project.Name" Image="project.Picture" Class="shelf-picture-small" />
@@ -76,7 +76,7 @@ else
                     </a>
                 </ItemTemplate>
             </HomeList>
-            <HomeList Title="To upload" Items="_overview.VideosToUpload" EmptyText="Nothing to upload. Switch on Upload to YouTube for a video to see it here." MoreLink="@LibraryLinks.Board">
+            <HomeList Title="@Texts.ToUpload" Items="_overview.VideosToUpload" EmptyText="@Texts.NothingToUpload" MoreLink="@LibraryLinks.Board">
                 <ItemTemplate Context="item">
                     <a class="shelf-item" href="@LibraryLinks.Project(item.Project.Game, item.Project.Name)">
                         <Picture Name="@item.Video.Name" Image="item.Video.Thumbnail ?? item.Project.Cover" Class="shelf-picture-small" />
@@ -92,8 +92,8 @@ else
         @if (_overview.Projects.Count > 0)
         {
             <header class="shelf-home-title">
-                <h2>Last used</h2>
-                <MudButton Size="Size.Small" Href="@LibraryLinks.Projects">All projects</MudButton>
+                <h2>@Texts.LastUsed</h2>
+                <MudButton Size="Size.Small" Href="@LibraryLinks.Projects">@Texts.AllProjects</MudButton>
             </header>
             <div class="shelf-grid shelf-home-recent">
                 @foreach (var project in _overview.RecentProjects.Take(4))

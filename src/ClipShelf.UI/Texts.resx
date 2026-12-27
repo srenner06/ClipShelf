@@ -1,0 +1,1095 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddToProject" xml:space="preserve">
+    <value>Add to project</value>
+  </data>
+  <data name="AddVideo" xml:space="preserve">
+    <value>Add video</value>
+  </data>
+  <data name="AddVideoHint" xml:space="preserve">
+    <value>A separate video of this project, such as "Highlight".</value>
+  </data>
+  <data name="AllowClipShelf" xml:space="preserve">
+    <value>Allow ClipShelf</value>
+  </data>
+  <data name="Allowed" xml:space="preserve">
+    <value>ClipShelf is allowed now. Restart it to apply the change.</value>
+  </data>
+  <data name="AllowFailed" xml:space="preserve">
+    <value>Windows didn't accept the change. Try it under Windows Security &gt; Virus &amp; threat protection &gt; Manage ransomware protection.</value>
+  </data>
+  <data name="AllProjects" xml:space="preserve">
+    <value>All projects</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="ArchiveAction" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="ArchivedCount" xml:space="preserve">
+    <value>{0} archived</value>
+  </data>
+  <data name="ArchiveMissingText" xml:space="preserve">
+    <value>Archived recordings move to a folder of your choice, for example on another drive.</value>
+  </data>
+  <data name="ArchiveMissingTitle" xml:space="preserve">
+    <value>Choose an archive folder first</value>
+  </data>
+  <data name="ArchiveNeeded" xml:space="preserve">
+    <value>Choose an archive folder above to use this.</value>
+  </data>
+  <data name="ArchiveNotReached" xml:space="preserve">
+    <value>Your archive can't be reached</value>
+  </data>
+  <data name="ArchiveNotReachedText" xml:space="preserve">
+    <value>{0} is not available. Clips stay where they are until it is.</value>
+  </data>
+  <data name="ArchiveSectionText" xml:space="preserve">
+    <value>Optional. Where recordings go when you no longer need them here, for example another drive. Each game gets its own folder there. On another drive, the original is only removed after the copy has been checked.</value>
+  </data>
+  <data name="ArchiveTarget" xml:space="preserve">
+    <value>the archive ({0})</value>
+  </data>
+  <data name="ArchiveTextMany" xml:space="preserve">
+    <value>{0} ({1}) will move to {2}. ClipShelf remembers where they are. {3} won't find them there until you relink them in that program or bring them back here.</value>
+  </data>
+  <data name="ArchiveTextOne" xml:space="preserve">
+    <value>{0} ({1}) will move to {2}. ClipShelf remembers where it is. {3} won't find it there until you relink it in that program or bring it back here.</value>
+  </data>
+  <data name="ArchiveTitle" xml:space="preserve">
+    <value>Archive this footage?</value>
+  </data>
+  <data name="Archiving" xml:space="preserve">
+    <value>Archiving in the background</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="BackTo" xml:space="preserve">
+    <value>Back to {0}</value>
+  </data>
+  <data name="BackToInbox" xml:space="preserve">
+    <value>Back to inbox</value>
+  </data>
+  <data name="Board" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="BoardSubtitle" xml:space="preserve">
+    <value>The projects of all your games by status</value>
+  </data>
+  <data name="BringBack" xml:space="preserve">
+    <value>Bring back</value>
+  </data>
+  <data name="BringBackText" xml:space="preserve">
+    <value>{0} moves from {1} into this project's footage. If your video editor uses it from there, you have to relink it.</value>
+  </data>
+  <data name="BringBackTitle" xml:space="preserve">
+    <value>Bring this recording back?</value>
+  </data>
+  <data name="BringClipBack" xml:space="preserve">
+    <value>Bring {0} back</value>
+  </data>
+  <data name="BringingBack" xml:space="preserve">
+    <value>Bringing back…</value>
+  </data>
+  <data name="BringingBackInBackground" xml:space="preserve">
+    <value>Bringing it back in the background</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CancelMoving" xml:space="preserve">
+    <value>Cancel moving {0}</value>
+  </data>
+  <data name="ChangeFolder" xml:space="preserve">
+    <value>Change folder</value>
+  </data>
+  <data name="ChangePicture" xml:space="preserve">
+    <value>Change picture</value>
+  </data>
+  <data name="ChangeStatus" xml:space="preserve">
+    <value>Change status</value>
+  </data>
+  <data name="CheckArchive" xml:space="preserve">
+    <value>Check the archive folder to continue.</value>
+  </data>
+  <data name="CheckAtStart" xml:space="preserve">
+    <value>Check for updates when ClipShelf starts</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="CheckingForUpdates" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="CheckLibrary" xml:space="preserve">
+    <value>Check your recordings folder to continue.</value>
+  </data>
+  <data name="CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="CheckRedSettings" xml:space="preserve">
+    <value>Check the settings marked in red.</value>
+  </data>
+  <data name="CheckUnusedFolder" xml:space="preserve">
+    <value>Check the folder for unused clips to continue.</value>
+  </data>
+  <data name="ChooseArchive" xml:space="preserve">
+    <value>Choose the archive folder</value>
+  </data>
+  <data name="ChooseEditor" xml:space="preserve">
+    <value>Choose video editor</value>
+  </data>
+  <data name="ChooseEditorFile" xml:space="preserve">
+    <value>Choose your video editor</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>Choose folder</value>
+  </data>
+  <data name="ChooseLibrary" xml:space="preserve">
+    <value>Choose the folder that contains your game folders</value>
+  </data>
+  <data name="ChooseLibraryToContinue" xml:space="preserve">
+    <value>Choose your recordings folder to continue.</value>
+  </data>
+  <data name="ChoosePicture" xml:space="preserve">
+    <value>Choose picture</value>
+  </data>
+  <data name="ChooseProgram" xml:space="preserve">
+    <value>Choose program</value>
+  </data>
+  <data name="ChooseRecordings" xml:space="preserve">
+    <value>Choose recordings that belong to this project</value>
+  </data>
+  <data name="ChooseYouTubeVideo" xml:space="preserve">
+    <value>Choose a video to open on YouTube</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="ClipboardEmpty" xml:space="preserve">
+    <value>There is no picture in the clipboard. Copy one first.</value>
+  </data>
+  <data name="ClipCountMany" xml:space="preserve">
+    <value>{0} clips</value>
+  </data>
+  <data name="ClipCountOne" xml:space="preserve">
+    <value>{0} clip</value>
+  </data>
+  <data name="ClipMovedTo" xml:space="preserve">
+    <value>Moved to {1}</value>
+  </data>
+  <data name="ClipMovingToArchive" xml:space="preserve">
+    <value>Moving to the archive</value>
+  </data>
+  <data name="ClipRecycled" xml:space="preserve">
+    <value>Moved to the Recycle Bin</value>
+  </data>
+  <data name="ClipsMovedTo" xml:space="preserve">
+    <value>{0} clips moved to {1}</value>
+  </data>
+  <data name="ClipsMovingToArchive" xml:space="preserve">
+    <value>{0} clips moving to the archive</value>
+  </data>
+  <data name="ClipsRecycled" xml:space="preserve">
+    <value>{0} clips moved to the Recycle Bin</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ClosePreview" xml:space="preserve">
+    <value>Close preview</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="CopyCommand" xml:space="preserve">
+    <value>Copy command</value>
+  </data>
+  <data name="CreateGame" xml:space="preserve">
+    <value>Create game</value>
+  </data>
+  <data name="CreateInDaVinci" xml:space="preserve">
+    <value>Create in DaVinci</value>
+  </data>
+  <data name="CreateInDaVinciTitle" xml:space="preserve">
+    <value>Create in DaVinci Resolve</value>
+  </data>
+  <data name="CreateProject" xml:space="preserve">
+    <value>Create project</value>
+  </data>
+  <data name="DaVinciArchived" xml:space="preserve">
+    <value>Archived recordings aren't added. Bring them back first if you want them in the project.</value>
+  </data>
+  <data name="DaVinciConsoleStep" xml:space="preserve">
+    <value>In DaVinci Resolve, open Workspace &gt; Console and choose Lua.</value>
+  </data>
+  <data name="DaVinciCopyStep" xml:space="preserve">
+    <value>Copy the command below.</value>
+  </data>
+  <data name="DaVinciIntro" xml:space="preserve">
+    <value>This creates the project "{0}" in the folder "{1}".</value>
+  </data>
+  <data name="DaVinciIntroWithClips" xml:space="preserve">
+    <value>This creates the project "{0}" in the folder "{1}" and adds {2}.</value>
+  </data>
+  <data name="DaVinciIntroWithFrameRate" xml:space="preserve">
+    <value>This creates the project "{0}" in the folder "{1}" and adds {2} at {3} fps.</value>
+  </data>
+  <data name="DaVinciNoFootage" xml:space="preserve">
+    <value>This project has no footage yet. Sort its clips first if you want them added too.</value>
+  </data>
+  <data name="DaVinciNoFrameRate" xml:space="preserve">
+    <value>The frame rate of your clips isn't known or not available in DaVinci. Check it in DaVinci's project settings before you create a timeline.</value>
+  </data>
+  <data name="DaVinciPasteStep" xml:space="preserve">
+    <value>Paste the command and press Enter.</value>
+  </data>
+  <data name="DaVinciSavesFirst" xml:space="preserve">
+    <value>If another project is open in DaVinci, it is saved first.</value>
+  </data>
+  <data name="DetailsFetched" xml:space="preserve">
+    <value>Title and description fetched</value>
+  </data>
+  <data name="DetailsHidden" xml:space="preserve">
+    <value>YouTube doesn't show this video's details. That's normal while it's private. Otherwise, check the link.</value>
+  </data>
+  <data name="DifferentGames" xml:space="preserve">
+    <value>These clips are from different games. Select clips from one game to add them to a project.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="DismissMessage" xml:space="preserve">
+    <value>Dismiss the message about {0}</value>
+  </data>
+  <data name="DownloadedWaiting" xml:space="preserve">
+    <value>Downloaded. ClipShelf restarts once your files have been moved.</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Downloading, {0}%. ClipShelf restarts when it is done.</value>
+  </data>
+  <data name="DropOnePicture" xml:space="preserve">
+    <value>Drop one picture at a time.</value>
+  </data>
+  <data name="DropPicture" xml:space="preserve">
+    <value>Drop a picture here, or right-click for more</value>
+  </data>
+  <data name="EditLink" xml:space="preserve">
+    <value>Edit link</value>
+  </data>
+  <data name="EditorMissing" xml:space="preserve">
+    <value>This program is no longer there. Choose it again.</value>
+  </data>
+  <data name="EditorNotFound" xml:space="preserve">
+    <value>None found</value>
+  </data>
+  <data name="EditorText" xml:space="preserve">
+    <value>The program that a project's start button opens. DaVinci Resolve is found automatically.</value>
+  </data>
+  <data name="EditorTitle" xml:space="preserve">
+    <value>Video editor</value>
+  </data>
+  <data name="ExistingProjects" xml:space="preserve">
+    <value>Existing projects</value>
+  </data>
+  <data name="Exporting" xml:space="preserve">
+    <value>Exporting…</value>
+  </data>
+  <data name="FetchDetails" xml:space="preserve">
+    <value>Fetch details</value>
+  </data>
+  <data name="FetchedAt" xml:space="preserve">
+    <value>Fetched from YouTube on {0}</value>
+  </data>
+  <data name="Fetching" xml:space="preserve">
+    <value>Fetching…</value>
+  </data>
+  <data name="FilesBeingMoved" xml:space="preserve">
+    <value>Files being moved</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="FilterOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="FilterOpenProjects" xml:space="preserve">
+    <value>Open projects</value>
+  </data>
+  <data name="FindAutomatically" xml:space="preserve">
+    <value>Find automatically</value>
+  </data>
+  <data name="FolderMissing" xml:space="preserve">
+    <value>It may have been moved or renamed, or its drive is not connected.</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Folder name</value>
+  </data>
+  <data name="FolderNames" xml:space="preserve">
+    <value>Folder names</value>
+  </data>
+  <data name="FolderNamesText" xml:space="preserve">
+    <value>Changing a name doesn't rename folders you already have.</value>
+  </data>
+  <data name="FolderNoPermission" xml:space="preserve">
+    <value>You don't have permission to open it. Check the folder's permissions or choose another one.</value>
+  </data>
+  <data name="FolderNotOpened" xml:space="preserve">
+    <value>This folder can't be opened</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>ClipShelf can't change files in this folder. Check its permissions, and allow ClipShelf if ransomware protection is on.</value>
+  </data>
+  <data name="Footage" xml:space="preserve">
+    <value>Footage</value>
+  </data>
+  <data name="FootageInProject" xml:space="preserve">
+    <value>Footage in a project</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="GameCountMany" xml:space="preserve">
+    <value>{0} games</value>
+  </data>
+  <data name="GameCountOne" xml:space="preserve">
+    <value>{0} game</value>
+  </data>
+  <data name="GameHasClips" xml:space="preserve">
+    <value>{0} has {1} in the inbox.</value>
+  </data>
+  <data name="GameHasNoClips" xml:space="preserve">
+    <value>{0} has no unsorted clips in the inbox either.</value>
+  </data>
+  <data name="GameNotOpened" xml:space="preserve">
+    <value>This game can't be opened</value>
+  </data>
+  <data name="Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="GamesSubtitle" xml:space="preserve">
+    <value>Each game with its projects</value>
+  </data>
+  <data name="GoesTo" xml:space="preserve">
+    <value>Goes to {0}</value>
+  </data>
+  <data name="GoToInbox" xml:space="preserve">
+    <value>Go to inbox</value>
+  </data>
+  <data name="HasProblem" xml:space="preserve">
+    <value>{0} has a problem</value>
+  </data>
+  <data name="HidePlayer" xml:space="preserve">
+    <value>Hide player</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="HomeSubtitle" xml:space="preserve">
+    <value>What needs you next</value>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="InboxSubtitle" xml:space="preserve">
+    <value>New recordings waiting to be sorted</value>
+  </data>
+  <data name="JumpToMoment" xml:space="preserve">
+    <value>Jump to this moment</value>
+  </data>
+  <data name="KeyboardShortcuts" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="KeyClick" xml:space="preserve">
+    <value>click</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageText" xml:space="preserve">
+    <value>Names you chose yourself aren't translated, and What's new is always in English.</value>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Last used</value>
+  </data>
+  <data name="LibraryNotOpened" xml:space="preserve">
+    <value>Your recordings folder can't be opened</value>
+  </data>
+  <data name="LibraryNotWritable" xml:space="preserve">
+    <value>ClipShelf can't change files in your recordings folder</value>
+  </data>
+  <data name="LibraryNotWritableText" xml:space="preserve">
+    <value>You can watch clips, but not sort them. If ransomware protection is on, allow ClipShelf. Otherwise check the folder's permissions.</value>
+  </data>
+  <data name="LibraryText" xml:space="preserve">
+    <value>Contains one folder per game.</value>
+  </data>
+  <data name="LibraryTitle" xml:space="preserve">
+    <value>Recordings folder</value>
+  </data>
+  <data name="LinkArchived" xml:space="preserve">
+    <value>Link archived</value>
+  </data>
+  <data name="LinkRecordingsHint" xml:space="preserve">
+    <value>If its recordings are stored somewhere else, link them here.</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="MarkMoment" xml:space="preserve">
+    <value>Mark moment</value>
+  </data>
+  <data name="MarkThisMoment" xml:space="preserve">
+    <value>Mark this moment</value>
+  </data>
+  <data name="MomentLabel" xml:space="preserve">
+    <value>What happens at this moment</value>
+  </data>
+  <data name="MomentPlaceholder" xml:space="preserve">
+    <value>What happens? (optional)</value>
+  </data>
+  <data name="MomentRemoved" xml:space="preserve">
+    <value>Moment removed</value>
+  </data>
+  <data name="MoveBack" xml:space="preserve">
+    <value>Move back</value>
+  </data>
+  <data name="MoveClipsToRecycleBin" xml:space="preserve">
+    <value>Move {0} clips to Recycle Bin</value>
+  </data>
+  <data name="MoveClipToInbox" xml:space="preserve">
+    <value>Move {0} back to the inbox</value>
+  </data>
+  <data name="MovedToInbox" xml:space="preserve">
+    <value>Moved back to the inbox</value>
+  </data>
+  <data name="MoveToInboxText" xml:space="preserve">
+    <value>{0} leaves this project. If it is already in your video editor, its link breaks.</value>
+  </data>
+  <data name="MoveToInboxTitle" xml:space="preserve">
+    <value>Move back to the inbox?</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>Move to Recycle Bin</value>
+  </data>
+  <data name="Moving" xml:space="preserve">
+    <value>Moving…</value>
+  </data>
+  <data name="MovingFilesMany" xml:space="preserve">
+    <value>Moving {0} files</value>
+  </data>
+  <data name="MovingFilesOne" xml:space="preserve">
+    <value>Moving {0} file</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NewClipCountMany" xml:space="preserve">
+    <value>{0} new clips</value>
+  </data>
+  <data name="NewClipCountOne" xml:space="preserve">
+    <value>{0} new clip</value>
+  </data>
+  <data name="NewestVersion" xml:space="preserve">
+    <value>This is the newest version.</value>
+  </data>
+  <data name="NewGame" xml:space="preserve">
+    <value>New game</value>
+  </data>
+  <data name="NewGameHint" xml:space="preserve">
+    <value>Use the same name as OBS, or OBS will create a second folder.</value>
+  </data>
+  <data name="NewProject" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="NewRecordings" xml:space="preserve">
+    <value>New recordings</value>
+  </data>
+  <data name="NewRecordingsInGame" xml:space="preserve">
+    <value>New recordings in each game</value>
+  </data>
+  <data name="NewTag" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="NextOrPreviousClip" xml:space="preserve">
+    <value>Next or previous clip</value>
+  </data>
+  <data name="NoClips" xml:space="preserve">
+    <value>No clips yet.</value>
+  </data>
+  <data name="NoDetails" xml:space="preserve">
+    <value>No title and description yet. They can't be fetched while the video is private.</value>
+  </data>
+  <data name="NoGameFound" xml:space="preserve">
+    <value>No game found</value>
+  </data>
+  <data name="NoGameFoundText" xml:space="preserve">
+    <value>No game here contains "{0}".</value>
+  </data>
+  <data name="NoGames" xml:space="preserve">
+    <value>No games yet</value>
+  </data>
+  <data name="NoGamesText" xml:space="preserve">
+    <value>Record something with OBS, or create a game here.</value>
+  </data>
+  <data name="NoPreview" xml:space="preserve">
+    <value>This clip can't be previewed</value>
+  </data>
+  <data name="NoPreviewText" xml:space="preserve">
+    <value>Its format isn't supported here, or the file is missing or damaged.</value>
+  </data>
+  <data name="NoProjectFound" xml:space="preserve">
+    <value>No project found</value>
+  </data>
+  <data name="NoProjectFoundText" xml:space="preserve">
+    <value>Nothing here matches "{0}".</value>
+  </data>
+  <data name="NoProjects" xml:space="preserve">
+    <value>No projects yet</value>
+  </data>
+  <data name="NoProjectsInGameText" xml:space="preserve">
+    <value>Sort a clip into a project in the inbox, or create one here.</value>
+  </data>
+  <data name="NoProjectsText" xml:space="preserve">
+    <value>Sort a clip into a project in the inbox.</value>
+  </data>
+  <data name="NotAVideoLink" xml:space="preserve">
+    <value>This isn't a link to a YouTube video.</value>
+  </data>
+  <data name="NotChosen" xml:space="preserve">
+    <value>Not chosen yet</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="NotesPlaceholder" xml:space="preserve">
+    <value>Ideas, good moments, music…</value>
+  </data>
+  <data name="NotExported" xml:space="preserve">
+    <value>Not exported yet. Export it from your video editor into the project folder as "{0}", or rename the export here.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="NothingChanged" xml:space="preserve">
+    <value>Nothing was changed.</value>
+  </data>
+  <data name="NothingToEdit" xml:space="preserve">
+    <value>No projects waiting to be edited.</value>
+  </data>
+  <data name="NothingToSort" xml:space="preserve">
+    <value>Nothing to sort</value>
+  </data>
+  <data name="NothingToSortHome" xml:space="preserve">
+    <value>No new clips. Record something with OBS.</value>
+  </data>
+  <data name="NothingToSortText" xml:space="preserve">
+    <value>There are no videos in any game's "{0}" folder.</value>
+  </data>
+  <data name="NothingToUpload" xml:space="preserve">
+    <value>Nothing to upload. Switch on Upload to YouTube for a video to see it here.</value>
+  </data>
+  <data name="NotMoved" xml:space="preserve">
+    <value>{0} wasn't moved</value>
+  </data>
+  <data name="NotUsingIt" xml:space="preserve">
+    <value>Not using it</value>
+  </data>
+  <data name="NotUsingThem" xml:space="preserve">
+    <value>Not using them</value>
+  </data>
+  <data name="NoVideosHint" xml:space="preserve">
+    <value>Add the videos you want to make, such as "Full fight" and "Highlight". Files you export into the project folder appear here on their own.</value>
+  </data>
+  <data name="OnHold" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="OnYouTube" xml:space="preserve">
+    <value>On YouTube</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="OpenClipInPlayer" xml:space="preserve">
+    <value>Open {0} in your player</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="OpenInPlayer" xml:space="preserve">
+    <value>Open in player</value>
+  </data>
+  <data name="OpenInstalledApps" xml:space="preserve">
+    <value>Open installed apps</value>
+  </data>
+  <data name="OpenOnYouTube" xml:space="preserve">
+    <value>Open on YouTube</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="OpenVideoOnYouTube" xml:space="preserve">
+    <value>Open {0} on YouTube</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="OptionalHint" xml:space="preserve">
+    <value>Skip these if you like. They already work as they are.</value>
+  </data>
+  <data name="PageNotFound" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="PageNotFoundText" xml:space="preserve">
+    <value>Use the menu to go back to your clips and projects.</value>
+  </data>
+  <data name="PastePicture" xml:space="preserve">
+    <value>Paste picture</value>
+  </data>
+  <data name="PictureNotOpened" xml:space="preserve">
+    <value>The picture could not be opened.</value>
+  </data>
+  <data name="Pin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="PlayOrPause" xml:space="preserve">
+    <value>Play or pause</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ProjectCountMany" xml:space="preserve">
+    <value>{0} projects</value>
+  </data>
+  <data name="ProjectCountOne" xml:space="preserve">
+    <value>{0} project</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="ProjectNotDone" xml:space="preserve">
+    <value>This project isn't done yet.</value>
+  </data>
+  <data name="ProjectNotOpened" xml:space="preserve">
+    <value>This project can't be opened</value>
+  </data>
+  <data name="Projects" xml:space="preserve">
+    <value>Projects</value>
+  </data>
+  <data name="ProjectsSubtitle" xml:space="preserve">
+    <value>The projects of all your games</value>
+  </data>
+  <data name="PutBack" xml:space="preserve">
+    <value>Put {0} back</value>
+  </data>
+  <data name="PutBackDone" xml:space="preserve">
+    <value>{0} put back</value>
+  </data>
+  <data name="PuttingBack" xml:space="preserve">
+    <value>Putting {0} back</value>
+  </data>
+  <data name="ReadyToGo" xml:space="preserve">
+    <value>Ready to go.</value>
+  </data>
+  <data name="RecentProjects" xml:space="preserve">
+    <value>Or add to a recent project</value>
+  </data>
+  <data name="RecentProjectsMore" xml:space="preserve">
+    <value>Or add to a recent project. Type above to find the other {0}.</value>
+  </data>
+  <data name="RecordingCountMany" xml:space="preserve">
+    <value>{0} recordings</value>
+  </data>
+  <data name="RecordingCountOne" xml:space="preserve">
+    <value>{0} recording</value>
+  </data>
+  <data name="RecycleBinTarget" xml:space="preserve">
+    <value>the Recycle Bin</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="RemoveClipFromProject" xml:space="preserve">
+    <value>Remove {0} from the project</value>
+  </data>
+  <data name="RemoveFromProject" xml:space="preserve">
+    <value>Remove from project</value>
+  </data>
+  <data name="RemoveLink" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="RemoveMoment" xml:space="preserve">
+    <value>Remove the moment at {0}</value>
+  </data>
+  <data name="RemovePicture" xml:space="preserve">
+    <value>Remove picture</value>
+  </data>
+  <data name="RemoveVideoText" xml:space="preserve">
+    <value>This removes "{0}" from the project. No files are deleted.</value>
+  </data>
+  <data name="RemoveVideoTitle" xml:space="preserve">
+    <value>Remove video?</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RenameProject" xml:space="preserve">
+    <value>Rename project</value>
+  </data>
+  <data name="RenameProjectHint" xml:space="preserve">
+    <value>If this footage is already in your video editor, you have to relink it there afterwards.</value>
+  </data>
+  <data name="RenameVideo" xml:space="preserve">
+    <value>Rename video</value>
+  </data>
+  <data name="RenameVideoHint" xml:space="preserve">
+    <value>The exported file and its thumbnail are renamed too.</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Restarting" xml:space="preserve">
+    <value>Restarting…</value>
+  </data>
+  <data name="RestartNow" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="SameAsWindows" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SearchGames" xml:space="preserve">
+    <value>Search games</value>
+  </data>
+  <data name="SearchProjects" xml:space="preserve">
+    <value>Search projects, games or tags</value>
+  </data>
+  <data name="SelectClip" xml:space="preserve">
+    <value>Select {0}</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="SelectGameClips" xml:space="preserve">
+    <value>Select all clips of {0}</value>
+  </data>
+  <data name="SelectRange" xml:space="preserve">
+    <value>Select a range of clips</value>
+  </data>
+  <data name="SelectThisClip" xml:space="preserve">
+    <value>Select this clip</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsDamaged" xml:space="preserve">
+    <value>Your settings couldn't be read</value>
+  </data>
+  <data name="SettingsDamagedText" xml:space="preserve">
+    <value>Please set them again. Your recordings and projects are not affected. The old file is kept as {0}.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>The settings could not be saved: {0}</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Settings saved</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Folders, archive and your video editor</value>
+  </data>
+  <data name="SetUp" xml:space="preserve">
+    <value>Set up</value>
+  </data>
+  <data name="SetupFound" xml:space="preserve">
+    <value>Found {0} with {1}.</value>
+  </data>
+  <data name="SetUpHint" xml:space="preserve">
+    <value>Creates the missing {0} and {1} folders. Your files stay where they are.</value>
+  </data>
+  <data name="SetupNoGames" xml:space="preserve">
+    <value>No games yet. Each game gets its own folder here, with new recordings in "{0}".</value>
+  </data>
+  <data name="SetupNoInbox" xml:space="preserve">
+    <value>No game has a "{0}" folder yet. If yours has another name, enter it here.</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="ShowFile" xml:space="preserve">
+    <value>Show file</value>
+  </data>
+  <data name="SomeNotFound" xml:space="preserve">
+    <value>Some recordings weren't found. Check that their drive is connected, or whether they were moved or renamed.</value>
+  </data>
+  <data name="SomeOnYouTube" xml:space="preserve">
+    <value>{0} of {1} videos on YouTube</value>
+  </data>
+  <data name="SomethingWentWrong" xml:space="preserve">
+    <value>Something went wrong. Please restart ClipShelf.</value>
+  </data>
+  <data name="SortBy" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="SortCount" xml:space="preserve">
+    <value>Sort {0}</value>
+  </data>
+  <data name="SortingNotSaved" xml:space="preserve">
+    <value>The sorting could not be saved: {0}</value>
+  </data>
+  <data name="SortTheseClips" xml:space="preserve">
+    <value>Sort clips</value>
+  </data>
+  <data name="StartProgram" xml:space="preserve">
+    <value>Start {0}</value>
+  </data>
+  <data name="StartUsing" xml:space="preserve">
+    <value>Start using ClipShelf</value>
+  </data>
+  <data name="StatusDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="StatusEditing" xml:space="preserve">
+    <value>Editing</value>
+  </data>
+  <data name="StatusExported" xml:space="preserve">
+    <value>Exported</value>
+  </data>
+  <data name="StatusHint" xml:space="preserve">
+    <value>ClipShelf sets Done once every video is exported, and the ones you want on YouTube have their link.</value>
+  </data>
+  <data name="StatusPlanned" xml:space="preserve">
+    <value>Planned</value>
+  </data>
+  <data name="StatusToDo" xml:space="preserve">
+    <value>To do</value>
+  </data>
+  <data name="StatusUploaded" xml:space="preserve">
+    <value>Uploaded</value>
+  </data>
+  <data name="StillExporting" xml:space="preserve">
+    <value>This file is still being written. The video appears here once it is finished.</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="TagFunny" xml:space="preserve">
+    <value>Funny</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="TheyGoTo" xml:space="preserve">
+    <value>They go to {0}</value>
+  </data>
+  <data name="TitleFetched" xml:space="preserve">
+    <value>Title fetched. The description couldn't be read.</value>
+  </data>
+  <data name="ToEdit" xml:space="preserve">
+    <value>To edit</value>
+  </data>
+  <data name="ToSort" xml:space="preserve">
+    <value>To sort</value>
+  </data>
+  <data name="ToUpload" xml:space="preserve">
+    <value>To upload</value>
+  </data>
+  <data name="TransferChecking" xml:space="preserve">
+    <value>{0}% · checking the copy</value>
+  </data>
+  <data name="TransferCopying" xml:space="preserve">
+    <value>{0}% · copying</value>
+  </data>
+  <data name="TransferPuttingBack" xml:space="preserve">
+    <value>{0}% · putting it back</value>
+  </data>
+  <data name="TransferTarget" xml:space="preserve">
+    <value>To {0}</value>
+  </data>
+  <data name="TransferWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="TypeProjectName" xml:space="preserve">
+    <value>Type a project name</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="UnfinishedClipsMany" xml:space="preserve">
+    <value>{0} clips are still being recorded. They appear here when they're finished.</value>
+  </data>
+  <data name="UnfinishedClipsOne" xml:space="preserve">
+    <value>{0} clip is still being recorded. It appears here when it's finished.</value>
+  </data>
+  <data name="Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="UninstallText" xml:space="preserve">
+    <value>Opens the installed apps in Windows, where you can remove ClipShelf. Your recordings, projects and settings stay.</value>
+  </data>
+  <data name="UnlinkText" xml:space="preserve">
+    <value>ClipShelf forgets that {0} belongs to this project. The recording itself stays where it is.</value>
+  </data>
+  <data name="UnlinkTitle" xml:space="preserve">
+    <value>Remove from this project?</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="UnsavedChanges" xml:space="preserve">
+    <value>You have unsaved changes.</value>
+  </data>
+  <data name="UnsortedClipCountMany" xml:space="preserve">
+    <value>{0} unsorted clips</value>
+  </data>
+  <data name="UnsortedClipCountOne" xml:space="preserve">
+    <value>{0} unsorted clip</value>
+  </data>
+  <data name="UnsortedCount" xml:space="preserve">
+    <value>{0} unsorted</value>
+  </data>
+  <data name="UnusedClipsText" xml:space="preserve">
+    <value>What the "Not using it" button in the inbox does.</value>
+  </data>
+  <data name="UnusedClipsTitle" xml:space="preserve">
+    <value>Unused clips</value>
+  </data>
+  <data name="UnusedFolderText" xml:space="preserve">
+    <value>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</value>
+  </data>
+  <data name="UnusedRecycleBinText" xml:space="preserve">
+    <value>You can restore clips from there until it is emptied.</value>
+  </data>
+  <data name="UnusedToArchive" xml:space="preserve">
+    <value>Move to the archive</value>
+  </data>
+  <data name="UnusedToGameFolder" xml:space="preserve">
+    <value>Move to a folder in the game</value>
+  </data>
+  <data name="UnusedToRecycleBin" xml:space="preserve">
+    <value>Move to the Recycle Bin</value>
+  </data>
+  <data name="UpdateAndRestart" xml:space="preserve">
+    <value>Update and restart</value>
+  </data>
+  <data name="UpdatesNeedInstaller" xml:space="preserve">
+    <value>Updates only work if you installed it with the installer.</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>Version and updates</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Updating, {0}%</value>
+  </data>
+  <data name="UploadPage" xml:space="preserve">
+    <value>Upload page</value>
+  </data>
+  <data name="UploadToYouTube" xml:space="preserve">
+    <value>Upload to YouTube</value>
+  </data>
+  <data name="UploadVideoToYouTube" xml:space="preserve">
+    <value>Upload {0} to YouTube</value>
+  </data>
+  <data name="UseDefaultNames" xml:space="preserve">
+    <value>Use default names</value>
+  </data>
+  <data name="UseNoArchive" xml:space="preserve">
+    <value>Use no archive</value>
+  </data>
+  <data name="UseNoArchiveHint" xml:space="preserve">
+    <value>Stops using this folder. The recordings in it stay there.</value>
+  </data>
+  <data name="VersionAvailable" xml:space="preserve">
+    <value>Version {0} is available</value>
+  </data>
+  <data name="VersionAvailableText" xml:space="preserve">
+    <value>Version {0} is available. Open What's new to install it.</value>
+  </data>
+  <data name="VersionTitle" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="VideoCountMany" xml:space="preserve">
+    <value>{0} videos</value>
+  </data>
+  <data name="VideoCountOne" xml:space="preserve">
+    <value>{0} video</value>
+  </data>
+  <data name="VideoOnYouTube" xml:space="preserve">
+    <value>{0} on YouTube</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome to ClipShelf</value>
+  </data>
+  <data name="WelcomeSubtitle" xml:space="preserve">
+    <value>You can change all of this later in the settings.</value>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="WhereYouAre" xml:space="preserve">
+    <value>Where you are</value>
+  </data>
+  <data name="YouHaveVersion" xml:space="preserve">
+    <value>You have ClipShelf {0}</value>
+  </data>
+  <data name="YourEditor" xml:space="preserve">
+    <value>Your video editor</value>
+  </data>
+  <data name="YouTubeLink" xml:space="preserve">
+    <value>YouTube link</value>
+  </data>
+  <data name="YouTubeLinkHint" xml:space="preserve">
+    <value>Paste it after uploading. Title and description then come from YouTube.</value>
+  </data>
+</root>

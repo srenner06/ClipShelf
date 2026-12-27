@@ -9,6 +9,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddClipShelfUI(this IServiceCollection services)
     {
         services.AddMudServices(config => config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight);
+        services.AddTransient<MudLocalizer, ComponentLocalizer>();
         services.AddScoped<ErrorNotifier>();
         services.AddScoped<LibraryView>();
         return services;

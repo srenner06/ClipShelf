@@ -18,7 +18,7 @@ public static class GameLibrary
     {
         var folder = GetFolder(settings, name);
         if (!Directory.Exists(folder))
-            throw new SortException($"{name} is no longer there. It may have been moved or renamed.");
+            throw new SortException(Texts.ItemGone.With(name));
 
         return ToGame(settings, name, MediaFiles.FindRecordings(Path.Combine(folder, settings.InboxFolderName), name).Count);
     }
@@ -32,7 +32,7 @@ public static class GameLibrary
 
         var folder = GetFolder(settings, name.Trim());
         if (Path.Exists(folder))
-            throw new SortException($"{name.Trim()} already exists.");
+            throw new SortException(Texts.AlreadyExists.With(name.Trim()));
 
         CreateFolders(settings, folder);
     }
@@ -41,7 +41,7 @@ public static class GameLibrary
     {
         var folder = GetFolder(settings, game);
         if (!Directory.Exists(folder))
-            throw new SortException($"{game} is no longer there. Refresh the list.");
+            throw new SortException(Texts.GoneRefresh.With(game));
 
         CreateFolders(settings, folder);
     }
@@ -62,7 +62,7 @@ public static class GameLibrary
     }
 
     private static string GetLibraryFolder(ClipShelfSettings settings) =>
-        settings.LibraryFolder ?? throw new SortException("Choose a recordings folder first.");
+        settings.LibraryFolder ?? throw new SortException(Texts.ChooseLibraryFirst);
 
     private static string[] GetGameFolders(ClipShelfSettings settings, string gameFolder) =>
     [
@@ -79,7 +79,7 @@ public static class GameLibrary
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw FileError.ToSortException("The folders could not be created", ex);
+            throw FileError.ToSortException(Texts.FoldersNotCreated, ex);
         }
     }
 }

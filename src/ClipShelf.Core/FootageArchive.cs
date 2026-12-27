@@ -20,13 +20,13 @@ public sealed class FootageArchive
         {
             var fileName = Path.GetFileName(path);
             if (!MediaFiles.IsVideo(new FileInfo(path)))
-                throw new SortException($"{fileName} isn't a video.");
+                throw new SortException(Texts.NotAVideo.With(fileName));
 
             if (SettingsValidator.IsInLibrary(settings, path))
-                throw new SortException($"{fileName} is in your recordings folder. Only recordings stored somewhere else can be linked.");
+                throw new SortException(Texts.InLibrary.With(fileName));
 
             if (!knownNames.Add(fileName))
-                throw new SortException($"This project already has a recording named {fileName}.");
+                throw new SortException(Texts.AlreadyInProject.With(fileName));
         }
 
         Remember(project, paths);
@@ -42,16 +42,16 @@ public sealed class FootageArchive
     public void Archive(ClipShelfSettings settings, Project project)
     {
         if (settings.ArchiveFolder is not { } archiveFolder)
-            throw new SortException("Choose an archive folder in the settings first.");
+            throw new SortException(Texts.ChooseArchiveFirst);
 
         if (SettingsValidator.IsInLibrary(settings, archiveFolder))
-            throw new SortException("The archive folder is inside your recordings folder. Choose another one in the settings.");
+            throw new SortException(Texts.ArchiveInLibrary);
 
         TransferQueue.EnsureFolderIsThere(archiveFolder);
 
         var moves = project.Footage.Select(c => (SourcePath: c.FullPath, TargetPath: Path.Combine(archiveFolder, project.Game, c.FileName))).ToArray();
         if (moves.DistinctBy(m => m.TargetPath, StringComparer.OrdinalIgnoreCase).Count() < moves.Length)
-            throw new SortException("Two clips of this project have the same name. Rename one of them first.");
+            throw new SortException(Texts.SameNameTwice);
 
         foreach (var (sourcePath, targetPath) in moves)
         {

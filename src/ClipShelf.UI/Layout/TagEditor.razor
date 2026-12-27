@@ -9,11 +9,11 @@
     }
 </div>
 <form @onsubmit="SubmitAsync">
-    <MudTextField @bind-Value="_name" Immediate="true" Label="New tag" MaxLength="40" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
+    <MudTextField @bind-Value="_name" Immediate="true" Label="@Texts.NewTag" MaxLength="40" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" />
 </form>
 
 @code {
-    private static readonly string[] Suggestions = ["Boss", "Funny", "Bug", "Guide"];
+    private static IReadOnlyList<string> Suggestions => ["Boss", Texts.TagFunny, "Bug", "Guide"];
 
     private string _name = "";
 

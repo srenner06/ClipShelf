@@ -86,19 +86,19 @@ public sealed class TransferQueue
     internal static void EnsureFolderIsThere(string folder)
     {
         if (!Directory.Exists(folder))
-            throw new SortException($"{folder} can't be reached. Check that the drive is connected.");
+            throw new SortException(Texts.DriveNotReached.With(folder));
     }
 
     internal void EnsureFree(string path)
     {
         if (File.Exists(path) || Contains(path))
-            throw new SortException($"{Path.GetFileName(path)} already exists there. Nothing was moved.");
+            throw new SortException(Texts.AlreadyThere.With(Path.GetFileName(path)));
     }
 
     internal void EnsureCanMove(string path)
     {
         if (Contains(path))
-            throw new SortException($"{Path.GetFileName(path)} is already being moved.");
+            throw new SortException(Texts.AlreadyMoving.With(Path.GetFileName(path)));
 
         try
         {
@@ -106,11 +106,11 @@ public sealed class TransferQueue
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            throw new SortException($"{Path.GetFileName(path)} is no longer there. Refresh the list.", ex);
+            throw new SortException(Texts.GoneRefresh.With(Path.GetFileName(path)), ex);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new SortException($"{Path.GetFileName(path)} is in use. If it is still recording, stop the recording first.", ex);
+            throw new SortException(Texts.InUse.With(Path.GetFileName(path)), ex);
         }
     }
 
@@ -167,7 +167,7 @@ public sealed class TransferQueue
         }
         catch (Exception ex)
         {
-            transfer.Error = $"{transfer.FileName} could not be moved: {FileError.Describe(ex)}";
+            transfer.Error = Texts.TransferFailed.With(transfer.FileName, FileError.Describe(ex));
             transfer.IsBlocked = FileError.IsBlocked(ex);
             return TransferState.Failed;
         }

@@ -3,7 +3,7 @@
                   Value="Value"
                   ValueChanged="TypeAsync"
                   Immediate="true"
-                  Label="Project name"
+                  Label="@Texts.ProjectName"
                   Variant="Variant.Outlined"
                   Margin="Margin.Dense"
                   Disabled="Disabled"
@@ -18,7 +18,7 @@
                   aria-controls="@ListId" />
     @if (IsOpen)
     {
-        <ul id="@ListId" role="listbox" aria-label="Existing projects">
+        <ul id="@ListId" role="listbox" aria-label="@Texts.ExistingProjects">
             @foreach (var project in _suggestions)
             {
                 <li @key="project.Name"

@@ -9,7 +9,7 @@ internal sealed class WindowsProgramPicker : IProgramPicker
         using var dialog = new OpenFileDialog
         {
             Title = title,
-            Filter = "Programs (*.exe)|*.exe",
+            Filter = $"{Texts.Programs} (*.exe)|*.exe",
             InitialDirectory = Path.GetDirectoryName(currentPath) ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
         };
 

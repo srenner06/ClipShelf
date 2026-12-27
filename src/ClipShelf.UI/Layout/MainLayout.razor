@@ -6,16 +6,17 @@
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
+<PageLanguage />
 
 <MudLayout>
     <MudDrawer Open="true" Variant="DrawerVariant.Persistent" Elevation="0" Class="shelf-nav">
         <div class="shelf-brand">ClipShelf</div>
         <MudNavMenu Color="Color.Primary" Rounded="true" Margin="Margin.Dense">
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">Home</MudNavLink>
-            <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">Inbox</MudNavLink>
-            <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie" Class="@(IsProjectOpen && IsFromProjects ? Current : null)">Projects</MudNavLink>
-            <MudNavLink Href="@LibraryLinks.Games" Icon="@Icons.Material.Rounded.SportsEsports" Class="@(IsProjectOpen && !IsFromProjects ? Current : null)">Games</MudNavLink>
-            <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings" Class="@(LibraryLinks.IsWhatsNew(Navigation.Uri) ? Current : null)">Settings</MudNavLink>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">@Texts.Home</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.AllClips" Icon="@Icons.Material.Rounded.Inbox">@Texts.Inbox</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Projects" Icon="@Icons.Material.Rounded.Movie" Class="@(IsProjectOpen && IsFromProjects ? Current : null)">@Texts.Projects</MudNavLink>
+            <MudNavLink Href="@LibraryLinks.Games" Icon="@Icons.Material.Rounded.SportsEsports" Class="@(IsProjectOpen && !IsFromProjects ? Current : null)">@Texts.Games</MudNavLink>
+            <MudNavLink Href="/settings" Icon="@Icons.Material.Rounded.Settings" Class="@(LibraryLinks.IsWhatsNew(Navigation.Uri) ? Current : null)">@Texts.Settings</MudNavLink>
         </MudNavMenu>
         <QuickAccess />
         <UpdateNotice />

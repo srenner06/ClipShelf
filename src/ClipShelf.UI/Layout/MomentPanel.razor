@@ -12,8 +12,8 @@
         @foreach (var moment in _moments)
         {
             <span class="shelf-moment" @key="moment">
-                <button type="button" title="Jump to this moment" @onclick="() => JumpToAsync(moment)"><strong>@Format.Time(moment.At)</strong> @moment.Text</button>
-                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => RemoveAsync(moment)" aria-label="@($"Remove the moment at {Format.Time(moment.At)}")" />
+                <button type="button" title="@Texts.JumpToMoment" @onclick="() => JumpToAsync(moment)"><strong>@Format.Time(moment.At)</strong> @moment.Text</button>
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="() => RemoveAsync(moment)" aria-label="@(Texts.RemoveMoment.With(Format.Time(moment.At)))" />
             </span>
         }
 
@@ -21,14 +21,14 @@
         {
             <form class="shelf-moment-new" @onsubmit="SaveAsync">
                 <strong>@Format.Time(at)</strong>
-                <MudTextField @bind-Value="_text" Immediate="true" AutoFocus="true" Placeholder="What happens? (optional)" Variant="Variant.Outlined" Margin="Margin.Dense" OnKeyDown="OnKeyDown" autocomplete="off" aria-label="What happens at this moment" />
-                <MudButton Size="Size.Small" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Save</MudButton>
-                <MudButton Size="Size.Small" OnClick="Cancel">Cancel</MudButton>
+                <MudTextField @bind-Value="_text" Immediate="true" AutoFocus="true" Placeholder="@Texts.MomentPlaceholder" Variant="Variant.Outlined" Margin="Margin.Dense" OnKeyDown="OnKeyDown" autocomplete="off" aria-label="@Texts.MomentLabel" />
+                <MudButton Size="Size.Small" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">@Texts.Save</MudButton>
+                <MudButton Size="Size.Small" OnClick="Cancel">@Texts.Cancel</MudButton>
             </form>
         }
         else
         {
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.BookmarkAdd" OnClick="MarkAsync" data-shortcut="m">Mark moment</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.BookmarkAdd" OnClick="MarkAsync" data-shortcut="m">@Texts.MarkMoment</MudButton>
         }
     }
 </div>
@@ -95,9 +95,9 @@
         if (!await ChangeAsync(() => MomentStore.Remove(GameFolder, ClipName, moment)))
             return;
 
-        Snackbar.Add("Moment removed", Severity.Normal, options =>
+        Snackbar.Add(Texts.MomentRemoved, Severity.Normal, options =>
         {
-            options.Action = "Undo";
+            options.Action = Texts.Undo;
             options.OnClick = _ => InvokeAsync(async () =>
             {
                 await ChangeAsync(() => MomentStore.Add(GameFolder, ClipName, moment));

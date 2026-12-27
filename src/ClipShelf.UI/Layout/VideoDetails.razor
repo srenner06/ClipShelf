@@ -6,16 +6,16 @@
     <div class="shelf-actions">
         @if (Video.File is not null)
         {
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@(_isPlayerOpen ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.PlayArrow)" aria-expanded="@(_isPlayerOpen ? "true" : "false")" OnClick="() => _isPlayerOpen = !_isPlayerOpen">@(_isPlayerOpen ? "Hide player" : "Play")</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@(_isPlayerOpen ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.PlayArrow)" aria-expanded="@(_isPlayerOpen ? "true" : "false")" OnClick="() => _isPlayerOpen = !_isPlayerOpen">@(_isPlayerOpen ? Texts.HidePlayer : Texts.Play)</MudButton>
         }
-        <MudButton Size="Size.Small" Disabled="Disabled || Video.IsExporting" OnClick="RenameAsync">Rename</MudButton>
+        <MudButton Size="Size.Small" Disabled="Disabled || Video.IsExporting" OnClick="RenameAsync">@Texts.Rename</MudButton>
         @if (Video.File is { } file)
         {
-            <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">Show file</MudButton>
+            <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">@Texts.ShowFile</MudButton>
         }
         else
         {
-            <MudButton Size="Size.Small" Color="Color.Error" Disabled="Disabled || Video.IsExporting" OnClick="RemoveAsync">Remove</MudButton>
+            <MudButton Size="Size.Small" Color="Color.Error" Disabled="Disabled || Video.IsExporting" OnClick="RemoveAsync">@Texts.Remove</MudButton>
         }
         @if (Video.File is { } export && !_isPlayerOpen)
         {
@@ -32,11 +32,11 @@
 
     @if (Video.IsExporting)
     {
-        <p class="shelf-hint">This file is still being written. The video appears here once it is finished.</p>
+        <p class="shelf-hint">@Texts.StillExporting</p>
     }
     else if (Video.File is null)
     {
-        <p class="shelf-hint">Not exported yet. Export it from your video editor into the project folder as "@Video.Name", or rename the export here.</p>
+        <p class="shelf-hint">@Texts.NotExported.With(Video.Name)</p>
     }
 
     <YouTubeSection Project="Project" Video="Video" Disabled="Disabled" OnSaved="OnSaved" />
@@ -59,9 +59,9 @@
         var parameters = new DialogParameters<NameDialog>
         {
             { d => d.Name, Video.Name },
-            { d => d.Hint, Video.File is null ? null : "The exported file and its thumbnail are renamed too." },
+            { d => d.Hint, Video.File is null ? null : Texts.RenameVideoHint },
         };
-        var dialog = await Dialogs.ShowAsync<NameDialog>("Rename video", parameters);
+        var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameVideo, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name })
             return;
 
@@ -74,7 +74,7 @@
 
     private async Task RemoveAsync()
     {
-        if (await Dialogs.ShowMessageBoxAsync("Remove video?", $"This removes \"{Video.Name}\" from the project. No files are deleted.", "Remove", cancelText: "Cancel") != true)
+        if (await Dialogs.ShowMessageBoxAsync(Texts.RemoveVideoTitle, Texts.RemoveVideoText.With(Video.Name), Texts.Remove, cancelText: Texts.Cancel) != true)
             return;
 
         if (await Errors.TryAsync(() => Task.Run(() => ProjectEditor.RemoveVideo(Project, Video))))

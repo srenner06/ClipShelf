@@ -10,7 +10,7 @@ internal sealed class WindowsVideoPicker : IVideoPicker
         using var dialog = new OpenFileDialog
         {
             Title = title,
-            Filter = $"Videos|{MediaFiles.VideoPattern}",
+            Filter = $"{Texts.Videos}|{MediaFiles.VideoPattern}",
             InitialDirectory = folder ?? "",
             Multiselect = true,
         };

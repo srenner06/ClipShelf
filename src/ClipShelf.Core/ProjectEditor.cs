@@ -18,7 +18,7 @@ public static class ProjectEditor
     {
         var trimmed = GetValidName(name);
         if (Find(project, trimmed) is not null)
-            throw new SortException($"{trimmed} already exists in this project.");
+            throw new SortException(Texts.ExistsInProject.With(trimmed));
 
         ProjectStore.Update(project.Folder, data => WithVideo(data, trimmed, new VideoData { Name = trimmed }));
     }
@@ -27,7 +27,7 @@ public static class ProjectEditor
     {
         var link = YouTubeLink.Parse(youTubeUrl);
         if (link is null && !string.IsNullOrWhiteSpace(youTubeUrl))
-            throw new SortException("This isn't a YouTube link.");
+            throw new SortException(Texts.NotAYouTubeLink);
 
         ProjectStore.Update(project.Folder, data => WithVideo(data, video.Name, video.Data with
         {
@@ -54,7 +54,7 @@ public static class ProjectEditor
     public static void RemoveVideo(Project project, ProjectVideo video)
     {
         if (video.File is not null)
-            throw new SortException($"{video.Name} has an exported file. Delete the file first.");
+            throw new SortException(Texts.VideoHasFile.With(video.Name));
 
         ProjectStore.Update(project.Folder, data => data with { Videos = GetVideosExcept(data, video.Name) });
     }
@@ -64,7 +64,7 @@ public static class ProjectEditor
         var name = GetValidName(newName);
         var existing = string.Equals(video.Name, name, StringComparison.OrdinalIgnoreCase) ? null : Find(project, name);
         if (existing is not null && !CanMerge(video, existing))
-            throw new SortException($"{name} already exists in this project.");
+            throw new SortException(Texts.ExistsInProject.With(name));
 
         ProjectStore.Load(project.Folder);
         var renamed = RenameFiles(project.Folder, video.Name, name);
@@ -99,7 +99,7 @@ public static class ProjectEditor
 
         var trimmed = name.Trim();
         return trimmed.Equals(CoverStore.FileName, StringComparison.OrdinalIgnoreCase)
-            ? throw new SortException("This name is reserved for the project's picture.")
+            ? throw new SortException(Texts.NameIsPicture)
             : trimmed;
     }
 
@@ -140,7 +140,7 @@ public static class ProjectEditor
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             UndoRenames(renamed);
-            throw FileError.ToSortException("The video could not be renamed", ex);
+            throw FileError.ToSortException(Texts.VideoNotRenamed, ex);
         }
 
         return renamed;

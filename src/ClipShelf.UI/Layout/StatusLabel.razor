@@ -14,9 +14,14 @@
 
     private string Text => (Project, Video) switch
     {
-        (ProjectStatus.ToDo, _) => "To do",
-        (ProjectStatus.OnHold, _) => "On hold",
-        (ProjectStatus.ToUpload, _) or (_, VideoStatus.ToUpload) => "To upload",
-        _ => Project?.ToString() ?? Video?.ToString() ?? "",
+        (ProjectStatus.ToDo, _) => Texts.StatusToDo,
+        (ProjectStatus.OnHold, _) => Texts.OnHold,
+        (ProjectStatus.ToUpload, _) or (_, VideoStatus.ToUpload) => Texts.ToUpload,
+        (ProjectStatus.Editing, _) => Texts.StatusEditing,
+        (ProjectStatus.Done, _) => Texts.StatusDone,
+        (_, VideoStatus.Planned) => Texts.StatusPlanned,
+        (_, VideoStatus.Exported) => Texts.StatusExported,
+        (_, VideoStatus.Uploaded) => Texts.StatusUploaded,
+        _ => "",
     };
 }

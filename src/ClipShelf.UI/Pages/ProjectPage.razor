@@ -17,7 +17,7 @@
 
 @if (_error is not null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This project can't be opened" Text="@_error" />
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.ProjectNotOpened" Text="@_error" />
 }
 else if (_project is not null)
 {
@@ -26,7 +26,7 @@ else if (_project is not null)
         <div class="shelf-hero-text">
             <div class="shelf-hero-title">
                 <h1>@_project.Name</h1>
-                <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="Archive.IsBusy(_project)" OnClick="RenameAsync" title="Rename" aria-label="Rename project" />
+                <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="Archive.IsBusy(_project)" OnClick="RenameAsync" title="@Texts.Rename" aria-label="@Texts.RenameProject" />
                 <PinButton Folder="@_project.Folder" />
             </div>
             <div class="shelf-hero-status">
@@ -36,17 +36,17 @@ else if (_project is not null)
             <div class="shelf-actions">
                 @if (_editor is { } editor)
                 {
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(editor))">Start @editor.Name</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(editor))">@Texts.StartProgram.With(editor.Name)</MudButton>
                     if (editor.IsDaVinciResolve)
                     {
-                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.AddToPhotos" OnClick="() => ShowDaVinciAsync(editor)">Create in DaVinci</MudButton>
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.AddToPhotos" OnClick="() => ShowDaVinciAsync(editor)">@Texts.CreateInDaVinci</MudButton>
                     }
                 }
                 else
                 {
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" Href="/settings">Choose video editor</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" Href="/settings">@Texts.ChooseEditor</MudButton>
                 }
-                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.OpenFolder(_project.Folder))">Open folder</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.OpenFolder(_project.Folder))">@Texts.OpenFolder</MudButton>
             </div>
         </div>
     </header>
@@ -60,12 +60,12 @@ else if (_project is not null)
         <div class="shelf-project-main">
             <section class="shelf-panel">
                 <header class="shelf-panel-header">
-                    <h2>Videos</h2>
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Add" Disabled="IsLocked" OnClick="AddVideoAsync">Add video</MudButton>
+                    <h2>@Texts.Videos</h2>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Add" Disabled="IsLocked" OnClick="AddVideoAsync">@Texts.AddVideo</MudButton>
                 </header>
                 @if (_project.Videos.Count == 0)
                 {
-                    <p class="shelf-hint">Add the videos you want to make, such as "Full fight" and "Highlight". Files you export into the project folder appear here on their own.</p>
+                    <p class="shelf-hint">@Texts.NoVideosHint</p>
                 }
                 <ul class="shelf-list shelf-videos">
                     @foreach (var video in _project.Videos)
@@ -76,7 +76,7 @@ else if (_project is not null)
                                 <span class="shelf-file" title="@video.Name">@video.Name</span>
                                 @if (video.IsExporting)
                                 {
-                                    <span class="shelf-size">Exporting…</span>
+                                    <span class="shelf-size">@Texts.Exporting</span>
                                 }
                                 else
                                 {
@@ -86,7 +86,7 @@ else if (_project is not null)
                             </button>
                             @if (video.YouTubeUri is { } link)
                             {
-                                <MudIconButton Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" Class="shelf-youtube" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" title="Open on YouTube" aria-label="@($"Open {video.Name} on YouTube")" />
+                                <MudIconButton Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" Class="shelf-youtube" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" title="@Texts.OpenOnYouTube" aria-label="@(Texts.OpenVideoOnYouTube.With(video.Name))" />
                             }
                             else if (_project.IsOnYouTube)
                             {
@@ -105,17 +105,17 @@ else if (_project is not null)
 
             <section class="shelf-panel">
                 <header class="shelf-panel-header">
-                    <h2>Footage</h2>
+                    <h2>@Texts.Footage</h2>
                     @if (_project.Footage.Count > 0)
                     {
-                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Archive" Disabled="IsLocked || Archive.IsBusy(_project)" OnClick="ArchiveAsync">Archive</MudButton>
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Archive" Disabled="IsLocked || Archive.IsBusy(_project)" OnClick="ArchiveAsync">@Texts.ArchiveAction</MudButton>
                     }
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLink" Disabled="IsLocked" OnClick="LinkAsync">Link archived</MudButton>
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inbox" Href="@LibraryLinks.Inbox(_project.Game)">Go to inbox</MudButton>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLink" Disabled="IsLocked" OnClick="LinkAsync">@Texts.LinkArchived</MudButton>
+                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inbox" Href="@LibraryLinks.Inbox(_project.Game)">@Texts.GoToInbox</MudButton>
                 </header>
                 @if (_project.Footage.Count + _project.ArchivedFootage.Count == 0)
                 {
-                    <p class="shelf-hint">No clips yet. @(_game?.UnsortedClips > 0 ? $"{_project.Game} has {Format.Count(_game.UnsortedClips, "unsorted clip")} in the inbox." : $"{_project.Game} has no unsorted clips in the inbox either.") If its recordings are stored somewhere else, link them here.</p>
+                    <p class="shelf-hint">@Texts.NoClips @(_game?.UnsortedClips > 0 ? Texts.GameHasClips.With(_project.Game, Format.Count(_game.UnsortedClips, Texts.UnsortedClipCountOne, Texts.UnsortedClipCountMany)) : Texts.GameHasNoClips.With(_project.Game)) @Texts.LinkRecordingsHint</p>
                 }
                 <ul class="shelf-list">
                     @foreach (var clip in _project.Footage)
@@ -125,10 +125,10 @@ else if (_project is not null)
                             <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
                                 <MudIcon Icon="@Icons.Material.Rounded.Movie" />
                                 <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
-                                <span class="shelf-size">@(isMoving ? "Moving…" : Format.FileSize(clip.SizeInBytes))</span>
+                                <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
-                            <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="Back to inbox" aria-label="@($"Move {clip.FileName} back to the inbox")" />
+                            <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="@Texts.BackToInbox" aria-label="@(Texts.MoveClipToInbox.With(clip.FileName))" />
                             @if (_openClips.Contains(clip.FullPath))
                             {
                                 <RowContent>
@@ -147,12 +147,12 @@ else if (_project is not null)
 
         <aside class="shelf-project-side">
             <section class="shelf-panel">
-                <header class="shelf-panel-header"><h2>Tags</h2></header>
+                <header class="shelf-panel-header"><h2>@Texts.Tags</h2></header>
                 <TagEditor Tags="_project.Data.Tags" Disabled="IsLocked" OnChanged="SetTagsAsync" />
             </section>
             <section class="shelf-panel">
-                <header class="shelf-panel-header"><h2>Notes</h2></header>
-                <MudTextField Value="_project.Data.Notes" ValueChanged="(string value) => SetNotesAsync(value)" Lines="8" Placeholder="Ideas, good moments, music…" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="IsLocked" aria-label="Notes" />
+                <header class="shelf-panel-header"><h2>@Texts.Notes</h2></header>
+                <MudTextField Value="_project.Data.Notes" ValueChanged="(string value) => SetNotesAsync(value)" Lines="8" Placeholder="@Texts.NotesPlaceholder" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="IsLocked" aria-label="@Texts.Notes" />
             </section>
         </aside>
     </div>
@@ -197,10 +197,10 @@ else if (_project is not null)
     {
         var parameters = new DialogParameters<NameDialog>
         {
-            { d => d.Hint, "A separate video of this project, such as \"Highlight\"." },
-            { d => d.Action, "Add" },
+            { d => d.Hint, Texts.AddVideoHint },
+            { d => d.Action, Texts.Add },
         };
-        var dialog = await Dialogs.ShowAsync<NameDialog>("Add video", parameters);
+        var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.AddVideo, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name })
             return;
 
@@ -220,9 +220,9 @@ else if (_project is not null)
         var parameters = new DialogParameters<NameDialog>
         {
             { d => d.Name, _project!.Name },
-            { d => d.Hint, _project.Footage.Count == 0 ? null : "If this footage is already in your video editor, you have to relink it there afterwards." },
+            { d => d.Hint, _project.Footage.Count == 0 ? null : Texts.RenameProjectHint },
         };
-        var dialog = await Dialogs.ShowAsync<NameDialog>("Rename project", parameters);
+        var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameProject, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name } || name == _project.Name)
             return;
 
@@ -245,47 +245,50 @@ else if (_project is not null)
             { d => d.Project, _project },
             { d => d.Editor, editor },
         };
-        return Dialogs.ShowAsync<DaVinciDialog>("Create in DaVinci Resolve", parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return Dialogs.ShowAsync<DaVinciDialog>(Texts.CreateInDaVinciTitle, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
     }
 
     private async Task MoveToInboxAsync(Recording clip)
     {
-        if (await Dialogs.ShowMessageBoxAsync("Move back to the inbox?", $"{clip.FileName} leaves this project. If it is already in your video editor, its link breaks.", "Move back", cancelText: "Cancel") != true)
+        if (await Dialogs.ShowMessageBoxAsync(Texts.MoveToInboxTitle, Texts.MoveToInboxText.With(clip.FileName), Texts.MoveBack, cancelText: Texts.Cancel) != true)
             return;
 
         await ReleaseFilesAsync();
         if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, clip)))
-            Snackbar.Add("Moved back to the inbox", Severity.Success);
+            Snackbar.Add(Texts.MovedToInbox, Severity.Success);
     }
 
     private async Task ArchiveAsync()
     {
         if (_settings.ArchiveFolder is not { } archiveFolder)
         {
-            if (await Dialogs.ShowMessageBoxAsync("Choose an archive folder first", "Archived recordings move to a folder of your choice, for example on another drive.", "Open settings", cancelText: "Cancel") == true)
+            if (await Dialogs.ShowMessageBoxAsync(Texts.ArchiveMissingTitle, Texts.ArchiveMissingText, Texts.OpenSettings, cancelText: Texts.Cancel) == true)
                 Navigation.NavigateTo("/settings");
 
             return;
         }
 
         var clips = _project!.Footage;
-        var place = clips.Count == 1 ? "where it is" : "where they are";
-        var pronoun = clips.Count == 1 ? "it" : "them";
-        var text = $"{Format.Count(clips.Count, "recording")} ({Format.FileSize(clips.Sum(c => c.SizeInBytes))}) will move to {Path.Combine(archiveFolder, _project.Game)}. ClipShelf remembers {place}. "
-            + $"{_editor?.Name ?? "Your video editor"} won't find {pronoun} there until you relink {pronoun} in that program or bring {pronoun} back here."
-            + (_project.Status == ProjectStatus.Done ? "" : " This project isn't done yet.");
-        if (await Dialogs.ShowMessageBoxAsync("Archive this footage?", text, "Archive", cancelText: "Cancel") != true)
+        var text = (clips.Count == 1 ? Texts.ArchiveTextOne : Texts.ArchiveTextMany).With(
+            Format.Count(clips.Count, Texts.RecordingCountOne, Texts.RecordingCountMany),
+            Format.FileSize(clips.Sum(c => c.SizeInBytes)),
+            Path.Combine(archiveFolder, _project.Game),
+            _editor?.Name ?? Texts.YourEditor);
+        if (_project.Status != ProjectStatus.Done)
+            text += " " + Texts.ProjectNotDone;
+
+        if (await Dialogs.ShowMessageBoxAsync(Texts.ArchiveTitle, text, Texts.ArchiveAction, cancelText: Texts.Cancel) != true)
             return;
 
         await ReleaseFilesAsync();
         _openClips.Clear();
         if (await ChangeAsync(() => Archive.Archive(_settings, _project)))
-            Snackbar.Add("Archiving in the background", Severity.Success);
+            Snackbar.Add(Texts.Archiving, Severity.Success);
     }
 
     private async Task LinkAsync()
     {
-        var paths = await VideoPicker.PickVideosAsync("Choose recordings that belong to this project", _settings.ArchiveFolder is { } archiveFolder ? Path.Combine(archiveFolder, _project!.Game) : null);
+        var paths = await VideoPicker.PickVideosAsync(Texts.ChooseRecordings, _settings.ArchiveFolder is { } archiveFolder ? Path.Combine(archiveFolder, _project!.Game) : null);
         if (paths.Count > 0)
             await ChangeAsync(() => FootageArchive.Link(_settings, _project!, paths));
     }

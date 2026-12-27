@@ -4,8 +4,8 @@
 @inject PinStore Pins
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
-<PageHeader Title="Projects" Subtitle="The projects of all your games by status">
-    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+<PageHeader Title="@Texts.Projects" Subtitle="@Texts.BoardSubtitle">
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
 </PageHeader>
 <ProjectTabs Current="@LibraryLinks.Board" />
 
@@ -15,16 +15,16 @@
 }
 else if (_error is not null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.FolderNotOpened" Text="@_error" />
 }
 else if (_projects is { Count: 0 })
 {
-    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="No projects yet" Text="Sort a clip into a project in the inbox." />
+    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="@Texts.NoProjects" Text="@Texts.NoProjectsText" />
 }
 else if (_projects is not null)
 {
     <div class="shelf-board-bar">
-        <MudSelect T="string" Value="Game" ValueChanged="game => View.BoardGame = game" Label="Game" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+        <MudSelect T="string" Value="Game" ValueChanged="game => View.BoardGame = game" Label="@Texts.Game" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
             @foreach (var game in Games)
             {
                 <MudSelectItem T="string" Value="game" />
@@ -32,7 +32,7 @@ else if (_projects is not null)
         </MudSelect>
         @if (Tags.Count > 0)
         {
-            <MudSelect T="string" Value="Tag" ValueChanged="tag => View.BoardTag = tag" Label="Tag" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+            <MudSelect T="string" Value="Tag" ValueChanged="tag => View.BoardTag = tag" Label="@Texts.Tag" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
                 @foreach (var tag in Tags)
                 {
                     <MudSelectItem T="string" Value="tag" />
@@ -41,7 +41,7 @@ else if (_projects is not null)
         }
         @if (Found.Count(p => p.Status == ProjectStatus.OnHold) is > 0 and var onHold)
         {
-            <button type="button" class="shelf-filter" aria-pressed="@(View.ShowsOnHold ? "true" : "false")" @onclick="() => View.ShowsOnHold = !View.ShowsOnHold">On hold <span>@onHold</span></button>
+            <button type="button" class="shelf-filter" aria-pressed="@(View.ShowsOnHold ? "true" : "false")" @onclick="() => View.ShowsOnHold = !View.ShowsOnHold">@Texts.OnHold <span>@onHold</span></button>
         }
     </div>
 

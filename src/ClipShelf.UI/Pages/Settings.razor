@@ -4,7 +4,7 @@
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
-<PageHeader Title="Settings" Subtitle="Folders, archive and your video editor" />
+<PageHeader Title="@Texts.Settings" Subtitle="@Texts.SettingsSubtitle" />
 
 <form class="shelf-settings shelf-settings-wide" @onsubmit="Save">
     <div class="shelf-settings-columns">
@@ -17,16 +17,16 @@
             <EditorSection @bind-Value="_settings" />
 
             <section>
-                <h2>Folder names</h2>
-                <p>Changing a name doesn't rename folders you already have.</p>
+                <h2>@Texts.FolderNames</h2>
+                <p>@Texts.FolderNamesText</p>
                 <div class="shelf-names">
-                    <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="New recordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                    <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="Footage in a project" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => _settings = _settings with { InboxFolderName = value }" Immediate="true" Label="@Texts.NewRecordings" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField Value="_settings.ProjectsFolderName" ValueChanged="(string value) => _settings = _settings with { ProjectsFolderName = value }" Immediate="true" Label="@Texts.Projects" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudTextField Value="_settings.FootageFolderName" ValueChanged="(string value) => _settings = _settings with { FootageFolderName = value }" Immediate="true" Label="@Texts.FootageInProject" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 </div>
                 @if (!HasDefaultNames)
                 {
-                    <MudButton Size="Size.Small" OnClick="UseDefaultNames">Use default names</MudButton>
+                    <MudButton Size="Size.Small" OnClick="UseDefaultNames">@Texts.UseDefaultNames</MudButton>
                 }
                 @if (NamesError is not null)
                 {
@@ -34,6 +34,7 @@
                 }
             </section>
 
+            <LanguageSection @bind-Value="_settings" />
             <UpdateSection @bind-Value="_settings" />
         </div>
     </div>
@@ -41,8 +42,8 @@
     @if (_settings != _saved)
     {
         <div class="shelf-form-bar">
-            <span role="status">@(HasErrors ? "Check the settings marked in red." : "You have unsaved changes.")</span>
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="HasErrors">Save</MudButton>
+            <span role="status">@(HasErrors ? Texts.CheckRedSettings : Texts.UnsavedChanges)</span>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="HasErrors">@Texts.Save</MudButton>
         </div>
     }
 </form>
@@ -84,16 +85,21 @@
         try
         {
             SettingsStore.Save(settings);
+            var isLanguageNew = settings.Language != _saved.Language;
             _saved = settings;
             _settings = settings;
-            Snackbar.Add("Settings saved", Severity.Success);
+            Snackbar.Add(Texts.SettingsSaved, Severity.Success);
 
-            if (settings.LibraryFolder is { } folder && MediaSource.TryChangeFolder(folder))
+            if (isLanguageNew)
+                AppLanguage.Use(settings.Language);
+
+            var isFolderNew = settings.LibraryFolder is { } folder && MediaSource.TryChangeFolder(folder);
+            if (isFolderNew || isLanguageNew)
                 Navigation.Refresh(forceReload: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Snackbar.Add($"The settings could not be saved: {ex.Message}", Severity.Error);
+            Snackbar.Add(Texts.SettingsNotSaved.With(FileError.Describe(ex)), Severity.Error);
         }
     }
 }

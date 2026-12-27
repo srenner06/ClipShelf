@@ -2,13 +2,13 @@
 @inject IDesktop Desktop
 @inject ErrorNotifier Errors
 
-<section class="shelf-player" aria-label="Preview">
+<section class="shelf-player" aria-label="@Texts.Preview">
     @if (_failed)
     {
         <div class="shelf-player-failed">
             <MudIcon Icon="@Icons.Material.Rounded.VideocamOff" Class="shelf-empty-icon" />
-            <MudText Typo="Typo.subtitle1">This clip can't be previewed</MudText>
-            <MudText Typo="Typo.body2" Class="shelf-subtitle">Its format isn't supported here, or the file is missing or damaged.</MudText>
+            <MudText Typo="Typo.subtitle1">@Texts.NoPreview</MudText>
+            <MudText Typo="Typo.body2" Class="shelf-subtitle">@Texts.NoPreviewText</MudText>
         </div>
     }
     else
@@ -21,8 +21,8 @@
             <div class="shelf-file" title="@Recording.FullPath">@Recording.FileName</div>
             <div class="shelf-subtitle">@Recording.Game · @Recording.RecordedAt.ToString("g") · @Format.FileSize(Recording.SizeInBytes)</div>
         </div>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">Open in player</MudButton>
-        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="Close preview" />
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">@Texts.OpenInPlayer</MudButton>
+        <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" aria-label="@Texts.ClosePreview" />
     </div>
 
     @if (GameFolder is not null && !_failed)

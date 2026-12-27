@@ -7,12 +7,12 @@
             @Card
             @if (ShowsPin && IsPinned)
             {
-                <span class="shelf-pin" title="Pinned" role="img" aria-label="Pinned"><MudIcon Icon="@Icons.Material.Rounded.PushPin" Size="Size.Small" /></span>
+                <span class="shelf-pin" title="@Texts.Pinned" role="img" aria-label="@Texts.Pinned"><MudIcon Icon="@Icons.Material.Rounded.PushPin" Size="Size.Small" /></span>
             }
         </div>
     </ActivatorContent>
     <ChildContent>
-        <MudMenuItem OnClick="() => Errors.Try(() => Pins.SetPinned(Folder, !IsPinned))">@(IsPinned ? "Unpin" : "Pin")</MudMenuItem>
+        <MudMenuItem OnClick="() => Errors.Try(() => Pins.SetPinned(Folder, !IsPinned))">@(IsPinned ? Texts.Unpin : Texts.Pin)</MudMenuItem>
     </ChildContent>
 </MudMenu>
 

@@ -3,8 +3,8 @@
 @inject LibraryView View
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" HasUnfinishedFiles="_projects?.Any(p => p.IsExporting) == true" />
-<PageHeader Title="Projects" Subtitle="The projects of all your games">
-    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="Refresh" aria-label="Refresh" />
+<PageHeader Title="@Texts.Projects" Subtitle="@Texts.ProjectsSubtitle">
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="LoadAsync" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
 </PageHeader>
 <ProjectTabs Current="@LibraryLinks.Projects" />
 
@@ -14,23 +14,23 @@
 }
 else if (_error is not null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.FolderNotOpened" Text="@_error" />
 }
 else if (_projects is { Count: 0 })
 {
-    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="No projects yet" Text="Sort a clip into a project in the inbox." />
+    <EmptyState Icon="@Icons.Material.Rounded.VideoLibrary" Title="@Texts.NoProjects" Text="@Texts.NoProjectsText" />
 }
 else if (_projects is not null)
 {
     var found = View.Arrange(_projects, View.AllProjectsFilter).Where(Matches).ToList();
     <div class="shelf-search">
-        <MudTextField @bind-Value="_search" Immediate="true" Label="Search projects, games or tags" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
+        <MudTextField @bind-Value="_search" Immediate="true" Label="@Texts.SearchProjects" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
     </div>
     <ArrangeBar Items="_projects" Filters="LibraryView.ProjectFilters" @bind-Selected="View.AllProjectsFilter" OnSorted="StateHasChanged" />
 
     @if (found.Count == 0)
     {
-        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="No project found" Text="@($"Nothing here matches \"{_search.Trim()}\".")" />
+        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="@Texts.NoProjectFound" Text="@(Texts.NoProjectFoundText.With(_search.Trim()))" />
     }
     <div class="shelf-grid shelf-grid-projects">
         @foreach (var project in found)

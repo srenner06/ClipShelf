@@ -36,6 +36,8 @@ internal static class Program
 
         using var provider = services.BuildServiceProvider();
         var settings = provider.GetRequiredService<SettingsStore>().Load();
+        AppLanguage.Use(settings.Language);
+
         _ = Task.Run(() => FileMover.DeleteLeftovers(settings));
         if (settings.ChecksForUpdates)
             _ = Task.Run(provider.GetRequiredService<AppUpdater>().TryCheckAsync);

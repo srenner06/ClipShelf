@@ -1,13 +1,13 @@
 @inject LibraryView View
 
-<nav class="shelf-trail" aria-label="Where you are">
+<nav class="shelf-trail" aria-label="@Texts.WhereYouAre">
     <a href="@View.LastPage">@LastPageName</a>
     @if (Game is not null)
     {
         <span aria-hidden="true">/</span>
         <a href="@LibraryLinks.Game(Game)">@Game</a>
     }
-    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="OnRefresh" title="Refresh" aria-label="Refresh" />
+    <MudIconButton Icon="@Icons.Material.Rounded.Refresh" Size="Size.Small" OnClick="OnRefresh" title="@Texts.Refresh" aria-label="@Texts.Refresh" />
 </nav>
 
 @code {
@@ -16,8 +16,8 @@
 
     private string LastPageName => View.LastPage switch
     {
-        LibraryLinks.Projects => "Projects",
-        LibraryLinks.Board => "Board",
-        _ => "Games",
+        LibraryLinks.Projects => Texts.Projects,
+        LibraryLinks.Board => Texts.Board,
+        _ => Texts.Games,
     };
 }

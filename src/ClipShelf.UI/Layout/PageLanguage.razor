@@ -1,0 +1,17 @@
+@inject IJSRuntime JS
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("clipShelf.setLanguage", AppLanguage.Current, Texts.SomethingWentWrong);
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

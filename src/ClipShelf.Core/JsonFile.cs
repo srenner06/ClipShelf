@@ -28,7 +28,7 @@ internal static class JsonFile
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new SortException($"{Path.GetFileName(path)} could not be read: {ex.Message}", ex);
+            throw new SortException(Texts.FileNotRead.With(Path.GetFileName(path), FileError.Describe(ex)), ex);
         }
     }
 
@@ -47,8 +47,8 @@ internal static class JsonFile
     }
 
     public static SortException Damaged(string path, Exception? exception = null) =>
-        new($"{Path.GetFileName(path)} is damaged. Repair or delete it to make changes.", exception);
+        new(Texts.FileDamaged.With(Path.GetFileName(path)), exception);
 
     public static SortException Newer(string path) =>
-        new($"{Path.GetFileName(path)} was saved by a newer version of ClipShelf.");
+        new(Texts.FileNewer.With(Path.GetFileName(path)));
 }

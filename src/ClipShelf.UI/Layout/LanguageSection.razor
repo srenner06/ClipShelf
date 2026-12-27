@@ -1,0 +1,24 @@
+<section>
+    <h2>@Texts.Language</h2>
+    <p>@Texts.LanguageText</p>
+    <MudSelect T="string" Value="@(Value.Language ?? FollowsWindows)" ValueChanged="ChangeAsync" ToStringFunc="GetName" Label="@Texts.Language" Variant="Variant.Outlined" Margin="Margin.Dense">
+        <MudSelectItem T="string" Value="@FollowsWindows" />
+        @foreach (var language in AppLanguage.Available)
+        {
+            <MudSelectItem T="string" @key="language.Name" Value="@language.Name" />
+        }
+    </MudSelect>
+</section>
+
+@code {
+    private const string FollowsWindows = "";
+
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+
+    private static string GetName(string? language) =>
+        AppLanguage.Available.FirstOrDefault(l => l.Name == language)?.NativeName ?? Texts.SameAsWindows;
+
+    private Task ChangeAsync(string? language) =>
+        ValueChanged.InvokeAsync(Value with { Language = string.IsNullOrEmpty(language) ? null : language });
+}

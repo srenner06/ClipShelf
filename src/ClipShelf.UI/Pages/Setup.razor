@@ -5,20 +5,20 @@
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
-<PageHeader Title="Welcome to ClipShelf" Subtitle="You can change all of this later in the settings." />
+<PageHeader Title="@Texts.Welcome" Subtitle="@Texts.WelcomeSubtitle" />
 
 @if (SettingsStore.DamagedCopyPath is { } damagedPath)
 {
-    <HomeWarning Title="Your settings couldn't be read" Text="@($"Please set them again. Your recordings and projects are not affected. The old file is kept as {damagedPath}.")" />
+    <HomeWarning Title="@Texts.SettingsDamaged" Text="@(Texts.SettingsDamagedText.With(damagedPath))" />
 }
 
 <form class="shelf-settings" @onsubmit="Finish">
-    <h2 class="shelf-setup-title">Required</h2>
+    <h2 class="shelf-setup-title">@Texts.Required</h2>
     <LibrarySection Value="_settings" ValueChanged="ChangeLibraryAsync">
         @if (_settings.LibraryFolder is not null)
         {
             <div class="shelf-setup-inbox">
-                <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => ChangeLibraryAsync(_settings with { InboxFolderName = value })" DebounceInterval="300" Label="New recordings in each game" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudTextField Value="_settings.InboxFolderName" ValueChanged="(string value) => ChangeLibraryAsync(_settings with { InboxFolderName = value })" DebounceInterval="300" Label="@Texts.NewRecordingsInGame" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 <p role="status">@LibraryText</p>
             </div>
         }
@@ -27,14 +27,14 @@
             <p class="shelf-settings-error" role="alert">@NamesError</p>
         }
     </LibrarySection>
-    <h2 class="shelf-setup-title">Optional <span>Skip these if you like. They already work as they are.</span></h2>
+    <h2 class="shelf-setup-title">@Texts.Optional <span>@Texts.OptionalHint</span></h2>
     <ArchiveSection @bind-Value="_settings" />
     <UnusedClipsSection @bind-Value="_settings" />
     <EditorSection @bind-Value="_settings" />
 
     <div class="shelf-form-bar">
-        <span role="status">@(MissingText ?? "Ready to go.")</span>
-        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="MissingText is not null">Start using ClipShelf</MudButton>
+        <span role="status">@(MissingText ?? Texts.ReadyToGo)</span>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="MissingText is not null">@Texts.StartUsing</MudButton>
     </div>
 </form>
 
@@ -50,15 +50,15 @@
         get
         {
             if (_settings.LibraryFolder is null)
-                return "Choose your recordings folder to continue.";
+                return Texts.ChooseLibraryToContinue;
 
             if (_libraryError is not null || NamesError is not null)
-                return "Check your recordings folder to continue.";
+                return Texts.CheckLibrary;
 
             if (SettingsValidator.GetArchiveFolderError(_settings) is not null)
-                return "Check the archive folder to continue.";
+                return Texts.CheckArchive;
 
-            return SettingsValidator.GetUnusedFolderError(_settings) is null ? null : "Check the folder for unused clips to continue.";
+            return SettingsValidator.GetUnusedFolderError(_settings) is null ? null : Texts.CheckUnusedFolder;
         }
     }
 
@@ -66,9 +66,9 @@
     {
         ({ } error, _) => error,
         (_, null) => "",
-        (_, { Games: 0 }) => $"No games yet. Each game gets its own folder here, with new recordings in \"{_settings.InboxFolderName}\".",
-        (_, { GamesWithInbox: 0 }) => $"No game has a \"{_settings.InboxFolderName}\" folder yet. If yours has another name, enter it here.",
-        (_, { } summary) => $"Found {Format.Count(summary.Games, "game")} with {Format.Count(summary.UnsortedClips, "new clip")}.",
+        (_, { Games: 0 }) => Texts.SetupNoGames.With(_settings.InboxFolderName),
+        (_, { GamesWithInbox: 0 }) => Texts.SetupNoInbox.With(_settings.InboxFolderName),
+        (_, { } summary) => Texts.SetupFound.With(Format.Count(summary.Games, Texts.GameCountOne, Texts.GameCountMany), Format.Count(summary.UnsortedClips, Texts.NewClipCountOne, Texts.NewClipCountMany)),
     };
 
     protected override void OnInitialized() => _settings = SettingsStore.Load();
@@ -105,7 +105,7 @@
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Snackbar.Add($"The settings could not be saved: {ex.Message}", Severity.Error);
+            Snackbar.Add(Texts.SettingsNotSaved.With(FileError.Describe(ex)), Severity.Error);
             return;
         }
 

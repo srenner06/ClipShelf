@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup>
+    <EmbeddedResource Update="Texts.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>Texts</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Texts.g.cs</StronglyTypedFileName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

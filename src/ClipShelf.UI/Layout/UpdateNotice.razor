@@ -7,7 +7,7 @@
 {
     <a class="shelf-update" href="@LibraryLinks.WhatsNew">
         <MudIcon Icon="@Icons.Material.Rounded.SystemUpdateAlt" Size="Size.Small" />
-        <span>@(Updater.State == UpdateState.Downloading ? $"Updating, {Updater.DownloadPercent}%" : $"Version {update.Version} is available")</span>
+        <span>@(Updater.State == UpdateState.Downloading ? Texts.Updating.With(Updater.DownloadPercent) : Texts.VersionAvailable.With(update.Version))</span>
     </a>
 }
 

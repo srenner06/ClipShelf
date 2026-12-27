@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChoosePicture" xml:space="preserve">
+    <value>Choose a picture</value>
+  </data>
+  <data name="ClipboardInUse" xml:space="preserve">
+    <value>The clipboard is in use by another program. Try again.</value>
+  </data>
+  <data name="CloseAnyway" xml:space="preserve">
+    <value>Close anyway?</value>
+  </data>
+  <data name="CloseWhileMoving" xml:space="preserve">
+    <value>ClipShelf is still moving files. If you close it now, the unfinished ones stay where they are.</value>
+  </data>
+  <data name="EditorMissing" xml:space="preserve">
+    <value>{0} is no longer there. Choose your video editor again in the settings.</value>
+  </data>
+  <data name="PictureNotOpened" xml:space="preserve">
+    <value>The picture could not be opened: {0}</value>
+  </data>
+  <data name="Pictures" xml:space="preserve">
+    <value>Pictures</value>
+  </data>
+  <data name="Programs" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="RecycleBinRefused" xml:space="preserve">
+    <value>Windows can't put this file in the Recycle Bin.</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+</root>

@@ -19,6 +19,6 @@ public static class ProjectStore
     public static void Update(string projectFolder, Func<ProjectData, ProjectData> change)
     {
         lock (UpdateLock)
-            JsonFile.Save(Path.Combine(projectFolder, FileName), change(Load(projectFolder)), "The project could not be saved");
+            JsonFile.Save(Path.Combine(projectFolder, FileName), change(Load(projectFolder)), Texts.ProjectNotSaved);
     }
 }

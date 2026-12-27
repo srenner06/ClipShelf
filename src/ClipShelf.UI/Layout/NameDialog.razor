@@ -8,7 +8,7 @@
             <MudTextField @bind-Value="_name"
                           Immediate="true"
                           AutoFocus="true"
-                          Label="Name"
+                          Label="@Texts.Name"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense"
                           Error="_name.Length > 0 && Error is not null"
@@ -16,7 +16,7 @@
         </form>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="() => Dialog.Cancel()">Cancel</MudButton>
+        <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
         <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">@Action</MudButton>
     </DialogActions>
 </MudDialog>
@@ -27,7 +27,7 @@
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string? Hint { get; set; }
-    [Parameter] public string Action { get; set; } = "Rename";
+    [Parameter] public string Action { get; set; } = Texts.Rename;
 
     private string? Error => ItemName.GetError(_name);
 

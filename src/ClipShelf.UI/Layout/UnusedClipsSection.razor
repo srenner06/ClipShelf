@@ -1,31 +1,31 @@
 <section>
-    <h2>Unused clips</h2>
-    <p>What the "Not using it" button in the inbox does.</p>
+    <h2>@Texts.UnusedClipsTitle</h2>
+    <p>@Texts.UnusedClipsText</p>
     <MudRadioGroup T="UnusedClips" Value="Value.UnusedClips" ValueChanged="value => ValueChanged.InvokeAsync(Value with { UnusedClips = value })">
-        <MudRadio T="UnusedClips" Value="UnusedClips.Archive" Color="Color.Primary" Disabled="Value.ArchiveFolder is null">Move to the archive</MudRadio>
+        <MudRadio T="UnusedClips" Value="UnusedClips.Archive" Color="Color.Primary" Disabled="Value.ArchiveFolder is null">@Texts.UnusedToArchive</MudRadio>
         @if (Value.ArchiveFolder is null)
         {
             <div class="shelf-option">
-                <p>Choose an archive folder above to use this.</p>
+                <p>@Texts.ArchiveNeeded</p>
             </div>
         }
-        <MudRadio T="UnusedClips" Value="UnusedClips.GameFolder" Color="Color.Primary">Move to a folder in the game</MudRadio>
+        <MudRadio T="UnusedClips" Value="UnusedClips.GameFolder" Color="Color.Primary">@Texts.UnusedToGameFolder</MudRadio>
         @if (Value.UnusedClips == UnusedClips.GameFolder)
         {
             <div class="shelf-option">
-                <MudTextField Value="Value.UnusedFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { UnusedFolderName = value })" Immediate="true" Label="Folder name" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudTextField Value="Value.UnusedFolderName" ValueChanged="(string value) => ValueChanged.InvokeAsync(Value with { UnusedFolderName = value })" Immediate="true" Label="@Texts.FolderName" Variant="Variant.Outlined" Margin="Margin.Dense" />
                 @if (Error is not null)
                 {
                     <p class="shelf-settings-error" role="alert">@Error</p>
                 }
-                <p>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</p>
+                <p>@Texts.UnusedFolderText</p>
             </div>
         }
-        <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">Move to the Recycle Bin</MudRadio>
+        <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">@Texts.UnusedToRecycleBin</MudRadio>
         @if (Value.UnusedClips == UnusedClips.RecycleBin)
         {
             <div class="shelf-option">
-                <p>You can restore clips from there until it is emptied.</p>
+                <p>@Texts.UnusedRecycleBinText</p>
             </div>
         }
     </MudRadioGroup>

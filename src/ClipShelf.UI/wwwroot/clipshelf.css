@@ -385,7 +385,7 @@ html, body {
     top: calc(100% + 6px);
     right: 0;
     z-index: 10;
-    width: 270px;
+    width: 330px;
     margin: 0;
     padding: 12px 16px;
     border: 1px solid var(--mud-palette-divider);
@@ -402,7 +402,8 @@ html, body {
 }
 
 .shelf-shortcuts dt {
-    width: 90px;
+    flex: 0 0 120px;
+    white-space: nowrap;
 }
 
 .shelf-shortcuts dd {

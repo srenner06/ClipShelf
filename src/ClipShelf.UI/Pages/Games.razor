@@ -6,7 +6,7 @@
 @inject LibraryView View
 
 <AutoRefresh Folder="@_settings.LibraryFolder" OnChanged="LoadAsync" OnPinned="StateHasChanged" />
-<PageHeader Title="Games" Subtitle="Each game with its projects" />
+<PageHeader Title="@Texts.Games" Subtitle="@Texts.GamesSubtitle" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -14,30 +14,30 @@
 }
 else if (_error is not null)
 {
-    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+    <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.FolderNotOpened" Text="@_error" />
 }
 else if (_games is not null)
 {
     <div class="shelf-games-bar">
-        <MudTextField @bind-Value="_search" Immediate="true" Label="Search games" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
+        <MudTextField @bind-Value="_search" Immediate="true" Label="@Texts.SearchGames" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Search" />
         <form class="shelf-new" @onsubmit="CreateAsync">
             <MudTextField @bind-Value="_name"
                           Immediate="true"
-                          Label="New game"
+                          Label="@Texts.NewGame"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense"
                           Disabled="_busy"
-                          HelperText="Use the same name as OBS, or OBS will create a second folder."
+                          HelperText="@Texts.NewGameHint"
                           HelperTextOnFocus="true"
                           Error="_name.Length > 0 && NameError is not null"
                           ErrorText="@NameError" />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || NameError is not null">Create game</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || NameError is not null">@Texts.CreateGame</MudButton>
         </form>
     </div>
 
     @if (_games.Count == 0)
     {
-        <EmptyState Icon="@Icons.Material.Rounded.SportsEsports" Title="No games yet" Text="Record something with OBS, or create a game here." />
+        <EmptyState Icon="@Icons.Material.Rounded.SportsEsports" Title="@Texts.NoGames" Text="@Texts.NoGamesText" />
     }
     else
     {
@@ -46,7 +46,7 @@ else if (_games is not null)
 
     @if (_games.Count > 0 && !Found.Any())
     {
-        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="No game found" Text="@($"No game here contains \"{_search.Trim()}\".")" />
+        <EmptyState Icon="@Icons.Material.Rounded.SearchOff" Title="@Texts.NoGameFound" Text="@(Texts.NoGameFoundText.With(_search.Trim()))" />
     }
     else if (_games.Count > 0)
     {
@@ -58,7 +58,7 @@ else if (_games is not null)
                         <a class="shelf-card" href="@LibraryLinks.Game(game.Name)">
                             <Picture Name="@game.Name" Image="game.Cover" Class="shelf-picture-game" />
                             <span class="shelf-card-name" title="@game.Name">@game.Name</span>
-                            <span class="shelf-card-info">@Format.Count(game.Projects, "project")@(game.UnsortedClips > 0 ? $" · {game.UnsortedClips} unsorted" : "")</span>
+                            <span class="shelf-card-info">@Format.Contents(game)</span>
                         </a>
                     </Card>
                 </PinMenu>

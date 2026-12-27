@@ -35,7 +35,7 @@ public sealed class AppUpdater
         }
         catch (Exception ex)
         {
-            throw new SortException($"ClipShelf couldn't check for updates: {ex.Message}", ex);
+            throw new SortException(Texts.UpdateCheckFailed.With(ex.Message), ex);
         }
         finally
         {
@@ -69,7 +69,7 @@ public sealed class AppUpdater
         catch (Exception ex)
         {
             Change(UpdateState.Idle);
-            throw new SortException($"The update could not be installed: {ex.Message}", ex);
+            throw new SortException(Texts.UpdateNotInstalled.With(ex.Message), ex);
         }
     }
 

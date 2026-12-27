@@ -93,6 +93,10 @@ document.addEventListener('click', event => {
 const findVideo = element => element.closest('.shelf-player').querySelector('video');
 
 window.clipShelf = {
+    setLanguage: (language, errorText) => {
+        document.documentElement.lang = language;
+        document.getElementById('blazor-error-ui').textContent = errorText;
+    },
     getTime: element => findVideo(element).currentTime,
     jumpTo: (element, seconds) => {
         const video = findVideo(element);

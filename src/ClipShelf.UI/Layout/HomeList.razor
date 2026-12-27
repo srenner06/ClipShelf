@@ -5,7 +5,7 @@
         <h2>@Title @if (Items.Count > 0) { <span>@(Count ?? Items.Count)</span> }</h2>
         @if (Items.Count > MaxItems && MoreLink is not null)
         {
-            <MudButton Size="Size.Small" Href="@MoreLink">Show all</MudButton>
+            <MudButton Size="Size.Small" Href="@MoreLink">@Texts.ShowAll</MudButton>
         }
     </header>
     @if (Items.Count == 0)

@@ -21,8 +21,12 @@
     [Parameter] public bool ShowStatus { get; set; } = true;
 
     private string Contents =>
-        (Project.ArchivedFootage.Count == 0 ? Format.Count(Project.Footage.Count, "clip")
-            : Project.Footage.Count == 0 ? $"{Project.ArchivedFootage.Count} archived"
-            : $"{Format.Count(Project.Footage.Count, "clip")} · {Project.ArchivedFootage.Count} archived")
-        + (Project.Videos.Count > 0 ? $" · {Format.Count(Project.Videos.Count, "video")}" : "");
+        (Project.ArchivedFootage.Count == 0 ? Clips
+            : Project.Footage.Count == 0 ? Archived
+            : $"{Clips} · {Archived}")
+        + (Project.Videos.Count > 0 ? $" · {Format.Count(Project.Videos.Count, Texts.VideoCountOne, Texts.VideoCountMany)}" : "");
+
+    private string Clips => Format.Count(Project.Footage.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+
+    private string Archived => Texts.ArchivedCount.With(Project.ArchivedFootage.Count);
 }

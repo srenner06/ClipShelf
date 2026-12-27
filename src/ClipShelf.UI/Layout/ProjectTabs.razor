@@ -1,8 +1,8 @@
 @inject LibraryView View
 
-<nav class="shelf-filters shelf-tabs" aria-label="View">
-    <a class="shelf-filter" href="@LibraryLinks.Projects" aria-current="@(Current == LibraryLinks.Projects ? "page" : null)">List</a>
-    <a class="shelf-filter" href="@LibraryLinks.Board" aria-current="@(Current == LibraryLinks.Board ? "page" : null)">Board</a>
+<nav class="shelf-filters shelf-tabs" aria-label="@Texts.View">
+    <a class="shelf-filter" href="@LibraryLinks.Projects" aria-current="@(Current == LibraryLinks.Projects ? "page" : null)">@Texts.List</a>
+    <a class="shelf-filter" href="@LibraryLinks.Board" aria-current="@(Current == LibraryLinks.Board ? "page" : null)">@Texts.Board</a>
 </nav>
 
 @code {

@@ -4,25 +4,25 @@
 
 <MudDialog>
     <DialogContent>
-        <p class="shelf-dialog-hint">This creates the project <strong>@Project.Name</strong> in the folder <strong>@Project.Game</strong>@(Project.Footage.Count == 0 ? "." : $" and adds {Format.Count(Project.Footage.Count, "clip")}{(_frameRate is null ? "" : $" at {_frameRate} fps")}.") If another project is open in DaVinci, it is saved first.</p>
+        <p class="shelf-dialog-hint">@Intro @Texts.DaVinciSavesFirst</p>
         <ol class="shelf-steps">
-            <li>Copy the command below.</li>
-            <li>In DaVinci Resolve, open <strong>Workspace &gt; Console</strong> and choose <strong>Lua</strong>.</li>
-            <li>Paste the command and press Enter.</li>
+            <li>@Texts.DaVinciCopyStep</li>
+            <li>@Texts.DaVinciConsoleStep</li>
+            <li>@Texts.DaVinciPasteStep</li>
         </ol>
         @if (Project.Footage.Count == 0)
         {
-            <p class="shelf-hint">@(Project.ArchivedFootage.Count > 0 ? "Archived recordings aren't added. Bring them back first if you want them in the project." : "This project has no footage yet. Sort its clips first if you want them added too.")</p>
+            <p class="shelf-hint">@(Project.ArchivedFootage.Count > 0 ? Texts.DaVinciArchived : Texts.DaVinciNoFootage)</p>
         }
         else if (_frameRate is null)
         {
-            <p class="shelf-hint">The frame rate of your clips isn't known or not available in DaVinci. Check it in DaVinci's project settings before you create a timeline.</p>
+            <p class="shelf-hint">@Texts.DaVinciNoFrameRate</p>
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="() => Dialog.Close()">Close</MudButton>
-        <MudButton OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(Editor))">Start DaVinci Resolve</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(_isCopied ? Icons.Material.Rounded.Check : Icons.Material.Rounded.ContentCopy)" OnClick="Copy">@(_isCopied ? "Copied" : "Copy command")</MudButton>
+        <MudButton OnClick="() => Dialog.Close()">@Texts.Close</MudButton>
+        <MudButton OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(Editor))">@Texts.StartProgram.With("DaVinci Resolve")</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(_isCopied ? Icons.Material.Rounded.Check : Icons.Material.Rounded.ContentCopy)" OnClick="Copy">@(_isCopied ? Texts.Copied : Texts.CopyCommand)</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -33,6 +33,18 @@
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public Project Project { get; set; } = null!;
     [Parameter] public VideoEditor Editor { get; set; } = null!;
+
+    private string Intro
+    {
+        get
+        {
+            if (Project.Footage.Count == 0)
+                return Texts.DaVinciIntro.With(Project.Name, Project.Game);
+
+            var clips = Format.Count(Project.Footage.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+            return (_frameRate is null ? Texts.DaVinciIntroWithClips : Texts.DaVinciIntroWithFrameRate).With(Project.Name, Project.Game, clips, _frameRate);
+        }
+    }
 
     protected override void OnInitialized()
     {

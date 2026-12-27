@@ -22,6 +22,8 @@ ClipShelf looks for updates when it starts and installs them when you say so. Yo
 
 To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed apps in Windows. Your recordings, projects and settings stay.
 
+**Languages:** ClipShelf is available in English and German. It follows your Windows language, and you can change it in the settings.
+
 ## Pictures
 
 | | |
@@ -99,6 +101,13 @@ Run the tests with `dotnet test` from the `src` folder.
 | `ClipShelf.Core.Tests` | Automated tests for `ClipShelf.Core` |
 | `ClipShelf.UI` | The interface: Blazor components, no Windows-specific code |
 | `ClipShelf.App` | The Windows window that hosts the interface |
+
+### Adding a language
+
+1. Copy each `Texts.resx` in `ClipShelf.Core`, `ClipShelf.UI` and `ClipShelf.App` to `Texts.<language>.resx`, for example `Texts.fr.resx`, and translate the values.
+2. Add the language to `AppLanguage.Available` and to `SatelliteResourceLanguages` in `ClipShelf.App.csproj`.
+
+A test then checks that no text or placeholder is missing.
 
 ### Releasing
 

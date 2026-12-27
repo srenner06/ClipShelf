@@ -1,4 +1,5 @@
 using System.Globalization;
+using ClipShelf.Core;
 
 namespace ClipShelf.UI;
 
@@ -13,12 +14,18 @@ internal static class Format
 
     public static string Time(TimeSpan time) => time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
 
-    public static string Count(int count, string singular) => $"{count} {singular}{(count == 1 ? "" : "s")}";
+    public static string Count(int count, string textForOne, string textForMany) => (count == 1 ? textForOne : textForMany).With(count);
+
+    public static string Contents(Game game)
+    {
+        var projects = Count(game.Projects, Texts.ProjectCountOne, Texts.ProjectCountMany);
+        return game.UnsortedClips > 0 ? $"{projects} · {Texts.UnsortedCount.With(game.UnsortedClips)}" : projects;
+    }
 
     public static string FolderError(Exception exception) => exception switch
     {
-        DirectoryNotFoundException => "It may have been moved or renamed, or its drive is not connected.",
-        UnauthorizedAccessException => "You don't have permission to open it. Check the folder's permissions or choose another one.",
-        _ => exception.Message,
+        DirectoryNotFoundException => Texts.FolderMissing,
+        UnauthorizedAccessException => Texts.FolderNoPermission,
+        _ => FileError.Describe(exception),
     };
 }

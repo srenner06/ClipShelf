@@ -1,29 +1,29 @@
-<section class="shelf-sort" aria-label="Sort clips">
+<section class="shelf-sort" aria-label="@Texts.SortTheseClips">
     @if (IsSelection)
     {
         <header class="shelf-sort-selection">
-            <strong>@Format.Count(Clips.Count, "clip") selected</strong>
+            <strong>@Texts.SelectedCount.With(Format.Count(Clips.Count, Texts.ClipCountOne, Texts.ClipCountMany))</strong>
             <span class="shelf-subtitle">@Format.FileSize(Clips.Sum(c => c.SizeInBytes))</span>
-            <MudButton Size="Size.Small" Disabled="Busy" OnClick="OnClear">Clear selection</MudButton>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="OnClear">@Texts.ClearSelection</MudButton>
         </header>
     }
 
     @if (Clips.Select(c => c.Game).Distinct().Count() > 1)
     {
-        <p class="shelf-hint">These clips are from different games. Select clips from one game to add them to a project.</p>
+        <p class="shelf-hint">@Texts.DifferentGames</p>
     }
     else
     {
         <form class="shelf-sort-new" @onsubmit="SubmitAsync">
             <ProjectField @bind-Value="_name" Projects="Projects" Disabled="Busy" Error="@(_name.Length > 0 ? NameError : null)" />
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || NameError is not null">
-                @(ExistingProject is not null ? "Add to project" : "Create project")
+                @(ExistingProject is not null ? Texts.AddToProject : Texts.CreateProject)
             </MudButton>
         </form>
 
         @if (Projects.Count > 0)
         {
-            <div class="shelf-sort-label">Or add to a recent project@(Projects.Count > RecentCount ? $". Type above to find the other {Projects.Count - RecentCount}." : "")</div>
+            <div class="shelf-sort-label">@(Projects.Count > RecentCount ? Texts.RecentProjectsMore.With(Projects.Count - RecentCount) : Texts.RecentProjects)</div>
             <div class="shelf-sort-projects">
                 @foreach (var project in Projects.Take(RecentCount))
                 {
@@ -40,11 +40,11 @@
     }
 
     <div class="shelf-sort-other">
-        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? "Not using them" : "Not using it")</MudButton>
-        <span class="shelf-sort-target" title="@UnusedTarget">@(Clips.Count > 1 ? "They go to" : "Goes to") @UnusedTarget</span>
+        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
+        <span class="shelf-sort-target" title="@UnusedTarget">@((Clips.Count > 1 ? Texts.TheyGoTo : Texts.GoesTo).With(UnusedTarget))</span>
         @if (ShowRecycle)
         {
-            <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">Move @(Clips.Count > 1 ? $"{Clips.Count} clips " : "")to Recycle Bin</MudButton>
+            <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">@(Clips.Count > 1 ? Texts.MoveClipsToRecycleBin.With(Clips.Count) : Texts.MoveToRecycleBin)</MudButton>
         }
     </div>
 </section>

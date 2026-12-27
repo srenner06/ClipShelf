@@ -88,7 +88,7 @@ public sealed class ClipSorter
             }
         }
 
-        ThrowIfAny(failures, $"{undone.Count} of {clips.Count} clips were put back.", clips.Count);
+        ThrowIfAny(failures, Texts.ClipsPutBack.With(undone.Count, clips.Count), clips.Count);
         return undone;
     }
 
@@ -112,7 +112,7 @@ public sealed class ClipSorter
             }
         }
 
-        ThrowIfAny(failures, $"{moved} of {recordings.Count} clips were moved.", recordings.Count);
+        ThrowIfAny(failures, Texts.ClipsMoved.With(moved, recordings.Count), recordings.Count);
     }
 
     private static void ThrowIfAny(List<SortException> failures, string summary, int clipCount)
@@ -148,11 +148,11 @@ public sealed class ClipSorter
         if (!File.Exists(clip.CurrentPath))
         {
             Forget(clip);
-            throw new SortException($"{clip.FileName} can't be restored because it was moved or deleted outside ClipShelf.");
+            throw new SortException(Texts.RestoreGone.With(clip.FileName));
         }
 
         if (File.Exists(clip.OriginalPath))
-            throw new SortException($"{clip.FileName} can't be restored because a file with that name is there again.");
+            throw new SortException(Texts.RestoreExists.With(clip.FileName));
 
         if (clip.Transfer is not null)
         {
@@ -257,7 +257,7 @@ public sealed class ClipSorter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw FileError.ToSortException($"{Path.GetFileName(path)} could not be moved", ex);
+            throw FileError.ToSortException(Texts.ClipNotMoved.With(Path.GetFileName(path)), ex);
         }
     }
 

@@ -19,29 +19,29 @@ public sealed class LibraryView
 
     public static IReadOnlyList<LibraryFilter<Game>> GameFilters { get; } =
     [
-        new("All", _ => true),
-        new("To sort", game => game.UnsortedClips > 0),
-        new("Open projects", game => game.OpenProjects > 0),
+        new("all", () => Texts.FilterAll, _ => true),
+        new("to-sort", () => Texts.ToSort, game => game.UnsortedClips > 0),
+        new("open", () => Texts.FilterOpenProjects, game => game.OpenProjects > 0),
     ];
 
     public static IReadOnlyList<LibraryFilter<Project>> ProjectFilters { get; } =
     [
-        new("All", _ => true),
-        new("Open", project => project.IsOpen),
-        new("To do", project => project.Status == ProjectStatus.ToDo),
-        new("Editing", project => project.Status == ProjectStatus.Editing),
-        new("To upload", project => project.Status == ProjectStatus.ToUpload),
-        new("Done", project => project.Status == ProjectStatus.Done),
-        new("On hold", project => project.Status == ProjectStatus.OnHold),
+        new("all", () => Texts.FilterAll, _ => true),
+        new("open", () => Texts.FilterOpen, project => project.IsOpen),
+        new("to-do", () => Texts.StatusToDo, project => project.Status == ProjectStatus.ToDo),
+        new("editing", () => Texts.StatusEditing, project => project.Status == ProjectStatus.Editing),
+        new("to-upload", () => Texts.ToUpload, project => project.Status == ProjectStatus.ToUpload),
+        new("done", () => Texts.StatusDone, project => project.Status == ProjectStatus.Done),
+        new("on-hold", () => Texts.OnHold, project => project.Status == ProjectStatus.OnHold),
     ];
 
     public LibrarySort Sort { get; private set; }
 
-    public string GameFilter { get; set; } = "All";
+    public string GameFilter { get; set; } = "all";
 
-    public string ProjectFilter { get; set; } = "All";
+    public string ProjectFilter { get; set; } = "all";
 
-    public string AllProjectsFilter { get; set; } = "All";
+    public string AllProjectsFilter { get; set; } = "all";
 
     public string LastPage { get; set; } = LibraryLinks.Games;
 
@@ -62,18 +62,18 @@ public sealed class LibraryView
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _snackbar.Add($"The sorting could not be saved: {ex.Message}", Severity.Error);
+            _snackbar.Add(Texts.SortingNotSaved.With(FileError.Describe(ex)), Severity.Error);
         }
     }
 
     public IEnumerable<Game> Arrange(IReadOnlyList<Game> games) =>
         Arrange(games, GetSelected(GameFilters, games, GameFilter), game => game.Folder, game => game.Name, game => game.LastUsed);
 
-    public IEnumerable<Project> Arrange(IReadOnlyList<Project> projects, string filterName) =>
-        Arrange(projects, GetSelected(ProjectFilters, projects, filterName), project => project.Folder, project => project.Name, project => project.LastUsed);
+    public IEnumerable<Project> Arrange(IReadOnlyList<Project> projects, string filterKey) =>
+        Arrange(projects, GetSelected(ProjectFilters, projects, filterKey), project => project.Folder, project => project.Name, project => project.LastUsed);
 
-    public static LibraryFilter<T> GetSelected<T>(IReadOnlyList<LibraryFilter<T>> filters, IReadOnlyList<T> items, string name) =>
-        filters.FirstOrDefault(f => f.Name == name && items.Any(f.Matches)) ?? filters[0];
+    public static LibraryFilter<T> GetSelected<T>(IReadOnlyList<LibraryFilter<T>> filters, IReadOnlyList<T> items, string key) =>
+        filters.FirstOrDefault(f => f.Key == key && items.Any(f.Matches)) ?? filters[0];
 
     private IEnumerable<T> Arrange<T>(
         IEnumerable<T> items,

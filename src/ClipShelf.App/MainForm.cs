@@ -139,7 +139,7 @@ internal sealed class MainForm : Form
     private bool ConfirmStoppingTransfers() =>
         MessageBox.Show(
             this,
-            "ClipShelf is still moving files. If you close it now, the unfinished ones stay where they are.\n\nClose anyway?",
+            $"{Texts.CloseWhileMoving}\n\n{Texts.CloseAnyway}",
             Text,
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning,

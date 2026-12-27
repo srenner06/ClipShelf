@@ -6,7 +6,7 @@ else
 {
     <MudMenu Dense="true" AnchorOrigin="Origin.BottomLeft" ListClass="shelf-status-menu">
         <ActivatorContent>
-            <span class="shelf-status-button" title="Change status" @onclick="args => context.OpenAsync(args)">
+            <span class="shelf-status-button" title="@Texts.ChangeStatus" @onclick="args => context.OpenAsync(args)">
                 <StatusLabel Project="Project.Status" />
                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Size="Size.Small" />
             </span>
@@ -18,7 +18,7 @@ else
                     <StatusLabel Project="status" />
                 </MudMenuItem>
             }
-            <p class="shelf-status-hint">ClipShelf sets Done once every video is exported, and the ones you want on YouTube have their link.</p>
+            <p class="shelf-status-hint">@Texts.StatusHint</p>
         </ChildContent>
     </MudMenu>
 }

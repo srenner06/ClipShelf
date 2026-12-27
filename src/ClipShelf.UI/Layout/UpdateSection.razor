@@ -4,27 +4,27 @@
 @inject ErrorNotifier Errors
 
 <section>
-    <h2>Version and updates</h2>
-    <p>You have ClipShelf @Updater.CurrentVersion. @Status</p>
+    <h2>@Texts.UpdatesTitle</h2>
+    <p>@Texts.YouHaveVersion.With(Updater.CurrentVersion). @Status</p>
     @if (Updater.IsInstalled)
     {
-        <MudSwitch T="bool" Value="Value.ChecksForUpdates" ValueChanged="value => ValueChanged.InvokeAsync(Value with { ChecksForUpdates = value })" Color="Color.Primary" Size="Size.Small">Check for updates when ClipShelf starts</MudSwitch>
+        <MudSwitch T="bool" Value="Value.ChecksForUpdates" ValueChanged="value => ValueChanged.InvokeAsync(Value with { ChecksForUpdates = value })" Color="Color.Primary" Size="Size.Small">@Texts.CheckAtStart</MudSwitch>
     }
     <div class="shelf-actions">
         @if (Updater.IsInstalled)
         {
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="Updater.State != UpdateState.Idle" OnClick="CheckAsync">Check now</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="Updater.State != UpdateState.Idle" OnClick="CheckAsync">@Texts.CheckNow</MudButton>
         }
-        <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.WhatsNew">What's new</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" Href="@LibraryLinks.WhatsNew">@Texts.WhatsNew</MudButton>
     </div>
 </section>
 
 @if (Updater.IsInstalled)
 {
     <section>
-        <h2>Uninstall</h2>
-        <p>Opens the installed apps in Windows, where you can remove ClipShelf. Your recordings, projects and settings stay.</p>
-        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(Desktop.OpenInstalledApps)">Open installed apps</MudButton>
+        <h2>@Texts.Uninstall</h2>
+        <p>@Texts.UninstallText</p>
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(Desktop.OpenInstalledApps)">@Texts.OpenInstalledApps</MudButton>
     </section>
 }
 
@@ -36,10 +36,10 @@
 
     private string Status => Updater switch
     {
-        { IsInstalled: false } => "Updates only work if you installed it with the installer.",
-        { State: UpdateState.Checking } => "Checking for updates…",
-        { Available: { } update } => $"Version {update.Version} is available. Open What's new to install it.",
-        _ => _hasChecked ? "This is the newest version." : "",
+        { IsInstalled: false } => Texts.UpdatesNeedInstaller,
+        { State: UpdateState.Checking } => Texts.CheckingForUpdates,
+        { Available: { } update } => Texts.VersionAvailableText.With(update.Version),
+        _ => _hasChecked ? Texts.NewestVersion : "",
     };
 
     protected override void OnInitialized() => Updater.Changed += OnChanged;

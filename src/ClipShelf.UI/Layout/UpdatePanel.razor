@@ -6,8 +6,8 @@
 {
     <section class="shelf-panel shelf-update-panel">
         <header class="shelf-panel-header">
-            <h2>Version @update.Version is available</h2>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="Updater.State != UpdateState.Idle" OnClick="() => Errors.TryAsync(Updater.InstallAsync)">Update and restart</MudButton>
+            <h2>@Texts.VersionAvailable.With(update.Version)</h2>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Disabled="Updater.State != UpdateState.Idle" OnClick="() => Errors.TryAsync(Updater.InstallAsync)">@Texts.UpdateAndRestart</MudButton>
         </header>
         @if (Status is not null)
         {
@@ -24,9 +24,9 @@
 @code {
     private string? Status => Updater.State switch
     {
-        UpdateState.Downloading => $"Downloading, {Updater.DownloadPercent}%. ClipShelf restarts when it is done.",
-        UpdateState.WaitingForTransfers => "Downloaded. ClipShelf restarts once your files have been moved.",
-        UpdateState.Restarting => "Restarting…",
+        UpdateState.Downloading => Texts.Downloading.With(Updater.DownloadPercent),
+        UpdateState.WaitingForTransfers => Texts.DownloadedWaiting,
+        UpdateState.Restarting => Texts.Restarting,
         _ => null,
     };
 

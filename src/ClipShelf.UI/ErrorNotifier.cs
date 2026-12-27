@@ -31,7 +31,7 @@ public sealed class ErrorNotifier
         }
 
         _snackbar.RemoveByKey(AccessKey);
-        ShowWithButton(message, Severity.Error, "Allow ClipShelf", AllowAsync);
+        ShowWithButton(message, Severity.Error, Texts.AllowClipShelf, AllowAsync);
     }
 
     public bool Try(Action action)
@@ -67,14 +67,14 @@ public sealed class ErrorNotifier
         switch (await _folderAccess.AllowAsync())
         {
             case FolderAccessResult.Allowed:
-                ShowWithButton("ClipShelf is allowed now. Restart it to apply the change.", Severity.Success, "Restart now", RestartAsync);
+                ShowWithButton(Texts.Allowed, Severity.Success, Texts.RestartNow, RestartAsync);
                 break;
             case FolderAccessResult.Cancelled:
-                _snackbar.Add("Nothing was changed.", Severity.Info);
+                _snackbar.Add(Texts.NothingChanged, Severity.Info);
                 break;
             default:
                 _snackbar.Add(
-                    "Windows didn't accept the change. Try it under Windows Security > Virus & threat protection > Manage ransomware protection.",
+                    Texts.AllowFailed,
                     Severity.Error,
                     options => options.RequireInteraction = true);
                 break;

@@ -6,20 +6,20 @@
 
 @if (Video.YouTubeUri is { } link)
 {
-    <section class="shelf-upload" aria-label="@($"{Video.Name} on YouTube")">
+    <section class="shelf-upload" aria-label="@(Texts.VideoOnYouTube.With(Video.Name))">
         <header class="shelf-upload-header">
-            <h3><MudIcon Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" />On YouTube</h3>
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))">Open</MudButton>
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="Disabled || _isFetching || YouTubeLink.GetVideoId(link) is null" OnClick="FetchAsync">@(_isFetching ? "Fetching…" : Video.Data.YouTube is null ? "Fetch details" : "Refresh")</MudButton>
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Edit" Disabled="Disabled || _isFetching || _isEditing" OnClick="StartEditing">Edit link</MudButton>
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.LinkOff" Disabled="Disabled || _isFetching" OnClick="RemoveLinkAsync">Remove link</MudButton>
+            <h3><MudIcon Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" />@Texts.OnYouTube</h3>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))">@Texts.Open</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="Disabled || _isFetching || YouTubeLink.GetVideoId(link) is null" OnClick="FetchAsync">@(_isFetching ? Texts.Fetching : Video.Data.YouTube is null ? Texts.FetchDetails : Texts.Refresh)</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Edit" Disabled="Disabled || _isFetching || _isEditing" OnClick="StartEditing">@Texts.EditLink</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.LinkOff" Disabled="Disabled || _isFetching" OnClick="RemoveLinkAsync">@Texts.RemoveLink</MudButton>
         </header>
         @if (_isEditing)
         {
             <form class="shelf-field shelf-upload-link" @onsubmit="SaveEditedLinkAsync">
-                <MudTextField @bind-Value="_link" Immediate="true" AutoFocus="true" Label="YouTube link" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="This isn't a link to a YouTube video." />
-                <MudButton Size="Size.Small" OnClick="() => _isEditing = false">Cancel</MudButton>
-                <MudButton Size="Size.Small" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Disabled || !IsVideoLink(_link)">Save</MudButton>
+                <MudTextField @bind-Value="_link" Immediate="true" AutoFocus="true" Label="@Texts.YouTubeLink" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="@Texts.NotAVideoLink" />
+                <MudButton Size="Size.Small" OnClick="() => _isEditing = false">@Texts.Cancel</MudButton>
+                <MudButton Size="Size.Small" ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="Disabled || !IsVideoLink(_link)">@Texts.Save</MudButton>
             </form>
         }
         else if (Video.Data.YouTube is { } snapshot)
@@ -29,24 +29,24 @@
             {
                 <p class="shelf-upload-description" tabindex="0">@snapshot.Description</p>
             }
-            <p class="shelf-upload-source">Fetched from YouTube on @snapshot.FetchedAt.ToString("g")</p>
+            <p class="shelf-upload-source">@Texts.FetchedAt.With(snapshot.FetchedAt.ToString("g"))</p>
         }
         else
         {
             <p class="shelf-upload-title">@link.AbsoluteUri</p>
-            <p class="shelf-upload-source">No title and description yet. They can't be fetched while the video is private.</p>
+            <p class="shelf-upload-source">@Texts.NoDetails</p>
         }
     </section>
 }
 else if (Video.File is not null || Video.Data.UploadToYouTube)
 {
-    <section class="shelf-upload" aria-label="@($"Upload {Video.Name} to YouTube")">
-        <MudSwitch T="bool" Value="Video.Data.UploadToYouTube" ValueChanged="SetUploadAsync" Disabled="Disabled" Color="Color.Primary" Size="Size.Small">Upload to YouTube</MudSwitch>
+    <section class="shelf-upload" aria-label="@(Texts.UploadVideoToYouTube.With(Video.Name))">
+        <MudSwitch T="bool" Value="Video.Data.UploadToYouTube" ValueChanged="SetUploadAsync" Disabled="Disabled" Color="Color.Primary" Size="Size.Small">@Texts.UploadToYouTube</MudSwitch>
         @if (Video.Data.UploadToYouTube)
         {
             <div class="shelf-field shelf-upload-link">
-                <MudTextField Value="_link" ValueChanged="(string value) => ChangeLinkAsync(value)" Immediate="true" Label="YouTube link" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="This isn't a link to a YouTube video." HelperText="Paste it after uploading. Title and description then come from YouTube." />
-                <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(UploadPage))">Upload page</MudButton>
+                <MudTextField Value="_link" ValueChanged="(string value) => ChangeLinkAsync(value)" Immediate="true" Label="@Texts.YouTubeLink" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="Disabled" Error="LinkIsWrong" ErrorText="@Texts.NotAVideoLink" HelperText="@Texts.YouTubeLinkHint" />
+                <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.OpenLink(UploadPage))">@Texts.UploadPage</MudButton>
             </div>
         }
     </section>
@@ -134,9 +134,9 @@ else if (Video.File is not null || Video.Data.UploadToYouTube)
                 return;
 
             if (details is null)
-                Snackbar.Add("YouTube doesn't show this video's details. That's normal while it's private. Otherwise, check the link.", Severity.Info);
+                Snackbar.Add(Texts.DetailsHidden, Severity.Info);
             else if (await ChangeAsync(() => ProjectEditor.SetYouTubeDetails(Project, Video, details)))
-                Snackbar.Add(details.Description is null ? "Title fetched. The description couldn't be read." : "Title and description fetched", details.Description is null ? Severity.Warning : Severity.Success);
+                Snackbar.Add(details.Description is null ? Texts.TitleFetched : Texts.DetailsFetched, details.Description is null ? Severity.Warning : Severity.Success);
         }
         catch (OperationCanceledException)
         {

@@ -15,7 +15,7 @@ public sealed class YouTubeLookup
     public async Task<YouTubeDetails?> FindAsync(Uri link, CancellationToken cancellationToken = default)
     {
         if (YouTubeLink.GetVideoId(link) is not { } videoId)
-            throw new SortException("This link doesn't lead to a single video.");
+            throw new SortException(Texts.NotASingleVideo);
 
         var videoUrl = $"https://www.youtube.com/watch?v={videoId}";
         try
@@ -30,7 +30,7 @@ public sealed class YouTubeLookup
         }
         catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
-            throw new SortException("YouTube can't be reached. Check your internet connection and try again.", ex);
+            throw new SortException(Texts.YouTubeNotReached, ex);
         }
     }
 

@@ -15,7 +15,7 @@ internal sealed class WindowsDesktop : IDesktop
     public void StartVideoEditor(VideoEditor editor)
     {
         if (!File.Exists(editor.Path))
-            throw new SortException($"{editor.Path} is no longer there. Choose your video editor again in the settings.");
+            throw new SortException(Texts.EditorMissing.With(editor.Path));
 
         Run(() => Process.StartAndForget(editor.Path));
     }
@@ -39,7 +39,7 @@ internal sealed class WindowsDesktop : IDesktop
         }
         catch (ExternalException ex)
         {
-            throw new SortException("The clipboard is in use by another program. Try again.", ex);
+            throw new SortException(Texts.ClipboardInUse, ex);
         }
     }
 

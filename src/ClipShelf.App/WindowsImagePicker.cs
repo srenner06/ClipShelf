@@ -13,8 +13,8 @@ internal sealed class WindowsImagePicker : IImagePicker
         {
             using var dialog = new OpenFileDialog
             {
-                Title = "Choose a picture",
-                Filter = "Pictures (*.jpg;*.jpeg;*.png;*.webp)|*.jpg;*.jpeg;*.png;*.webp",
+                Title = Texts.ChoosePicture,
+                Filter = $"{Texts.Pictures} (*.jpg;*.jpeg;*.png;*.webp)|*.jpg;*.jpeg;*.png;*.webp",
             };
 
             return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.FileName : null;
@@ -40,7 +40,7 @@ internal sealed class WindowsImagePicker : IImagePicker
         }
         catch (ExternalException ex)
         {
-            throw new SortException("The clipboard is in use by another program. Try again.", ex);
+            throw new SortException(Texts.ClipboardInUse, ex);
         }
     }
 
@@ -55,7 +55,7 @@ internal sealed class WindowsImagePicker : IImagePicker
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new SortException($"The picture could not be opened: {ex.Message}", ex);
+            throw new SortException(Texts.PictureNotOpened.With(FileError.Describe(ex)), ex);
         }
     }
 }

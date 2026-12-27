@@ -1,17 +1,17 @@
 @page "/whats-new"
 @inject AppUpdater Updater
 
-<nav class="shelf-trail" aria-label="Back">
-    <a class="shelf-trail-back" href="/settings"><MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />Settings</a>
+<nav class="shelf-trail" aria-label="@Texts.Back">
+    <a class="shelf-trail-back" href="/settings"><MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />@Texts.Settings</a>
 </nav>
-<PageHeader Title="What's new" Subtitle="@($"You have ClipShelf {Updater.CurrentVersion}")" />
+<PageHeader Title="@Texts.WhatsNew" Subtitle="@(Texts.YouHaveVersion.With(Updater.CurrentVersion))" />
 
 <div class="shelf-news">
     <UpdatePanel />
     @foreach (var entry in ReleaseNotes.Entries)
     {
         <section class="shelf-panel" @key="entry.Version">
-            <header class="shelf-panel-header"><h2>Version @entry.Version</h2></header>
+            <header class="shelf-panel-header"><h2>@Texts.VersionTitle.With(entry.Version)</h2></header>
             <MarkdownText Text="@entry.Notes" />
         </section>
     }

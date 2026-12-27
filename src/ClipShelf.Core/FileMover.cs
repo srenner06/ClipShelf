@@ -25,10 +25,10 @@ public sealed class FileMover
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!File.Exists(sourcePath))
-            throw new IOException("It is no longer there.");
+            throw new IOException(Texts.FileGone);
 
         if (File.Exists(targetPath))
-            throw new IOException("A file with that name already exists there.");
+            throw new IOException(Texts.FileExists);
 
         Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
 
@@ -86,7 +86,7 @@ public sealed class FileMover
 
                 var copyHash = await HashAsync(partialPath, reportProgress, cancellationToken);
                 if (!sourceHash.SequenceEqual(copyHash))
-                    throw new IOException("The copy was damaged on the way.");
+                    throw new IOException(Texts.CopyDamaged);
 
                 File.SetCreationTimeUtc(partialPath, File.GetCreationTimeUtc(sourcePath));
                 File.SetLastWriteTimeUtc(partialPath, File.GetLastWriteTimeUtc(sourcePath));
@@ -153,7 +153,7 @@ public sealed class FileMover
         }
 
         if (DeleteCopyIfOriginalIsThere(originalPath, copyPath))
-            throw new UnauthorizedAccessException("The original could not be removed.");
+            throw new UnauthorizedAccessException(Texts.OriginalNotRemoved);
     }
 
     private static bool DeleteCopyIfOriginalIsThere(string originalPath, string copyPath)

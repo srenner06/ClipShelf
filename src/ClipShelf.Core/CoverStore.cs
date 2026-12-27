@@ -5,7 +5,7 @@ public sealed class CoverStore
     public const string FileName = "cover";
     public const int MaxSizeInBytes = 20 * 1024 * 1024;
 
-    public static readonly string TooLargeMessage = $"The picture is too large. Use one under {MaxSizeInBytes / 1024 / 1024} MB.";
+    public static string TooLargeMessage => Texts.PictureTooLarge.With(MaxSizeInBytes / 1024 / 1024);
 
     private static readonly string[] Extensions = [".jpg", ".jpeg", ".png", ".webp"];
 
@@ -24,7 +24,7 @@ public sealed class CoverStore
         if (image.Length > MaxSizeInBytes)
             throw new SortException(TooLargeMessage);
 
-        var extension = GetExtension(image) ?? throw new SortException("This file isn't a JPG, PNG or WebP picture.");
+        var extension = GetExtension(image) ?? throw new SortException(Texts.NotAPicture);
         var picturePath = Path.Combine(folder, FileName + extension);
         var temporaryPath = picturePath + ".tmp";
         try
@@ -36,7 +36,7 @@ public sealed class CoverStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             FileMover.TryDelete(temporaryPath);
-            throw FileError.ToSortException("The picture could not be saved", ex);
+            throw FileError.ToSortException(Texts.PictureNotSaved, ex);
         }
     }
 
@@ -48,7 +48,7 @@ public sealed class CoverStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw FileError.ToSortException("The picture could not be removed", ex);
+            throw FileError.ToSortException(Texts.PictureNotRemoved, ex);
         }
     }
 

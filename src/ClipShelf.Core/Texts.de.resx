@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlreadyExists" xml:space="preserve">
+    <value>{0} gibt es schon.</value>
+  </data>
+  <data name="AlreadyInProject" xml:space="preserve">
+    <value>Dieses Projekt hat schon eine Aufnahme namens {0}.</value>
+  </data>
+  <data name="AlreadyMoving" xml:space="preserve">
+    <value>{0} wird schon verschoben.</value>
+  </data>
+  <data name="AlreadyThere" xml:space="preserve">
+    <value>{0} gibt es dort schon. Es wurde nichts verschoben.</value>
+  </data>
+  <data name="ArchiveInLibrary" xml:space="preserve">
+    <value>Der Archivordner liegt in deinem Aufnahmeordner. Wähle in den Einstellungen einen anderen.</value>
+  </data>
+  <data name="ChangeBlocked" xml:space="preserve">
+    <value>Windows hat diese Änderung nicht erlaubt. Falls der Ransomware-Schutz an ist, braucht ClipShelf deine Erlaubnis, um hier Dateien zu ändern.</value>
+  </data>
+  <data name="ChooseArchiveFirst" xml:space="preserve">
+    <value>Wähle zuerst in den Einstellungen einen Archivordner.</value>
+  </data>
+  <data name="ChooseLibraryFirst" xml:space="preserve">
+    <value>Wähle zuerst einen Aufnahmeordner.</value>
+  </data>
+  <data name="ClipNotMoved" xml:space="preserve">
+    <value>{0} konnte nicht verschoben werden</value>
+  </data>
+  <data name="ClipsMoved" xml:space="preserve">
+    <value>{0} von {1} Clips wurden verschoben.</value>
+  </data>
+  <data name="ClipsPutBack" xml:space="preserve">
+    <value>{0} von {1} Clips wurden zurückgelegt.</value>
+  </data>
+  <data name="CopyDamaged" xml:space="preserve">
+    <value>Die Kopie wurde unterwegs beschädigt.</value>
+  </data>
+  <data name="DaVinciClipsMissing" xml:space="preserve">
+    <value>Zieh die fehlenden Clips aus dem Projektordner hinein.</value>
+  </data>
+  <data name="DaVinciCreated" xml:space="preserve">
+    <value>{name} wurde in {game} erstellt, mit {added} von {clips} Clips und {rate} fps.</value>
+  </data>
+  <data name="DaVinciExists" xml:space="preserve">
+    <value>{name} gibt es in {game} schon. Es wurde nichts geändert.</value>
+  </data>
+  <data name="DaVinciFolderNotOpened" xml:space="preserve">
+    <value>Der Ordner {game} konnte nicht geöffnet werden. Es wurde nichts erstellt.</value>
+  </data>
+  <data name="DaVinciOtherFrameRate" xml:space="preserve">
+    <value>Die Clips haben {rate} fps. Wähle diese Bildrate, wenn du deine Timeline erstellst.</value>
+  </data>
+  <data name="DaVinciSaveFirst" xml:space="preserve">
+    <value>Speichere zuerst das offene Projekt und füge den Befehl dann noch einmal ein.</value>
+  </data>
+  <data name="DiskFull" xml:space="preserve">
+    <value>Auf dem Laufwerk ist nicht genug Platz.</value>
+  </data>
+  <data name="DriveNotReached" xml:space="preserve">
+    <value>{0} ist nicht erreichbar. Prüfe, ob das Laufwerk verbunden ist.</value>
+  </data>
+  <data name="ExistsInProject" xml:space="preserve">
+    <value>{0} gibt es in diesem Projekt schon.</value>
+  </data>
+  <data name="FileDamaged" xml:space="preserve">
+    <value>{0} ist beschädigt. Repariere oder lösche die Datei, um etwas zu ändern.</value>
+  </data>
+  <data name="FileExists" xml:space="preserve">
+    <value>Dort gibt es schon eine Datei mit diesem Namen.</value>
+  </data>
+  <data name="FileGone" xml:space="preserve">
+    <value>Die Datei ist nicht mehr da.</value>
+  </data>
+  <data name="FileInUse" xml:space="preserve">
+    <value>Ein anderes Programm verwendet die Datei.</value>
+  </data>
+  <data name="FileNewer" xml:space="preserve">
+    <value>{0} wurde von einer neueren Version von ClipShelf gespeichert.</value>
+  </data>
+  <data name="FileNotRead" xml:space="preserve">
+    <value>{0} konnte nicht gelesen werden: {1}</value>
+  </data>
+  <data name="FolderNameUsed" xml:space="preserve">
+    <value>Dieser Ordner wird schon für neue Aufnahmen oder Projekte verwendet. Wähle einen anderen Namen.</value>
+  </data>
+  <data name="FoldersNotCreated" xml:space="preserve">
+    <value>Die Ordner konnten nicht erstellt werden</value>
+  </data>
+  <data name="GoneRefresh" xml:space="preserve">
+    <value>{0} ist nicht mehr da. Aktualisiere die Liste.</value>
+  </data>
+  <data name="InLibrary" xml:space="preserve">
+    <value>{0} liegt in deinem Aufnahmeordner. Du kannst nur Aufnahmen verknüpfen, die woanders liegen.</value>
+  </data>
+  <data name="InUse" xml:space="preserve">
+    <value>{0} wird gerade verwendet. Falls die Aufnahme noch läuft, beende sie zuerst.</value>
+  </data>
+  <data name="ItemGone" xml:space="preserve">
+    <value>{0} ist nicht mehr da. Vielleicht wurde der Ordner verschoben oder umbenannt.</value>
+  </data>
+  <data name="MomentNotSaved" xml:space="preserve">
+    <value>Der Moment konnte nicht gespeichert werden</value>
+  </data>
+  <data name="NameEndsWithDot" xml:space="preserve">
+    <value>Ein Name darf nicht mit einem Punkt enden.</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>Ein Name darf kein \ / : * ? " &lt; &gt; | enthalten.</value>
+  </data>
+  <data name="NameIsPicture" xml:space="preserve">
+    <value>Dieser Name ist für das Bild des Projekts reserviert.</value>
+  </data>
+  <data name="NameMissing" xml:space="preserve">
+    <value>Gib einen Namen ein.</value>
+  </data>
+  <data name="NameReserved" xml:space="preserve">
+    <value>Windows verwendet diesen Namen selbst.</value>
+  </data>
+  <data name="NamesMustDiffer" xml:space="preserve">
+    <value>Neue Aufnahmen und Projekte brauchen verschiedene Ordnernamen.</value>
+  </data>
+  <data name="NameTooLong" xml:space="preserve">
+    <value>Verwende höchstens {0} Zeichen.</value>
+  </data>
+  <data name="NotAPicture" xml:space="preserve">
+    <value>Diese Datei ist kein JPG-, PNG- oder WebP-Bild.</value>
+  </data>
+  <data name="NotASingleVideo" xml:space="preserve">
+    <value>Dieser Link führt nicht zu einem einzelnen Video.</value>
+  </data>
+  <data name="NotAVideo" xml:space="preserve">
+    <value>{0} ist kein Video.</value>
+  </data>
+  <data name="NotAYouTubeLink" xml:space="preserve">
+    <value>Das ist kein YouTube-Link.</value>
+  </data>
+  <data name="OriginalNotRemoved" xml:space="preserve">
+    <value>Das Original konnte nicht entfernt werden.</value>
+  </data>
+  <data name="OutsideLibrary" xml:space="preserve">
+    <value>Wähle einen Ordner außerhalb deines Aufnahmeordners.</value>
+  </data>
+  <data name="PictureNotRemoved" xml:space="preserve">
+    <value>Das Bild konnte nicht entfernt werden</value>
+  </data>
+  <data name="PictureNotSaved" xml:space="preserve">
+    <value>Das Bild konnte nicht gespeichert werden</value>
+  </data>
+  <data name="PictureTooLarge" xml:space="preserve">
+    <value>Das Bild ist zu groß. Verwende eins unter {0} MB.</value>
+  </data>
+  <data name="PinNotSaved" xml:space="preserve">
+    <value>Das Anheften konnte nicht gespeichert werden</value>
+  </data>
+  <data name="ProjectNotCreated" xml:space="preserve">
+    <value>Das Projekt konnte nicht erstellt werden</value>
+  </data>
+  <data name="ProjectNotRenamed" xml:space="preserve">
+    <value>Das Projekt konnte nicht umbenannt werden. Schließe Programme, die seine Dateien verwenden, zum Beispiel DaVinci Resolve</value>
+  </data>
+  <data name="ProjectNotSaved" xml:space="preserve">
+    <value>Das Projekt konnte nicht gespeichert werden</value>
+  </data>
+  <data name="RestoreExists" xml:space="preserve">
+    <value>{0} kann nicht wiederhergestellt werden, weil es dort wieder eine Datei mit diesem Namen gibt.</value>
+  </data>
+  <data name="RestoreGone" xml:space="preserve">
+    <value>{0} kann nicht wiederhergestellt werden, weil die Datei außerhalb von ClipShelf verschoben oder gelöscht wurde.</value>
+  </data>
+  <data name="SameNameTwice" xml:space="preserve">
+    <value>Zwei Clips in diesem Projekt haben denselben Namen. Benenne zuerst einen davon um.</value>
+  </data>
+  <data name="TransferFailed" xml:space="preserve">
+    <value>{0} konnte nicht verschoben werden: {1}</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>ClipShelf konnte nicht nach Updates suchen: {0}</value>
+  </data>
+  <data name="UpdateNotInstalled" xml:space="preserve">
+    <value>Das Update konnte nicht installiert werden: {0}</value>
+  </data>
+  <data name="VideoHasFile" xml:space="preserve">
+    <value>{0} hat eine exportierte Datei. Lösche zuerst die Datei.</value>
+  </data>
+  <data name="VideoNotRenamed" xml:space="preserve">
+    <value>Das Video konnte nicht umbenannt werden</value>
+  </data>
+  <data name="WindowNotSaved" xml:space="preserve">
+    <value>Die Fenstergröße konnte nicht gespeichert werden</value>
+  </data>
+  <data name="YouTubeNotReached" xml:space="preserve">
+    <value>YouTube ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.</value>
+  </data>
+</root>

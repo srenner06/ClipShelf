@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChoosePicture" xml:space="preserve">
+    <value>Bild auswählen</value>
+  </data>
+  <data name="ClipboardInUse" xml:space="preserve">
+    <value>Ein anderes Programm verwendet gerade die Zwischenablage. Versuche es noch einmal.</value>
+  </data>
+  <data name="CloseAnyway" xml:space="preserve">
+    <value>Trotzdem schließen?</value>
+  </data>
+  <data name="CloseWhileMoving" xml:space="preserve">
+    <value>ClipShelf verschiebt noch Dateien. Wenn du es jetzt schließt, bleiben die unfertigen, wo sie sind.</value>
+  </data>
+  <data name="EditorMissing" xml:space="preserve">
+    <value>{0} ist nicht mehr da. Wähle dein Schnittprogramm in den Einstellungen neu aus.</value>
+  </data>
+  <data name="PictureNotOpened" xml:space="preserve">
+    <value>Das Bild konnte nicht geöffnet werden: {0}</value>
+  </data>
+  <data name="Pictures" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="Programs" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="RecycleBinRefused" xml:space="preserve">
+    <value>Windows kann diese Datei nicht in den Papierkorb legen.</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+</root>

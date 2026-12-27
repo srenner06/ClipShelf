@@ -40,7 +40,7 @@ public static class MomentStore
             if (clips[clipName].Count == 0)
                 clips.Remove(clipName);
 
-            JsonFile.Save(Path.Combine(gameFolder, FileName), data with { Clips = clips }, "The moment could not be saved");
+            JsonFile.Save(Path.Combine(gameFolder, FileName), data with { Clips = clips }, Texts.MomentNotSaved);
         }
     }
 }

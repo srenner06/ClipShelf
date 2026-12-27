@@ -18,7 +18,7 @@
 
     private bool IsPinned => Pins.IsPinned(Folder);
 
-    private string Label => IsPinned ? "Unpin" : "Pin";
+    private string Label => IsPinned ? Texts.Unpin : Texts.Pin;
 
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
 }

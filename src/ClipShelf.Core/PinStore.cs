@@ -52,17 +52,16 @@ public sealed class PinStore
 
     private void Save(HashSet<string> folders)
     {
-        const string Problem = "The pin could not be saved";
         try
         {
             Directory.CreateDirectory(_dataFolder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw FileError.ToSortException(Problem, ex);
+            throw FileError.ToSortException(Texts.PinNotSaved, ex);
         }
 
-        JsonFile.Save(_pinsPath, new PinData { Folders = folders.Order(StringComparer.OrdinalIgnoreCase).ToArray() }, Problem);
+        JsonFile.Save(_pinsPath, new PinData { Folders = folders.Order(StringComparer.OrdinalIgnoreCase).ToArray() }, Texts.PinNotSaved);
         _folders = folders;
         Changed?.Invoke();
     }

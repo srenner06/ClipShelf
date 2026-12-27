@@ -6,24 +6,24 @@
 <MudMenu ActivationEvent="MouseEvent.RightClick" PositionAtCursor="true" Dense="true" Class="shelf-picture-menu">
     <ActivatorContent>
         <div class="shelf-picture-button @(_isDragging ? "shelf-picture-dragging" : "")"
-             aria-label="Change picture"
+             aria-label="@Texts.ChangePicture"
              @oncontextmenu="args => context.OpenAsync(args)"
              @ondragenter="() => _isDragging = true"
              @ondragleave="() => _isDragging = false"
              @ondrop="() => _isDragging = false">
             <Picture Name="@Name" Image="Image" Class="@Class" />
             <div class="shelf-picture-drop" @onclick:preventDefault="true">
-                <InputFile @key="_dropCount" OnChange="DropAsync" multiple tabindex="-1" aria-hidden="true" title="Drop a picture here, or right-click for more" />
+                <InputFile @key="_dropCount" OnChange="DropAsync" multiple tabindex="-1" aria-hidden="true" title="@Texts.DropPicture" />
             </div>
-            <span class="shelf-picture-edit" title="Change picture" @onclick="args => context.OpenAsync(args)"><MudIcon Icon="@Icons.Material.Rounded.PhotoCamera" Size="Size.Small" /></span>
+            <span class="shelf-picture-edit" title="@Texts.ChangePicture" @onclick="args => context.OpenAsync(args)"><MudIcon Icon="@Icons.Material.Rounded.PhotoCamera" Size="Size.Small" /></span>
         </div>
     </ActivatorContent>
     <ChildContent>
-        <MudMenuItem OnClick="ChooseAsync">Choose picture</MudMenuItem>
-        <MudMenuItem OnClick="PasteAsync">Paste picture</MudMenuItem>
+        <MudMenuItem OnClick="ChooseAsync">@Texts.ChoosePicture</MudMenuItem>
+        <MudMenuItem OnClick="PasteAsync">@Texts.PastePicture</MudMenuItem>
         @if (HasPicture)
         {
-            <MudMenuItem OnClick="RemoveAsync">Remove picture</MudMenuItem>
+            <MudMenuItem OnClick="RemoveAsync">@Texts.RemovePicture</MudMenuItem>
         }
     </ChildContent>
 </MudMenu>
@@ -50,7 +50,7 @@
     {
         byte[]? image = null;
         var read = Errors.Try(() => image = Images.GetFromClipboard()
-            ?? throw new SortException("There is no picture in the clipboard. Copy one first."));
+            ?? throw new SortException(Texts.ClipboardEmpty));
 
         if (read && image is not null)
             await SetAsync(image);
@@ -69,7 +69,7 @@
     private static async Task<byte[]> ReadAsync(InputFileChangeEventArgs args)
     {
         if (args.FileCount != 1)
-            throw new SortException("Drop one picture at a time.");
+            throw new SortException(Texts.DropOnePicture);
 
         if (args.File.Size > CoverStore.MaxSizeInBytes)
             throw new SortException(CoverStore.TooLargeMessage);
@@ -83,7 +83,7 @@
         }
         catch (Exception ex) when (ex is IOException or JSException)
         {
-            throw new SortException("The picture could not be opened.", ex);
+            throw new SortException(Texts.PictureNotOpened, ex);
         }
     }
 

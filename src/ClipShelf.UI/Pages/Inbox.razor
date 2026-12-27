@@ -11,7 +11,7 @@
 @inject ErrorNotifier Errors
 @inject IScrollManager ScrollManager
 
-<PageHeader Title="Inbox" Subtitle="New recordings waiting to be sorted" />
+<PageHeader Title="@Texts.Inbox" Subtitle="@Texts.InboxSubtitle" />
 
 @if (_settings.LibraryFolder is null)
 {
@@ -24,27 +24,27 @@ else
         <span class="shelf-path" title="@_settings.LibraryFolder">@_settings.LibraryFolder</span>
         @if (Sorter.LastSorted is { Count: > 0 } last)
         {
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@($"Put {(last.Count == 1 ? last.Single().FileName : Format.Count(last.Count, "clip"))} back")" data-shortcut="ctrl+z">Undo</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@(Texts.PutBack.With(last.Count == 1 ? last.Single().FileName : Format.Count(last.Count, Texts.ClipCountOne, Texts.ClipCountMany)))" data-shortcut="ctrl+z">@Texts.Undo</MudButton>
         }
-        <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">Change folder</MudButton>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">Refresh</MudButton>
+        <MudButton Size="Size.Small" Disabled="_busy" OnClick="ChooseFolderAsync">@Texts.ChangeFolder</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">@Texts.Refresh</MudButton>
         <ShortcutHelp />
     </div>
 
     @if (_unfinishedClips > 0)
     {
-        <p class="shelf-hint" role="status">@(_unfinishedClips == 1 ? "1 clip is still being recorded. It appears here when it's finished." : $"{_unfinishedClips} clips are still being recorded. They appear here when they're finished.")</p>
+        <p class="shelf-hint" role="status">@(Format.Count(_unfinishedClips, Texts.UnfinishedClipsOne, Texts.UnfinishedClipsMany))</p>
     }
 
     @if (_error is not null)
     {
-        <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="This folder can't be opened" Text="@_error" />
+        <EmptyState Icon="@Icons.Material.Rounded.FolderOff" Title="@Texts.FolderNotOpened" Text="@_error" />
     }
     else if (_recordings is { Count: 0 })
     {
         <EmptyState Icon="@Icons.Material.Rounded.Inbox"
-                    Title="Nothing to sort"
-                    Text="@($"There are no videos in any game's \"{_settings.InboxFolderName}\" folder.")" />
+                    Title="@Texts.NothingToSort"
+                    Text="@(Texts.NothingToSortText.With(_settings.InboxFolderName))" />
     }
     else if (_recordings is not null)
     {
@@ -54,14 +54,14 @@ else
                 {
                     <section class="shelf-group" @key="game.Key" id="@(IsRequested(game.Key) ? RequestedGameId : null)">
                         <h2>
-                            <label class="shelf-check"><input type="checkbox" checked="@game.All(IsMarked)" disabled="@_busy" @onclick="() => MarkAll(game.ToArray())" aria-label="@($"Select all clips of {game.Key}")" /></label>
+                            <label class="shelf-check"><input type="checkbox" checked="@game.All(IsMarked)" disabled="@_busy" @onclick="() => MarkAll(game.ToArray())" aria-label="@(Texts.SelectGameClips.With(game.Key))" /></label>
                             <Picture Name="@game.Key" Image="_covers.GetValueOrDefault(game.Key)" Class="shelf-picture-icon" />@game.Key <span>@game.Count()</span>
                         </h2>
                         <ul>
                             @foreach (var recording in game)
                             {
                                 <li @key="recording.FullPath" class="@(IsMarked(recording) ? "shelf-marked" : null)">
-                                    <label class="shelf-check"><input type="checkbox" checked="@IsMarked(recording)" disabled="@_busy" @onclick="args => Mark(recording, args.ShiftKey)" aria-label="@($"Select {recording.FileName}")" /></label>
+                                    <label class="shelf-check"><input type="checkbox" checked="@IsMarked(recording)" disabled="@_busy" @onclick="args => Mark(recording, args.ShiftKey)" aria-label="@(Texts.SelectClip.With(recording.FileName))" /></label>
                                     <button type="button" class="shelf-row" aria-pressed="@(recording == _selected ? "true" : "false")" @onclick="args => OnRowClick(recording, args)">
                                         <span class="shelf-file" title="@recording.FullPath">@recording.FileName</span>
                                         <span class="shelf-date">@recording.RecordedAt.ToString("g")</span>
@@ -120,8 +120,8 @@ else
 
     private string UnusedTarget => _settings.UnusedClips switch
     {
-        UnusedClips.RecycleBin => "the Recycle Bin",
-        UnusedClips.Archive => $"the archive ({Path.Combine(_settings.ArchiveFolder ?? "", TargetGame ?? "")})",
+        UnusedClips.RecycleBin => Texts.RecycleBinTarget,
+        UnusedClips.Archive => Texts.ArchiveTarget.With(Path.Combine(_settings.ArchiveFolder ?? "", TargetGame ?? "")),
         _ => _settings.UnusedFolderName,
     };
 
@@ -152,7 +152,7 @@ else
 
     private async Task ChooseFolderAsync()
     {
-        var folder = await FolderPicker.PickFolderAsync("Choose the folder that contains your game folders", _settings.LibraryFolder);
+        var folder = await FolderPicker.PickFolderAsync(Texts.ChooseLibrary, _settings.LibraryFolder);
         if (folder is null)
             return;
 
@@ -231,14 +231,22 @@ else
     private List<Recording> GetOrdered() => (_recordings ?? []).GroupBy(r => r.Game).SelectMany(g => g).ToList();
 
     private Task MoveToProjectAsync(string name) =>
-        SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), $"Moved to {name}");
+        SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), Texts.ClipMovedTo, Texts.ClipsMovedTo, name);
 
-    private Task MoveToUnusedAsync() =>
-        SortAsync(clips => Sorter.MoveToUnused(_settings, clips), _settings.UnusedClips == UnusedClips.Archive ? "Moving to the archive" : $"Moved to {UnusedTarget}");
+    private Task MoveToUnusedAsync()
+    {
+        var (one, many) = _settings.UnusedClips switch
+        {
+            UnusedClips.Archive => (Texts.ClipMovingToArchive, Texts.ClipsMovingToArchive),
+            UnusedClips.RecycleBin => (Texts.ClipRecycled, Texts.ClipsRecycled),
+            _ => (Texts.ClipMovedTo, Texts.ClipsMovedTo),
+        };
+        return SortAsync(clips => Sorter.MoveToUnused(_settings, clips), one, many, _settings.UnusedFolderName);
+    }
 
-    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, "Moved to the Recycle Bin");
+    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, Texts.ClipRecycled, Texts.ClipsRecycled);
 
-    private async Task SortAsync(Action<IReadOnlyList<Recording>> sort, string message)
+    private async Task SortAsync(Action<IReadOnlyList<Recording>> sort, string messageForOne, string messageForMany, string folderName = "")
     {
         if (_busy || _targets.Count == 0)
             return;
@@ -249,7 +257,7 @@ else
         await RunAsync(() =>
         {
             sort(clips);
-            return Task.FromResult((next?.FullPath, clips.Count == 1 ? message : $"{clips.Count} clips {char.ToLowerInvariant(message.First())}{message.Substring(1)}"));
+            return Task.FromResult((next?.FullPath, (clips.Count == 1 ? messageForOne : messageForMany).With(clips.Count, folderName)));
         });
     }
 
@@ -263,8 +271,8 @@ else
     private Task UndoAsync() => RunAsync(async () =>
     {
         var clips = await Sorter.UndoAsync();
-        var names = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, "clip");
-        return (clips.LastOrDefault()?.OriginalPath, clips.All(c => c.IsBack) ? $"{names} put back" : $"Putting {names} back");
+        var names = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+        return (clips.LastOrDefault()?.OriginalPath, (clips.All(c => c.IsBack) ? Texts.PutBackDone : Texts.PuttingBack).With(names));
     });
 
     private async Task RunAsync(Func<Task<(string? Path, string Message)>> action)

@@ -7,8 +7,8 @@
 
 @if (_items.Count > 0)
 {
-    <nav class="shelf-pinned" aria-label="Pinned">
-        <div class="shelf-pinned-title">Pinned</div>
+    <nav class="shelf-pinned" aria-label="@Texts.Pinned">
+        <div class="shelf-pinned-title">@Texts.Pinned</div>
         @foreach (var item in _items)
         {
             <PinMenu @key="item.Folder" Folder="@item.Folder" ShowsPin="false">
@@ -33,7 +33,7 @@
     <a class="shelf-quick shelf-back" href="@LibraryLinks.Project(project.Game, project.Name)">
         <MudIcon Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small" />
         <span class="shelf-item-text">
-            <span class="shelf-file">Back to @project.Name</span>
+            <span class="shelf-file">@Texts.BackTo.With(project.Name)</span>
             <span class="shelf-file shelf-subtitle">@project.Game</span>
         </span>
     </a>

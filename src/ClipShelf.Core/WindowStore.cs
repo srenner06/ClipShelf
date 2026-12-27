@@ -28,7 +28,7 @@ public sealed class WindowStore
         try
         {
             Directory.CreateDirectory(_dataFolder);
-            JsonFile.Save(_windowPath, placement, "The window size could not be saved");
+            JsonFile.Save(_windowPath, placement, Texts.WindowNotSaved);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
         {
