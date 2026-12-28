@@ -442,6 +442,21 @@ html, body {
     outline: none;
 }
 
+.shelf-player-frame-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.shelf-player video.shelf-stepping {
+    position: relative;
+    object-position: 100000px;
+    background: none;
+}
+
 .shelf-player video,
 .shelf-player-failed {
     display: flex;
@@ -621,7 +636,7 @@ html, body {
     background: var(--mud-palette-surface);
 }
 
-.shelf-moments {
+.shelf-player-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -630,7 +645,11 @@ html, body {
     font-size: 0.85rem;
 }
 
-.shelf-row-content .shelf-moments {
+.shelf-moments {
+    display: contents;
+}
+
+.shelf-row-content .shelf-player-tools {
     padding: 0;
 }
 
@@ -1868,6 +1887,10 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 .shelf-row-content .shelf-player video,
 .shelf-row-content .shelf-player-failed {
     max-height: max(240px, calc(100vh - 200px - var(--shelf-strip-height)));
+}
+
+.shelf-row-content .shelf-player {
+    background: none;
 }
 
 .shelf-row-content .shelf-player-bar {

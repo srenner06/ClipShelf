@@ -31,7 +31,7 @@ internal sealed class WebViewMediaSource : IMediaSource
         foreach (var folder in newFolders)
         {
             var hostName = $"folder{_hostNames.Count + 1}.clipshelf.example";
-            _webView.SetVirtualHostNameToFolderMapping(hostName, folder, CoreWebView2HostResourceAccessKind.DenyCors);
+            _webView.SetVirtualHostNameToFolderMapping(hostName, folder, CoreWebView2HostResourceAccessKind.Allow);
             _hostNames.Add(folder, hostName);
         }
 

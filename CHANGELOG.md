@@ -2,6 +2,8 @@
 
 ## 1.7.0
 
+- New: Step through a video frame by frame with Shift and the arrow keys, or with the two arrows below it. Hold the keys to move in slow motion
+- New: Use the frame you see as the cover of a project. Open a recording or video there and click "Use frame as cover"
 - New: Delete a project with everything in it. ClipShelf first shows what's inside
 - New: Choose in the settings what deleting means: move to the Recycle Bin, as before, or delete permanently
 - New: If a file can't go to the Recycle Bin, for example on a network drive, ClipShelf offers to delete it permanently

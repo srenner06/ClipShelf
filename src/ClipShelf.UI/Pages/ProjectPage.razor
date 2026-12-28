@@ -14,6 +14,7 @@
 @inject LibraryView View
 @inject PinStore Pins
 @inject ProjectDeleter ProjectDeleter
+@inject CoverStore Covers
 @inject DeletionPrompt Prompt
 
 <AutoRefresh Folders="_settings.ClipFolders" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
@@ -100,7 +101,7 @@ else if (_project is not null)
                             @if (_openVideos.Contains(video.Name))
                             {
                                 <RowContent>
-                                    <VideoDetails Project="_project" Video="video" DeletesPermanently="_settings.DeletesPermanently" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
+                                    <VideoDetails Project="_project" Video="video" OnUseAsCover="SetCoverAsync" DeletesPermanently="_settings.DeletesPermanently" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
                                 </RowContent>
                             }
                         </li>
@@ -155,7 +156,7 @@ else if (_project is not null)
                                 <RowContent>
                                     @if (!_isReleasingFiles)
                                     {
-                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnDelete="@(otherProjects is null ? EventCallback.Factory.Create(this, () => DeleteClipAsync(clip)) : default)" DeletesPermanently="_settings.DeletesPermanently" IsChangeDisabled="isMoving || IsLocked" />
+                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnUseAsCover="SetCoverAsync" OnDelete="@(otherProjects is null ? EventCallback.Factory.Create(this, () => DeleteClipAsync(clip)) : default)" DeletesPermanently="_settings.DeletesPermanently" IsChangeDisabled="isMoving || IsLocked" />
                                     }
                                 </RowContent>
                             }
@@ -280,6 +281,15 @@ else if (_project is not null)
         await ReleaseFilesAsync();
         if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, clip)))
             Snackbar.Add(Texts.MovedToInbox, Severity.Success);
+    }
+
+    private async Task SetCoverAsync(byte[] image)
+    {
+        var folder = _project!.Folder;
+        if (await Prompt.DeleteAsync(Texts.OldPicture, _settings.DeletesPermanently, isPermanent => Covers.Set(folder, image, isPermanent)))
+            Snackbar.Add(Texts.FrameIsCover, Severity.Success);
+
+        await LoadAsync();
     }
 
     private async Task DeleteClipAsync(Recording clip)

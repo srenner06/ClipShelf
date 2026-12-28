@@ -1,4 +1,3 @@
-using ClipShelf.Core.Clips;
 using ClipShelf.Core.Covers;
 using ClipShelf.Core.Files;
 

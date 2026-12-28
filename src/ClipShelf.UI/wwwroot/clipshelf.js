@@ -73,6 +73,8 @@ const shortcuts = {
     'arrowup': () => openRow(-1),
     'arrowleft': target => seek(-seekStep, target),
     'arrowright': target => seek(seekStep, target),
+    'shift+arrowleft': () => stepOpenVideo(-1),
+    'shift+arrowright': () => stepOpenVideo(1),
     ' ': play,
     'm': () => press('m'),
     'f2': () => press('f2'),
@@ -97,7 +99,7 @@ document.addEventListener('pointermove', () => {
 
 document.addEventListener('focusin', event => {
     const isFromUser = event.sourceCapabilities !== null;
-    if (isFromUser && !isTabbing && event.target.matches('.shelf-player video'))
+    if (isFromUser && !isTabbing && event.target.matches('.shelf-player video, .shelf-player-frame'))
         event.target.closest('.shelf-player').focus({ preventScroll: true });
 });
 
@@ -105,12 +107,18 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Tab')
         isTabbing = true;
 
+    if (event.repeat && event.key === heldStep?.key) {
+        event.preventDefault();
+        return;
+    }
+
     const isTyping = event.target.closest?.('input:not([type=checkbox]), textarea, [contenteditable]');
     if (isTyping || event.altKey || event.metaKey || document.querySelector('.mud-dialog, .mud-popover-open'))
         return;
 
-    const key = (event.ctrlKey ? 'ctrl+' : '') + event.key.toLowerCase();
-    if (!Object.hasOwn(shortcuts, key) || (event.repeat && !key.startsWith('arrow')))
+    const isArrow = event.key.startsWith('Arrow');
+    const key = (event.ctrlKey ? 'ctrl+' : '') + (event.shiftKey && isArrow ? 'shift+' : '') + event.key.toLowerCase();
+    if (!Object.hasOwn(shortcuts, key) || (event.repeat && !isArrow))
         return;
 
     if (shortcuts[key](event.target))
@@ -278,6 +286,19 @@ const fillStrip = async (strip, url) => {
     await draw();
 };
 
+const largestCoverWidth = 1920;
+
+const captureFrame = async video => {
+    if (video.seeking)
+        await waitFor(video, 'seeked');
+
+    const scale = Math.min(largestCoverWidth / video.videoWidth, 1);
+    const canvas = new OffscreenCanvas(Math.round(video.videoWidth * scale), Math.round(video.videoHeight * scale));
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const image = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+    return new Uint8Array(await image.arrayBuffer());
+};
+
 const findVideo = element => element.closest('.shelf-player').querySelector('video');
 
 window.clipShelf = {
@@ -292,6 +313,8 @@ window.clipShelf = {
         video.currentTime = seconds;
         video.play().catch(() => { });
     },
+    stepFrame,
+    captureFrame,
     fillStrip: (strip, url) => {
         fillStrip(strip, url).catch(() => { });
     },

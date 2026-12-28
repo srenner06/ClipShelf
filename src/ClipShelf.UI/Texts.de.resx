@@ -522,6 +522,15 @@
   <data name="FootageInProject" xml:space="preserve">
     <value>Rohmaterial im Projekt</value>
   </data>
+  <data name="FrameIsCover" xml:space="preserve">
+    <value>Dieses Bild ist jetzt das Cover</value>
+  </data>
+  <data name="FrameKeys" xml:space="preserve">
+    <value>Ein Bild zurück oder vor</value>
+  </data>
+  <data name="FrameNotRead" xml:space="preserve">
+    <value>Dieses Bild konnte nicht aus dem Video gelesen werden.</value>
+  </data>
   <data name="Game" xml:space="preserve">
     <value>Spiel</value>
   </data>
@@ -710,6 +719,9 @@
   </data>
   <data name="NewTag" xml:space="preserve">
     <value>Neuer Tag</value>
+  </data>
+  <data name="NextFrame" xml:space="preserve">
+    <value>Nächstes Bild (Umschalt + →)</value>
   </data>
   <data name="NextOrPreviousClip" xml:space="preserve">
     <value>Nächster oder vorheriger Clip</value>
@@ -929,6 +941,9 @@
   </data>
   <data name="Preview" xml:space="preserve">
     <value>Vorschau</value>
+  </data>
+  <data name="PreviousFrame" xml:space="preserve">
+    <value>Vorheriges Bild (Umschalt + ←)</value>
   </data>
   <data name="ProblemsText" xml:space="preserve">
     <value>ClipShelf speichert Fehler nur auf diesem PC und sendet sie nie von selbst.</value>
@@ -1424,6 +1439,9 @@
   </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Standardnamen verwenden</value>
+  </data>
+  <data name="UseFrameAsCover" xml:space="preserve">
+    <value>Bild als Cover verwenden</value>
   </data>
   <data name="UseInOtherProject" xml:space="preserve">
     <value>In einem anderen Projekt verwenden</value>

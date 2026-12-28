@@ -1,6 +1,8 @@
+@using System.Globalization
 @inject IMediaSource MediaSource
 @inject IDesktop Desktop
 @inject ClipPreviews Previews
+@inject IVideoInfo VideoInfo
 @inject ErrorNotifier Errors
 @inject IJSRuntime JS
 
@@ -15,7 +17,8 @@
     }
     else
     {
-        <video @key="_url" @ref="_video" @onloadedmetadata="ReadLengthAsync" src="@_url" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
+        <canvas class="shelf-player-frame-view" hidden></canvas>
+        <video @key="_url" @ref="_video" @onloadedmetadata="ReadDetailsAsync" src="@_url" crossorigin="anonymous" data-frame-rate="@_frameRate?.ToString(CultureInfo.InvariantCulture)" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
         @if (_url is not null && _length is { } videoLength && videoLength >= ShortestLengthForStrip)
         {
             <PictureStrip @key="@($"strip {_url}")" Url="@_url" Length="videoLength" Moments="_moments" />
@@ -43,9 +46,20 @@
         }
     </div>
 
-    @if (GameFolder is not null && !_failed)
+    @if (!_failed)
     {
-        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipPath="@Recording.FullPath" OnChanged="moments => _moments = moments" />
+        <div class="shelf-player-tools">
+            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.NavigateBefore" OnClick="() => StepFrameAsync(-1)" Class="shelf-player-frame" title="@Texts.PreviousFrame" aria-label="@Texts.PreviousFrame" />
+            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.NavigateNext" OnClick="() => StepFrameAsync(1)" Class="shelf-player-frame" title="@Texts.NextFrame" aria-label="@Texts.NextFrame" />
+            @if (OnUseAsCover.HasDelegate)
+            {
+                <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Wallpaper" OnClick="UseAsCoverAsync">@Texts.UseFrameAsCover</MudButton>
+            }
+            @if (GameFolder is not null)
+            {
+                <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipPath="@Recording.FullPath" OnChanged="moments => _moments = moments" />
+            }
+        </div>
     }
 </section>
 
@@ -54,6 +68,7 @@
 
     private ElementReference _video;
     private TimeSpan? _length;
+    private double? _frameRate;
     private IReadOnlyList<Moment> _moments = [];
     private string? _url;
     private bool _failed;
@@ -66,6 +81,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnRename { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback<byte[]> OnUseAsCover { get; set; }
     [Parameter] public bool DeletesPermanently { get; set; }
     [Parameter] public bool IsChangeDisabled { get; set; }
 
@@ -79,7 +95,49 @@
         _url = url;
         _failed = false;
         _moments = [];
+        _frameRate = null;
         _length = Previews.Find(Recording)?.Length;
+    }
+
+    private async Task ReadDetailsAsync()
+    {
+        await ReadLengthAsync();
+        StateHasChanged();
+
+        var (url, path) = (_url, Recording.FullPath);
+        var frameRate = await Task.Run(() => VideoInfo.GetFrameRate(path));
+        if (url == _url)
+            _frameRate = frameRate;
+    }
+
+    private async Task StepFrameAsync(int direction)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("clipShelf.stepFrame", _video, direction);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private async Task UseAsCoverAsync()
+    {
+        byte[]? frame = null;
+        if (await Errors.TryAsync(async () => frame = await CaptureFrameAsync()) && frame is not null)
+            await OnUseAsCover.InvokeAsync(frame);
+    }
+
+    private async Task<byte[]> CaptureFrameAsync()
+    {
+        try
+        {
+            return await JS.InvokeAsync<byte[]>("clipShelf.captureFrame", _video);
+        }
+        catch (JSException ex)
+        {
+            throw new SortException(Texts.FrameNotRead, ex);
+        }
     }
 
     private async Task ReadLengthAsync()

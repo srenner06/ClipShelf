@@ -522,6 +522,15 @@
   <data name="FootageInProject" xml:space="preserve">
     <value>Footage in a project</value>
   </data>
+  <data name="FrameIsCover" xml:space="preserve">
+    <value>This frame is now the cover</value>
+  </data>
+  <data name="FrameKeys" xml:space="preserve">
+    <value>One frame back or forward</value>
+  </data>
+  <data name="FrameNotRead" xml:space="preserve">
+    <value>This frame could not be read from the video.</value>
+  </data>
   <data name="Game" xml:space="preserve">
     <value>Game</value>
   </data>
@@ -710,6 +719,9 @@
   </data>
   <data name="NewTag" xml:space="preserve">
     <value>New tag</value>
+  </data>
+  <data name="NextFrame" xml:space="preserve">
+    <value>Next frame (Shift + →)</value>
   </data>
   <data name="NextOrPreviousClip" xml:space="preserve">
     <value>Next or previous clip</value>
@@ -929,6 +941,9 @@
   </data>
   <data name="Preview" xml:space="preserve">
     <value>Preview</value>
+  </data>
+  <data name="PreviousFrame" xml:space="preserve">
+    <value>Previous frame (Shift + ←)</value>
   </data>
   <data name="ProblemsText" xml:space="preserve">
     <value>ClipShelf saves errors only on this PC and never sends them by itself.</value>
@@ -1424,6 +1439,9 @@
   </data>
   <data name="UseDefaultNames" xml:space="preserve">
     <value>Use default names</value>
+  </data>
+  <data name="UseFrameAsCover" xml:space="preserve">
+    <value>Use frame as cover</value>
   </data>
   <data name="UseInOtherProject" xml:space="preserve">
     <value>Use in another project</value>
