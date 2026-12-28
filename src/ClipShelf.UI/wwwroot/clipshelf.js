@@ -1,14 +1,3 @@
-for (const type of ['dragover', 'drop']) {
-    addEventListener(type, event => {
-        const allowed = event.dataTransfer.types.includes('Files') ? 'input[type=file]' : 'input, textarea';
-        if (event.target.closest?.(allowed))
-            return;
-
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'none';
-    });
-}
-
 document.addEventListener('play', event => {
     for (const video of document.querySelectorAll('video')) {
         if (video !== event.target)
@@ -60,11 +49,28 @@ const seek = (seconds, target) => {
 };
 
 const press = key => {
-    const button = (['m', 'f2', 'escape'].includes(key) ? findPlayer() : document)?.querySelector(`[data-shortcut="${key}"]`);
+    const button = (['m', 'f2', 'escape'].includes(key) ? findPlayer() : document)?.querySelector(`[data-shortcut~="${key}"]`);
     if (button?.matches('input'))
         button.focus();
     else
         button?.click();
+    return !!button;
+};
+
+const undoFromMessage = () => {
+    const button = [...document.querySelectorAll('.shelf-undo .mud-snackbar-action-button')].pop();
+    button?.click();
+    return !!button;
+};
+
+const pressDelete = () => {
+    if (document.fullscreenElement)
+        return false;
+
+    const buttons = [...document.querySelectorAll('[data-shortcut~="delete"]:not(:disabled)')];
+    const openRow = findPlayer()?.closest('li');
+    const button = buttons.find(b => !b.closest('li')) ?? buttons.find(b => openRow?.contains(b));
+    button?.click();
     return !!button;
 };
 
@@ -82,12 +88,13 @@ const shortcuts = {
     'p': () => press('p'),
     'g': () => press('g'),
     'u': () => press('u'),
+    'delete': pressDelete,
     'x': () => {
         const box = findSelectedRow()?.closest('li').querySelector('input[type=checkbox]');
         box?.click();
         return !!box;
     },
-    'ctrl+z': () => press('ctrl+z'),
+    'ctrl+z': () => press('ctrl+z') || undoFromMessage(),
     '?': () => press('?'),
 };
 
@@ -97,6 +104,21 @@ document.addEventListener('pointermove', () => {
     isTabbing = false;
 }, true);
 
+document.addEventListener('pointerdown', () => document.documentElement.toggleAttribute('data-tabbing', false), true);
+
+const doubleClickTime = 250;
+let lastRowClickTime = 0;
+
+document.addEventListener('click', event => {
+    if (!event.target.closest?.('.shelf-row, .shelf-item'))
+        return;
+
+    const isDoubleClick = event.detail > 1 && event.timeStamp - lastRowClickTime < doubleClickTime;
+    lastRowClickTime = event.timeStamp;
+    if (isDoubleClick)
+        event.stopImmediatePropagation();
+}, true);
+
 document.addEventListener('focusin', event => {
     const isFromUser = event.sourceCapabilities !== null;
     if (isFromUser && !isTabbing && event.target.matches('.shelf-player video, .shelf-player-frame'))
@@ -104,8 +126,10 @@ document.addEventListener('focusin', event => {
 });
 
 document.addEventListener('keydown', event => {
-    if (event.key === 'Tab')
+    if (event.key === 'Tab') {
         isTabbing = true;
+        document.documentElement.toggleAttribute('data-tabbing', true);
+    }
 
     if (event.repeat && event.key === heldStep?.key) {
         event.preventDefault();

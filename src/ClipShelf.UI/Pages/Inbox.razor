@@ -4,6 +4,7 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ClipSorter Sorter
+@inject ClipImporter Importer
 @inject RecordingRenamer Renamer
 @inject IDialogService Dialogs
 @inject DeletionPrompt Prompt
@@ -22,12 +23,13 @@
 }
 else
 {
+    <FileDropZone Label="@Texts.AddToInbox" Plan="videos => Importer.PlanInbox(_settings, videos)" Add="(videos, keepsOriginals) => Importer.AddToInbox(_settings, videos, keepsOriginals)" OnAdded="LoadAsync" Disabled="_busy" />
     <div class="shelf-toolbar">
         <MudIcon Icon="@Icons.Material.Rounded.Folder" Size="Size.Small" />
         <span class="shelf-path" title="@string.Join('\n', _settings.ClipFolders)">@FolderText</span>
         @if (Sorter.LastSorted is { Count: > 0 } last)
         {
-            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@(Texts.PutBack.With(last.Count == 1 ? last.Single().FileName : Format.Count(last.Count, Texts.ClipCountOne, Texts.ClipCountMany)))" data-shortcut="ctrl+z">@Texts.Undo</MudButton>
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy" OnClick="UndoAsync" title="@((last.All(c => c.IsCopy) ? Texts.RemoveCopy : Texts.PutBack).With(last.Count == 1 ? last.Single().FileName : Format.Count(last.Count, Texts.ClipCountOne, Texts.ClipCountMany)))" data-shortcut="ctrl+z">@Texts.Undo</MudButton>
         }
         <MudButton Size="Size.Small" Disabled="_busy" Href="/settings">@Texts.ChangeFolder</MudButton>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Refresh" Disabled="_loading || _busy" OnClick="() => LoadAsync()">@Texts.Refresh</MudButton>
@@ -51,7 +53,7 @@ else
     {
         <EmptyState Icon="@Icons.Material.Rounded.Inbox"
                     Title="@Texts.NothingToSort"
-                    Text="@((_settings.RecordingFolders.Count == 0 ? Texts.NothingToSortText : Texts.NothingToSortInFoldersText).With(_settings.InboxFolderName))" />
+                    Text="@((_settings.RecordingFolders.Count == 0 ? Texts.NothingToSortText : Texts.NothingToSortInFoldersText).With(_settings.InboxFolderName) + " " + Texts.DropHint)" />
     }
     else if (_recordings is not null)
     {
@@ -112,7 +114,7 @@ else
 }
 
 @code {
-    private const string MessageKey = "sort";
+    private const string MessageKey = FileDropZone.MessageKey;
     private const string RequestedGameId = "requested-game";
 
     private ClipShelfSettings _settings = new();
@@ -120,7 +122,7 @@ else
     private Recording? _selected;
     private readonly HashSet<string> _marked = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<Recording> _targets = [];
-    private Recording? _lastMarked;
+    private string? _rangeStart;
     private int _unfinishedClips;
     private string? _error;
     private IReadOnlyList<Choice> _projects = [];
@@ -236,10 +238,11 @@ else
 
         if (args.CtrlKey || args.ShiftKey)
             Mark(recording, args.ShiftKey);
-        else if (recording != _selected)
-            Select(recording);
-        else if (args.Detail < 2)
-            Select(null);
+        else
+        {
+            _rangeStart = recording.FullPath;
+            Select(recording == _selected ? null : recording);
+        }
     }
 
     private bool IsMarked(Recording recording) => _marked.Contains(recording.FullPath);
@@ -250,14 +253,14 @@ else
         if (isRange)
         {
             var ordered = GetOrdered();
-            var from = ordered.FindIndex(r => r.FullPath == (_lastMarked ?? _selected)?.FullPath);
+            var from = ordered.FindIndex(r => r.FullPath == _rangeStart);
             var to = ordered.IndexOf(recording);
             if (from >= 0)
                 clips = ordered.Skip(Math.Min(from, to)).Take(Math.Abs(from - to) + 1).ToList();
         }
 
         SetMarks(clips, !IsMarked(recording));
-        _lastMarked = recording;
+        _rangeStart = recording.FullPath;
     }
 
     private void MarkAll(IReadOnlyList<Recording> clips) => SetMarks(clips, !clips.All(IsMarked));
@@ -275,7 +278,7 @@ else
     private void ClearMarks()
     {
         _marked.Clear();
-        _lastMarked = null;
+        _rangeStart = _selected?.FullPath;
         UpdateTargets();
     }
 
@@ -327,16 +330,23 @@ else
         var clips = _targets;
         var name = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
         var size = Format.FileSize(clips.Sum(c => c.SizeInBytes));
-        if (_settings.DeletesPermanently && !await Prompt.AskAsync(Texts.DeleteTitle.With(name), size, isPermanent: true))
+        var isPermanent = _settings.DeletesPermanently;
+        if ((isPermanent || _settings.AsksBeforeRecyclingClips) && !await Prompt.AskAsync(Texts.DeleteTitle.With(name), size, isPermanent, stopAsking: isPermanent ? null : StopAsking))
             return;
 
-        var failure = await DeleteAsync(clips, _settings.DeletesPermanently);
+        var failure = await DeleteAsync(clips, isPermanent);
         if (failure is not { HasNoRecycleBin: true })
             return;
 
         var remainingClips = clips.Where(c => File.Exists(c.FullPath)).ToArray();
         if (remainingClips.Length > 0 && await Prompt.AskWithoutRecycleBinAsync(remainingClips.Length == 1 ? remainingClips.Single().FileName : Format.Count(remainingClips.Length, Texts.ClipCountOne, Texts.ClipCountMany)))
             await DeleteAsync(remainingClips, isPermanent: true);
+    }
+
+    private void StopAsking()
+    {
+        if (Errors.Try(() => SettingsStore.Save(SettingsStore.Load() with { AsksBeforeRecyclingClips = false })))
+            _settings = _settings with { AsksBeforeRecyclingClips = false };
     }
 
     private Task<SortException?> DeleteAsync(IReadOnlyList<Recording> clips, bool isPermanent)
@@ -410,8 +420,7 @@ else
     private Task UndoAsync() => RunAsync(async () =>
     {
         var clips = await Sorter.UndoAsync();
-        var names = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
-        return (clips.LastOrDefault()?.OriginalPath, (clips.All(c => c.IsBack) ? Texts.PutBackDone : Texts.PuttingBack).With(names));
+        return (clips.LastOrDefault()?.OriginalPath, Format.Undone(clips));
     });
 
     private async Task<SortException?> RunAsync(Func<Task<(string? Path, string Message)>> action)
@@ -484,6 +493,8 @@ else
             _recordings = recordings;
             _marked.IntersectWith(recordings.Select(r => r.FullPath));
             Select(_recordings.FirstOrDefault(r => r.FullPath == selectedPath));
+            if (_recordings.All(r => r.FullPath != _rangeStart))
+                _rangeStart = _selected?.FullPath;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

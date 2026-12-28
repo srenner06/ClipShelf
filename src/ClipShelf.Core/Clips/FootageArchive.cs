@@ -101,6 +101,15 @@ public sealed class FootageArchive
         });
     }
 
+    internal static HashSet<string> FindArchivedPaths(ClipShelfSettings settings)
+    {
+        var projects = GameLibrary.GetNames(settings).SelectMany(game => ProjectLibrary.GetProjects(settings, game)).ToList();
+        if (projects.FirstOrDefault(p => p.Error is not null) is { } damagedProject)
+            throw new SortException(Texts.ArchiveUseUnknown.With(damagedProject.Name, damagedProject.Game));
+
+        return projects.SelectMany(p => p.ArchivedFootage).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
     private bool IsProbablySameRecording(string sourcePath, string targetPath)
     {
         var transfers = _transfers.Active.Where(t => IsSamePath(t.SourcePath, targetPath) || IsSamePath(t.TargetPath, targetPath)).ToList();

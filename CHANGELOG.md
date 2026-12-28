@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0
+
+- Highlight: **Unused clips are no longer out of sight.** A game's page now lists the clips you didn't use, in the game's folder and in your archive. Watch them, bring them back to the inbox or delete them, one or several at once. If you only want to see those in the game's folder, hide the archive in the settings
+- Highlight: **Drop videos into ClipShelf.** Drag recordings into the inbox, or footage and finished videos into a project. ClipShelf asks each time whether to copy or move them, leaves out files that are already there, and tells you if a recording is already used somewhere else. Undo with Ctrl+Z
+- New: Move a recording directly to another project. The button that shares it with another project now offers both
+- New: Press Del to delete the open video, or the selected clips
+- New: The inbox now asks before it deletes clips. If you don't need that, choose "Don't ask again" there. You can turn it back on in the settings
+- Fixed: Closing a video with a quick second click didn't work in the inbox
+- Fixed: Shift+click in the inbox could select more clips than you wanted, because it started at an older one
+- Fixed: Pressing a key after a click could show a frame around the clip. It now only appears when you move with the Tab key
+- Fixed: The progress line of an update no longer touches the text below it
+
 ## 1.7.0
 
 - New: Step through a video frame by frame with Shift and the arrow keys, or with the two arrows below it. Hold the keys to move in slow motion

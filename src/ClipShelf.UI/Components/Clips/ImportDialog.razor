@@ -1,0 +1,61 @@
+<MudDialog>
+    <DialogContent>
+        <ul class="shelf-delete-contents">
+            @foreach (var video in Plan.Videos.Take(ShownLines))
+            {
+                <li @key="video.FullPath">@video.FileName</li>
+            }
+            @if (Plan.Videos.Count > ShownLines)
+            {
+                <li>@Texts.AndMore.With(Plan.Videos.Count - ShownLines)</li>
+            }
+        </ul>
+        @if (Plan.KnownVideos.Count > 0)
+        {
+            <div class="shelf-import-known">
+                <MudIcon Icon="@Icons.Material.Rounded.Info" Size="Size.Small" />
+                <div>
+                    @foreach (var known in Plan.KnownVideos.Take(ShownLines))
+                    {
+                        <p>@known</p>
+                    }
+                    @if (Plan.KnownVideos.Count > ShownLines)
+                    {
+                        <p>@Texts.AndMore.With(Plan.KnownVideos.Count - ShownLines)</p>
+                    }
+                </div>
+            </div>
+        }
+        <p class="shelf-dialog-hint">@(Plan.MoveProblem ?? Texts.CopyOrMoveHint.With(Format.FileSize(Plan.Videos.Sum(v => v.SizeInBytes))))</p>
+        @if (Plan.Problems.Count > 0)
+        {
+            <div class="shelf-import-problems">
+                <strong>@Texts.NotAdded</strong>
+                <ul class="shelf-delete-contents">
+                    @foreach (var problem in Plan.Problems.Take(ShownLines))
+                    {
+                        <li>@problem</li>
+                    }
+                    @if (Plan.Problems.Count > ShownLines)
+                    {
+                        <li>@Texts.AndMore.With(Plan.Problems.Count - ShownLines)</li>
+                    }
+                </ul>
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="() => Close(keepsOriginals: true)">@Texts.CopyFiles</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Plan.MoveProblem is not null" OnClick="() => Close(keepsOriginals: false)">@Texts.MoveFiles</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private const int ShownLines = 5;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public ImportPlan Plan { get; set; } = null!;
+
+    private void Close(bool keepsOriginals) => Dialog.Close(DialogResult.Ok(keepsOriginals));
+}

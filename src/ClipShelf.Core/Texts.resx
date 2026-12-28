@@ -15,6 +15,9 @@
   <data name="AlreadyExists" xml:space="preserve">
     <value>{0} already exists.</value>
   </data>
+  <data name="AlreadyInClipShelf" xml:space="preserve">
+    <value>{0} is already in one of your ClipShelf folders.</value>
+  </data>
   <data name="AlreadyInProject" xml:space="preserve">
     <value>This project already has a recording named {0}.</value>
   </data>
@@ -24,8 +27,14 @@
   <data name="AlreadyThere" xml:space="preserve">
     <value>{0} already exists there. Nothing was moved.</value>
   </data>
+  <data name="ArchivedNotMoved" xml:space="preserve">
+    <value>{0} is the archived footage of a project. Bring it back there, or copy it instead.</value>
+  </data>
   <data name="ArchiveInLibrary" xml:space="preserve">
     <value>The archive folder is inside your main folder. Choose another one in the settings.</value>
+  </data>
+  <data name="ArchiveUseUnknown" xml:space="preserve">
+    <value>The details of {0} ({1}) can't be read, so ClipShelf can't tell which archived recordings are still used.</value>
   </data>
   <data name="ChangeBlocked" xml:space="preserve">
     <value>Windows didn't allow this change. If ransomware protection is on, ClipShelf needs your permission to change files here.</value>
@@ -57,6 +66,9 @@
   <data name="CopyDamaged" xml:space="preserve">
     <value>The copy was damaged on the way.</value>
   </data>
+  <data name="CopyKept" xml:space="preserve">
+    <value>The original of {0} is gone or was changed, so the copy stays.</value>
+  </data>
   <data name="DaVinciClipsMissing" xml:space="preserve">
     <value>Drag the missing clips in from the project folder.</value>
   </data>
@@ -87,6 +99,12 @@
   <data name="DriveNotReached" xml:space="preserve">
     <value>{0} can't be reached. Check that the drive is connected.</value>
   </data>
+  <data name="DroppedSameName" xml:space="preserve">
+    <value>Several of these files are named {0}. Rename them first.</value>
+  </data>
+  <data name="ExistsInInbox" xml:space="preserve">
+    <value>The inbox already has a clip named {0}.</value>
+  </data>
   <data name="ExistsInProject" xml:space="preserve">
     <value>{0} already exists in this project.</value>
   </data>
@@ -108,6 +126,9 @@
   <data name="FileNotRead" xml:space="preserve">
     <value>{0} could not be read: {1}</value>
   </data>
+  <data name="FilesNotAdded" xml:space="preserve">
+    <value>The files could not be added</value>
+  </data>
   <data name="FolderNameUsed" xml:space="preserve">
     <value>This folder is already used for new recordings or projects. Choose another name.</value>
   </data>
@@ -125,6 +146,21 @@
   </data>
   <data name="ItemGone" xml:space="preserve">
     <value>{0} is no longer there. It may have been moved or renamed.</value>
+  </data>
+  <data name="KnownAs" xml:space="preserve">
+    <value>There it's called {0}.</value>
+  </data>
+  <data name="KnownInArchive" xml:space="preserve">
+    <value>{0} is already in your archive.</value>
+  </data>
+  <data name="KnownInFolder" xml:space="preserve">
+    <value>{0} is already in {1}.</value>
+  </data>
+  <data name="KnownInInbox" xml:space="preserve">
+    <value>{0} is already in the inbox.</value>
+  </data>
+  <data name="KnownInProject" xml:space="preserve">
+    <value>{0} is already in the project {1} ({2}).</value>
   </data>
   <data name="LinkNotSupported" xml:space="preserve">
     <value>This drive can't use one recording in two projects. It has to be formatted with NTFS for that.</value>
@@ -165,8 +201,14 @@
   <data name="NotAYouTubeLink" xml:space="preserve">
     <value>This isn't a YouTube link.</value>
   </data>
+  <data name="NothingAddable" xml:space="preserve">
+    <value>None of these videos can be added. {0}</value>
+  </data>
   <data name="NotUsedElsewhere" xml:space="preserve">
     <value>No other project uses {0} anymore. Nothing was removed.</value>
+  </data>
+  <data name="NoVideosDropped" xml:space="preserve">
+    <value>There are no videos in what you dropped.</value>
   </data>
   <data name="OriginalNotRemoved" xml:space="preserve">
     <value>The original could not be removed.</value>
@@ -239,6 +281,9 @@
   </data>
   <data name="TransferFailed" xml:space="preserve">
     <value>{0} could not be moved: {1}</value>
+  </data>
+  <data name="UnusedNotReached" xml:space="preserve">
+    <value>The archive {0} can't be reached, so unused clips in it aren't shown.</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>ClipShelf couldn't check for updates: {0}</value>

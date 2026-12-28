@@ -42,7 +42,7 @@
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open" title="@Texts.OpenInPlayer" aria-label="@Texts.OpenInPlayer"><span>@Texts.OpenInPlayer</span></MudButton>
         @if (OnDelete.HasDelegate)
         {
-            <DeleteButton IsPermanent="DeletesPermanently" Disabled="IsChangeDisabled" OnClick="OnDelete" Class="shelf-player-delete" />
+            <DeleteButton IsPermanent="DeletesPermanently" Disabled="IsChangeDisabled" OnClick="OnDelete" Class="shelf-player-delete" Shortcut="delete" />
         }
     </div>
 

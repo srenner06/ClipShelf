@@ -416,7 +416,7 @@ public sealed class ProjectLibraryTests : IDisposable
     {
         var sorter = new ClipSorter(new FakeRecycleBin(_library.Path), new TransferQueue(new FileMover()));
 
-        sorter.MoveToInbox(_settings, Project.Footage.Single());
+        sorter.MoveToInbox(_settings, [Project.Footage.Single()]);
         Assert.Empty(Project.Footage);
         Assert.Equal("2026-01-01 10-00-00.mp4", Assert.Single(InboxScanner.ScanLibrary(_library.Path, "Raw", "Projects")).FileName);
 

@@ -34,6 +34,7 @@ internal static class Program
         services.AddClipShelfUI();
         services.AddSingleton<IFolderPicker, WindowsFolderPicker>();
         services.AddSingleton<WebViewMediaSource>();
+        services.AddSingleton<WebViewFileDrops>();
         services.AddSingleton<IMediaSource>(p => p.GetRequiredService<WebViewMediaSource>());
         services.AddSingleton<IProgramPicker, WindowsProgramPicker>();
         services.AddSingleton<IVideoPicker, WindowsVideoPicker>();

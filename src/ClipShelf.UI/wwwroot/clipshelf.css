@@ -224,6 +224,7 @@ html, body {
 
 .shelf-group {
     margin-bottom: 28px;
+    user-select: none;
 }
 
 .shelf-group h2 {
@@ -345,6 +346,20 @@ html, body {
 }
 
 .shelf-row:focus-visible {
+    outline: none;
+}
+
+.shelf-group li:first-child {
+    border-top-left-radius: var(--mud-default-borderradius);
+    border-top-right-radius: var(--mud-default-borderradius);
+}
+
+.shelf-group li:last-child {
+    border-bottom-left-radius: var(--mud-default-borderradius);
+    border-bottom-right-radius: var(--mud-default-borderradius);
+}
+
+[data-tabbing] .shelf-group li:has(.shelf-row:focus-visible) {
     outline: 2px solid var(--mud-palette-primary);
     outline-offset: -2px;
 }
@@ -958,6 +973,10 @@ html, body {
     border: 1px solid var(--mud-palette-primary);
 }
 
+.shelf-update-panel .mud-progress-linear {
+    margin: 12px 0 20px;
+}
+
 .shelf-markdown {
     color: var(--mud-palette-text-secondary);
     font-size: 0.9rem;
@@ -1110,7 +1129,7 @@ html, body {
 }
 
 .shelf-card:hover .shelf-picture,
-.shelf-card:focus-visible .shelf-picture {
+[data-tabbing] .shelf-card:focus-visible .shelf-picture {
     outline: 2px solid var(--mud-palette-primary);
 }
 
@@ -1762,7 +1781,7 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 }
 
 .shelf-covers button:hover img,
-.shelf-covers button:focus-visible img {
+[data-tabbing] .shelf-covers button:focus-visible img {
     outline: 2px solid var(--mud-palette-primary);
 }
 
@@ -1872,6 +1891,81 @@ button.shelf-youtube:focus-visible .mud-icon-root {
     margin: 10px 0 0;
     color: var(--mud-palette-text-secondary);
     font-size: 0.8rem;
+}
+
+.shelf-unused {
+    margin-top: 28px;
+}
+
+.shelf-unused .shelf-panel-header {
+    flex-wrap: wrap;
+    min-height: 32px;
+    margin-bottom: 0;
+}
+
+.shelf-unused .shelf-list {
+    margin: 8px 0 0;
+}
+
+.shelf-unused .shelf-check {
+    padding: 0 6px 0 8px;
+}
+
+.shelf-unused-toggle {
+    display: flex;
+    flex: 1 1 300px;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 4px 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.shelf-unused-toggle:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.shelf-unused-toggle[aria-expanded="true"] .shelf-item-arrow {
+    transform: rotate(180deg);
+}
+
+.shelf-unused-problem {
+    margin-top: 28px;
+}
+
+.shelf-dragging [data-file-drop] {
+    border-radius: var(--mud-default-borderradius);
+    outline: 2px dashed var(--mud-palette-lines-inputs);
+    outline-offset: 4px;
+}
+
+.shelf-dragging .shelf-drop-target {
+    border-radius: var(--mud-default-borderradius);
+    outline: 2px dashed var(--mud-palette-primary);
+    outline-offset: 4px;
+}
+
+.shelf-dragging main.shelf-drop-target {
+    outline-offset: -8px;
+}
+
+.shelf-dragging .shelf-drop-target::after {
+    position: fixed;
+    z-index: 5;
+    bottom: 32px;
+    left: 50%;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
+    content: attr(data-drop-text);
+    font-weight: 600;
+    transform: translateX(-50%);
+    pointer-events: none;
 }
 
 .shelf-row-content {
@@ -2412,4 +2506,48 @@ button.shelf-youtube:focus-visible .mud-icon-root {
 
 .shelf-delete-note.shelf-delete-permanent {
     --shelf-delete-color: var(--mud-palette-error);
+}
+
+.mud-dialog .shelf-delete-stop {
+    margin: 14px 0 0 -6px;
+}
+
+.shelf-import-known {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: var(--mud-default-borderradius);
+    background: var(--mud-palette-primary-hover);
+}
+
+.shelf-import-known .mud-icon-root {
+    flex-shrink: 0;
+    color: var(--mud-palette-primary);
+}
+
+.shelf-import-known > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.shelf-import-known p {
+    margin: 0;
+}
+
+.shelf-import-known p + p {
+    margin-top: 6px;
+}
+
+.shelf-import-problems {
+    margin-top: 16px;
+}
+
+.shelf-import-problems .shelf-delete-contents {
+    margin: 4px 0 0;
+    color: var(--mud-palette-text-secondary);
+}
+
+html:not([data-tabbing]) :focus-visible {
+    outline: none;
 }

@@ -1,0 +1,94 @@
+@implements IDisposable
+@inject FileDrops Drops
+@inject TransferQueue Transfers
+@inject ClipSorter Sorter
+@inject IDialogService Dialogs
+@inject ErrorNotifier Errors
+@inject ISnackbar Snackbar
+
+@if (ChildContent is null)
+{
+    <div hidden data-file-drop-page="@ActiveId" data-drop-label="@Label"></div>
+}
+else
+{
+    <div data-file-drop="@ActiveId" data-drop-label="@Label">@ChildContent</div>
+}
+
+@code {
+    public const string MessageKey = "sort";
+
+    private static readonly TimeSpan UndoTime = TimeSpan.FromSeconds(10);
+
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private bool _isAdding;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public Func<IReadOnlyList<Recording>, ImportPlan> Plan { get; set; } = null!;
+    [Parameter, EditorRequired] public Action<IReadOnlyList<Recording>, bool> Add { get; set; } = null!;
+    [Parameter] public EventCallback OnAdded { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? ActiveId => Disabled ? null : _id;
+
+    protected override void OnInitialized() => Drops.Dropped += OnDropped;
+
+    public void Dispose() => Drops.Dropped -= OnDropped;
+
+    private void OnDropped(string zoneId, IReadOnlyList<string> paths)
+    {
+        if (zoneId == _id)
+            _ = InvokeAsync(() => AddAsync(paths));
+    }
+
+    private async Task AddAsync(IReadOnlyList<string> paths)
+    {
+        if (_isAdding)
+            return;
+
+        _isAdding = true;
+        try
+        {
+            ImportPlan? plan = null;
+            if (!await Errors.TryAsync(() => Task.Run(() => plan = Plan(ClipImporter.FindVideos(paths)))) || plan is null)
+                return;
+
+            var videos = plan.Videos;
+            var parameters = new DialogParameters<ImportDialog> { { d => d.Plan, plan } };
+            var dialog = await Dialogs.ShowAsync<ImportDialog>(Label, parameters, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+            if (await dialog.Result is not { Canceled: false, Data: bool keepsOriginals })
+                return;
+
+            if (await Errors.TryAsync(() => Task.Run(() => Add(videos, keepsOriginals))))
+            {
+                Snackbar.RemoveByKey(MessageKey);
+                var batch = Sorter.LastSorted.First().Batch;
+                var isInBackground = videos.Any(v => Transfers.Contains(v.FullPath));
+                Snackbar.Add(isInBackground ? Format.Count(videos.Count, Texts.AddingFileOne, Texts.AddingFileMany) : Format.Count(videos.Count, Texts.AddedFileOne, Texts.AddedFileMany), Severity.Success, options =>
+                {
+                    options.Action = Texts.Undo;
+                    options.SnackbarTypeClass += " shelf-undo";
+                    options.VisibleStateDuration = (int)UndoTime.TotalMilliseconds;
+                    options.OnClick = _ => InvokeAsync(() => UndoAsync(batch));
+                }, MessageKey);
+            }
+
+            await OnAdded.InvokeAsync();
+        }
+        finally
+        {
+            _isAdding = false;
+        }
+    }
+
+    private async Task UndoAsync(Guid batch)
+    {
+        Snackbar.RemoveByKey(MessageKey);
+        IReadOnlyList<UndoneClip> clips = [];
+        if (await Errors.TryAsync(async () => clips = await Task.Run(() => Sorter.UndoAsync(batch))) && clips.Count > 0)
+            Snackbar.Add(Format.Undone(clips), Severity.Success, key: MessageKey);
+
+        await OnAdded.InvokeAsync();
+    }
+}

@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TransferQueue>();
         services.AddSingleton<AppUpdater>();
         services.AddSingleton<ClipSorter>();
+        services.AddSingleton<ClipImporter>();
         services.AddSingleton<RecordingRenamer>();
         services.AddSingleton<VideoDeleter>();
         services.AddSingleton<ProjectDeleter>();

@@ -57,11 +57,11 @@
     }
 
     <div class="shelf-sort-other">
-        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy || !CanSetAside" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
+        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy || !CanSetAside" OnClick="OnUnused" data-shortcut="@(ShowDelete ? "u" : "u delete")">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
         <span class="shelf-sort-target" title="@UnusedHint">@UnusedHint</span>
         @if (ShowDelete)
         {
-            <DeleteButton IsPermanent="DeletesPermanently" Size="Size.Medium" Text="@(Clips.Count > 1 ? Texts.DeleteClips.With(Clips.Count) : null)" Disabled="Busy" OnClick="OnDelete" />
+            <DeleteButton IsPermanent="DeletesPermanently" Size="Size.Medium" Text="@(Clips.Count > 1 ? Texts.DeleteClips.With(Clips.Count) : null)" Disabled="Busy" OnClick="OnDelete" Shortcut="delete" />
         }
     </div>
 </section>

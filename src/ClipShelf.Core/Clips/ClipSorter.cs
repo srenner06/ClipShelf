@@ -55,11 +55,12 @@ public sealed class ClipSorter
         });
     }
 
-    public void MoveToInbox(ClipShelfSettings settings, Recording recording)
-    {
-        var gameFolder = GetGameFolder(settings, recording);
-        MoveTo(settings, recording, Guid.NewGuid(), gameFolder, [Path.Combine(gameFolder, settings.InboxFolderName)]);
-    }
+    public void MoveToInbox(ClipShelfSettings settings, IReadOnlyList<Recording> recordings) =>
+        SortEach(recordings, (recording, batch) =>
+        {
+            var gameFolder = GameLibrary.GetFolder(settings, recording.Game);
+            MoveTo(settings, recording, batch, gameFolder, [recording.HasGame ? Path.Combine(gameFolder, settings.InboxFolderName) : gameFolder]);
+        });
 
     public void MoveToUnused(ClipShelfSettings settings, IReadOnlyList<Recording> recordings) =>
         SortEach(recordings, (recording, batch) =>
@@ -82,9 +83,26 @@ public sealed class ClipSorter
     public void Delete(IReadOnlyList<Recording> recordings, bool isPermanent) =>
         SortEach(recordings, (recording, batch) => Delete(recording, batch, isPermanent), Texts.ClipsDeleted);
 
-    public async Task<IReadOnlyList<UndoneClip>> UndoAsync()
+    public void Add(IReadOnlyList<Recording> videos, string targetFolder, bool keepsOriginals) =>
+        SortEach(videos, (video, batch) =>
+        {
+            var target = Path.Combine(targetFolder, video.FileName);
+            Queue(new SortedClip(batch, video.FullPath, target, Directory.Exists(targetFolder) ? [] : [targetFolder], IsCopy: keepsOriginals));
+        });
+
+    public Task<IReadOnlyList<UndoneClip>> UndoAsync() => UndoAsync(LastSorted);
+
+    public Task<IReadOnlyList<UndoneClip>> UndoAsync(Guid batch)
     {
-        var clips = LastSorted;
+        SortedClip[] clips;
+        lock (_lock)
+            clips = _history.Where(c => c.Batch == batch).ToArray();
+
+        return UndoAsync(clips);
+    }
+
+    private async Task<IReadOnlyList<UndoneClip>> UndoAsync(IReadOnlyList<SortedClip> clips)
+    {
         var undone = new List<UndoneClip>();
         var failures = new List<SortException>();
         foreach (var clip in clips.Reverse())
@@ -115,7 +133,7 @@ public sealed class ClipSorter
             _history[index] = clip with
             {
                 CurrentPath = newPath,
-                OriginalPath = Path.Combine(Path.GetDirectoryName(clip.OriginalPath)!, Path.GetFileName(newPath)),
+                OriginalPath = clip.IsCopy ? clip.OriginalPath : Path.Combine(Path.GetDirectoryName(clip.OriginalPath)!, Path.GetFileName(newPath)),
             };
         }
     }
@@ -182,7 +200,7 @@ public sealed class ClipSorter
             await transfer.Completion;
 
             if (transfer.State != TransferState.Completed)
-                return new UndoneClip(clip.OriginalPath, IsBack: true);
+                return new UndoneClip(clip.OriginalPath, IsBack: true, clip.IsCopy);
 
             TransferQueue.EnsureFolderIsThere(Path.GetDirectoryName(Path.GetDirectoryName(clip.CurrentPath))!);
         }
@@ -191,6 +209,12 @@ public sealed class ClipSorter
         {
             Forget(clip);
             throw new SortException(Texts.RestoreGone.With(clip.FileName));
+        }
+
+        if (clip.IsCopy)
+        {
+            RemoveCopy(clip);
+            return new UndoneClip(clip.OriginalPath, IsBack: true, IsCopy: true);
         }
 
         if (File.Exists(clip.OriginalPath))
@@ -233,6 +257,25 @@ public sealed class ClipSorter
         return new UndoneClip(clip.OriginalPath, IsBack: true);
     }
 
+    private void RemoveCopy(SortedClip clip)
+    {
+        var original = new FileInfo(clip.OriginalPath);
+        var copy = new FileInfo(clip.CurrentPath);
+        if (!original.Exists || original.Length != copy.Length)
+        {
+            Forget(clip);
+            throw new SortException(Texts.CopyKept.With(clip.FileName));
+        }
+
+        Run(clip.CurrentPath, () =>
+        {
+            copy.Delete();
+            return clip.CurrentPath;
+        }, Texts.ClipNotDeleted);
+        Forget(clip);
+        FolderActivity.DeleteIfEmpty(clip.CreatedFolders);
+    }
+
     private void Remember(SortedClip clip)
     {
         lock (_lock)
@@ -260,7 +303,16 @@ public sealed class ClipSorter
         var target = Path.Combine(folder, recording.FileName);
         _transfers.EnsureFree(target);
 
-        Queue(new SortedClip(batch, recording.FullPath, target, Directory.Exists(folder) ? [] : [folder]));
+        var gameFolder = GameLibrary.GetFolder(settings, recording.Game);
+        var createdFolders = new[] { gameFolder, folder }.Where(f => !Directory.Exists(f)).ToArray();
+        Run(recording.FullPath, () => Directory.CreateDirectory(gameFolder).FullName);
+        Queue(new SortedClip(batch, recording.FullPath, target, createdFolders, Moments: GetMomentMove(settings, recording, gameFolder)));
+    }
+
+    private static MomentMove? GetMomentMove(ClipShelfSettings settings, Recording recording, string gameFolder)
+    {
+        var momentsFolder = ClipOrigin.GetMomentsFolder(settings, recording.FullPath);
+        return string.Equals(momentsFolder, gameFolder, StringComparison.OrdinalIgnoreCase) ? null : new MomentMove(momentsFolder, gameFolder);
     }
 
     private void Queue(SortedClip clip)
@@ -276,7 +328,11 @@ public sealed class ClipSorter
 
             Forget(queued!);
             FolderActivity.DeleteIfEmpty(clip.CreatedFolders);
-        });
+        })
+        {
+            KeepsSource = clip.IsCopy,
+            NeedsOwnCopy = clip.IsCopy,
+        };
         queued = clip with { Transfer = transfer };
 
         Remember(queued);
@@ -307,8 +363,7 @@ public sealed class ClipSorter
         var target = Path.Combine(folders[folders.Count - 1], recording.FileName);
         _transfers.EnsureFree(target);
 
-        var momentsFolder = ClipOrigin.GetMomentsFolder(settings, recording.FullPath);
-        var moments = string.Equals(momentsFolder, gameFolder, StringComparison.OrdinalIgnoreCase) ? null : new MomentMove(momentsFolder, gameFolder);
+        var moments = GetMomentMove(settings, recording, gameFolder);
         var createdFolders = folders.Prepend(gameFolder).Where(f => !Directory.Exists(f)).ToArray();
         var clip = new SortedClip(batch, recording.FullPath, target, createdFolders, Moments: moments);
         var needsTransfer = _transfers.IsNeeded(recording.FullPath, target);

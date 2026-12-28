@@ -122,6 +122,6 @@ public sealed class ClipsWithoutGameTests : IDisposable
         await Task.WhenAll(_transfers.Active.Select(t => t.Completion));
 
         Assert.True(File.Exists(Path.Combine(_other.Path, "Sekiro", "a.mp4")));
-        Assert.Empty(Entries());
+        Assert.Equal(["Sekiro"], Entries());
     }
 }

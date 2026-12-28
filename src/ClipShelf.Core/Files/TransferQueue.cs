@@ -168,7 +168,8 @@ public sealed class TransferQueue
                 progress => ReportProgress(transfer, progress),
                 transfer.CancellationToken,
                 transfer.IdenticalPath,
-                transfer.KeepsSource);
+                transfer.KeepsSource,
+                transfer.NeedsOwnCopy);
             return TransferState.Completed;
         }
         catch (OperationCanceledException)

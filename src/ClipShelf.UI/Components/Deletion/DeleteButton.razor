@@ -1,9 +1,10 @@
-<MudButton Size="Size" Variant="Variant" Color="@(IsPermanent ? Color.Error : Color.Warning)" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="Disabled" OnClick="OnClick" Class="@Class" title="@(IsPermanent ? Texts.DeletePermanently : Texts.MoveToRecycleBin)" aria-label="@(Text ?? Texts.Delete)"><span>@(Text ?? Texts.Delete)</span></MudButton>
+<MudButton Size="Size" Variant="Variant" Color="@(IsPermanent ? Color.Error : Color.Warning)" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="Disabled" OnClick="OnClick" Class="@Class" title="@(IsPermanent ? Texts.DeletePermanently : Texts.MoveToRecycleBin)" aria-label="@(Text ?? Texts.Delete)" data-shortcut="@Shortcut"><span>@(Text ?? Texts.Delete)</span></MudButton>
 
 @code {
     [Parameter, EditorRequired] public bool IsPermanent { get; set; }
     [Parameter] public string? Text { get; set; }
     [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Shortcut { get; set; }
     [Parameter] public Size Size { get; set; } = Size.Small;
     [Parameter] public Variant Variant { get; set; } = Variant.Text;
     [Parameter] public bool Disabled { get; set; }

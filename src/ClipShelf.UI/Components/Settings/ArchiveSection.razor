@@ -14,6 +14,10 @@
     {
         <p class="shelf-settings-error" role="alert">@(Error ?? Texts.FolderNotWritable)</p>
     }
+    @if (ShowsUnusedSwitch && Value.ArchiveFolder is not null)
+    {
+        <MudSwitch T="bool" Value="Value.ShowsUnusedInArchive" ValueChanged="value => ValueChanged.InvokeAsync(Value with { ShowsUnusedInArchive = value })" Color="Color.Primary" Size="Size.Small" Class="mt-3">@Texts.ShowUnusedInArchive</MudSwitch>
+    }
 </section>
 
 @code {
@@ -21,6 +25,7 @@
 
     [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
     [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+    [Parameter] public bool ShowsUnusedSwitch { get; set; }
 
     private string? Error => SettingsValidator.GetArchiveFolderError(Value);
 

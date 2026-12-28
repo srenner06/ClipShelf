@@ -15,8 +15,29 @@
   <data name="Add" xml:space="preserve">
     <value>Hinzufügen</value>
   </data>
+  <data name="AddedFileMany" xml:space="preserve">
+    <value>{0} Videos wurden hinzugefügt</value>
+  </data>
+  <data name="AddedFileOne" xml:space="preserve">
+    <value>Das Video wurde hinzugefügt</value>
+  </data>
+  <data name="AddFinishedVideos" xml:space="preserve">
+    <value>Als fertiges Video hinzufügen</value>
+  </data>
   <data name="AddFolder" xml:space="preserve">
     <value>Ordner hinzufügen</value>
+  </data>
+  <data name="AddFootage" xml:space="preserve">
+    <value>Als Rohmaterial hinzufügen</value>
+  </data>
+  <data name="AddingFileMany" xml:space="preserve">
+    <value>{0} Videos werden im Hintergrund hinzugefügt</value>
+  </data>
+  <data name="AddingFileOne" xml:space="preserve">
+    <value>Das Video wird im Hintergrund hinzugefügt</value>
+  </data>
+  <data name="AddToInbox" xml:space="preserve">
+    <value>Zum Eingang hinzufügen</value>
   </data>
   <data name="AddToProject" xml:space="preserve">
     <value>Zum Projekt hinzufügen</value>
@@ -44,6 +65,9 @@
   </data>
   <data name="AlsoIn" xml:space="preserve">
     <value>Auch in {0}</value>
+  </data>
+  <data name="AndMore" xml:space="preserve">
+    <value>und {0} weitere</value>
   </data>
   <data name="AppearanceTitle" xml:space="preserve">
     <value>Darstellung und Sprache</value>
@@ -101,6 +125,9 @@
   </data>
   <data name="Archiving" xml:space="preserve">
     <value>Wird im Hintergrund archiviert</value>
+  </data>
+  <data name="AskBeforeRecyclingClips" xml:space="preserve">
+    <value>Im Eingang zuerst fragen</value>
   </data>
   <data name="Back" xml:space="preserve">
     <value>Zurück</value>
@@ -276,11 +303,23 @@
   <data name="Copied" xml:space="preserve">
     <value>Kopiert</value>
   </data>
+  <data name="CopiesRemoved" xml:space="preserve">
+    <value>Die Kopien von {0} wurden entfernt. Die Originale sind noch da.</value>
+  </data>
   <data name="CopyCommand" xml:space="preserve">
     <value>Befehl kopieren</value>
   </data>
   <data name="CopyDetails" xml:space="preserve">
     <value>Details kopieren</value>
+  </data>
+  <data name="CopyFiles" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="CopyOrMoveHint" xml:space="preserve">
+    <value>Beim Verschieben verlassen sie ihren jetzigen Ordner. Beim Kopieren bleiben die Originale dort und es werden weitere {0} Speicherplatz gebraucht.</value>
+  </data>
+  <data name="CopyRemoved" xml:space="preserve">
+    <value>Die Kopie von {0} wurde entfernt. Das Original ist noch da.</value>
   </data>
   <data name="CoverSearchName" xml:space="preserve">
     <value>Name des Spiels</value>
@@ -411,11 +450,17 @@
   <data name="DismissMessage" xml:space="preserve">
     <value>Meldung zu {0} ausblenden</value>
   </data>
+  <data name="DontAskAgain" xml:space="preserve">
+    <value>Nicht mehr fragen</value>
+  </data>
   <data name="DownloadedWaiting" xml:space="preserve">
     <value>Heruntergeladen. ClipShelf startet neu, sobald deine Dateien verschoben sind.</value>
   </data>
   <data name="Downloading" xml:space="preserve">
     <value>Wird heruntergeladen, {0} %. Danach startet ClipShelf neu.</value>
+  </data>
+  <data name="DropHint" xml:space="preserve">
+    <value>Du kannst Videos auch hierher ziehen.</value>
   </data>
   <data name="DropOnePicture" xml:space="preserve">
     <value>Zieh immer nur ein Bild hierher.</value>
@@ -609,6 +654,9 @@
   <data name="KeyCtrl" xml:space="preserve">
     <value>Strg</value>
   </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Entf</value>
+  </data>
   <data name="KeyShift" xml:space="preserve">
     <value>Umschalt</value>
   </data>
@@ -643,7 +691,7 @@
     <value>Archivierte verknüpfen</value>
   </data>
   <data name="LinkRecordingsHint" xml:space="preserve">
-    <value>Falls die Aufnahmen woanders liegen, kannst du sie hier verknüpfen.</value>
+    <value>Zieh die Aufnahmen hierher. Wenn sie bleiben sollen, wo sie sind, verknüpfe sie stattdessen.</value>
   </data>
   <data name="List" xml:space="preserve">
     <value>Liste</value>
@@ -672,11 +720,20 @@
   <data name="MovedToInbox" xml:space="preserve">
     <value>Zurück in den Eingang gelegt</value>
   </data>
+  <data name="MoveFiles" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="MoveOption" xml:space="preserve">
+    <value>Ins andere Projekt verschieben</value>
+  </data>
   <data name="MoveToInboxText" xml:space="preserve">
     <value>{0} gehört dann nicht mehr zu diesem Projekt. Falls du den Clip schon in deinem Schnittprogramm verwendest, geht dort die Verknüpfung verloren.</value>
   </data>
   <data name="MoveToInboxTitle" xml:space="preserve">
     <value>Zurück in den Eingang legen?</value>
+  </data>
+  <data name="MoveToOtherProjectHint" xml:space="preserve">
+    <value>{0} gehört dann nicht mehr zu diesem Projekt. {1} verliert die Verknüpfung, falls die Aufnahme dort schon verwendet wird.</value>
   </data>
   <data name="MoveToRecycleBin" xml:space="preserve">
     <value>In den Papierkorb</value>
@@ -780,6 +837,9 @@
   <data name="NoStorageText" xml:space="preserve">
     <value>Sobald es welche gibt, siehst du hier, wie viel Platz sie brauchen.</value>
   </data>
+  <data name="NotAdded" xml:space="preserve">
+    <value>Diese werden ausgelassen:</value>
+  </data>
   <data name="NotAVideoLink" xml:space="preserve">
     <value>Das ist kein Link zu einem YouTube-Video.</value>
   </data>
@@ -829,7 +889,7 @@
     <value>Nicht verwenden</value>
   </data>
   <data name="NoVideosHint" xml:space="preserve">
-    <value>Füge die Videos hinzu, die du machen willst, zum Beispiel „Ganzer Kampf“ und „Highlight“. Dateien, die du in den Projektordner exportierst, erscheinen hier von selbst.</value>
+    <value>Füge die Videos hinzu, die du machen willst, zum Beispiel „Ganzer Kampf“ und „Highlight“. Dateien, die du in den Projektordner exportierst, erscheinen hier von selbst. Fertige Videos kannst du auch hierher ziehen.</value>
   </data>
   <data name="NowAlsoIn" xml:space="preserve">
     <value>{0} ist jetzt auch in {1}.</value>
@@ -1038,6 +1098,9 @@
   <data name="RemoveClipFromProject" xml:space="preserve">
     <value>{0} aus dem Projekt entfernen</value>
   </data>
+  <data name="RemoveCopy" xml:space="preserve">
+    <value>Kopie von {0} entfernen</value>
+  </data>
   <data name="RemoveFolder" xml:space="preserve">
     <value>{0} entfernen</value>
   </data>
@@ -1128,6 +1191,9 @@
   <data name="SeekKeys" xml:space="preserve">
     <value>5 Sekunden zurück oder vor springen</value>
   </data>
+  <data name="SelectAllUnused" xml:space="preserve">
+    <value>Alle nicht verwendeten Clips auswählen</value>
+  </data>
   <data name="SelectClip" xml:space="preserve">
     <value>{0} auswählen</value>
   </data>
@@ -1194,6 +1260,9 @@
   <data name="SharedSize" xml:space="preserve">
     <value>{0} mit anderen Projekten geteilt</value>
   </data>
+  <data name="ShareOption" xml:space="preserve">
+    <value>In beiden Projekten verwenden</value>
+  </data>
   <data name="ShortcutsEverywhere" xml:space="preserve">
     <value>Auf jeder Seite</value>
   </data>
@@ -1217,6 +1286,9 @@
   </data>
   <data name="ShowShortcuts" xml:space="preserve">
     <value>Diese Liste anzeigen</value>
+  </data>
+  <data name="ShowUnusedInArchive" xml:space="preserve">
+    <value>Nicht verwendete Clips im Archiv auf den Spielseiten anzeigen</value>
   </data>
   <data name="SomeNotFound" xml:space="preserve">
     <value>Einige Aufnahmen wurden nicht gefunden. Prüfe, ob ihr Laufwerk verbunden ist oder ob sie verschoben oder umbenannt wurden.</value>
@@ -1432,7 +1504,7 @@
     <value>{0} auf YouTube hochladen</value>
   </data>
   <data name="UseClipInOtherProject" xml:space="preserve">
-    <value>{0} in einem anderen Projekt verwenden</value>
+    <value>{0} in einem anderen Projekt verwenden oder dorthin verschieben</value>
   </data>
   <data name="UseCoverOf" xml:space="preserve">
     <value>Cover von {0} verwenden</value>
@@ -1444,7 +1516,7 @@
     <value>Bild als Cover verwenden</value>
   </data>
   <data name="UseInOtherProject" xml:space="preserve">
-    <value>In einem anderen Projekt verwenden</value>
+    <value>In einem anderen Projekt verwenden oder dorthin verschieben</value>
   </data>
   <data name="UseInOtherProjectHint" xml:space="preserve">
     <value>{0} ist dann in beiden Projekten, wird aber nur einmal gespeichert.</value>
@@ -1490,6 +1562,9 @@
   </data>
   <data name="WelcomeSubtitle" xml:space="preserve">
     <value>Du kannst das alles später in den Einstellungen ändern.</value>
+  </data>
+  <data name="WereDeleted" xml:space="preserve">
+    <value>{0} wurden gelöscht</value>
   </data>
   <data name="WhatsNew" xml:space="preserve">
     <value>Was ist neu</value>

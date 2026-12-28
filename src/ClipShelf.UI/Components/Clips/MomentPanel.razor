@@ -101,6 +101,7 @@
         Snackbar.Add(Texts.MomentRemoved, Severity.Normal, options =>
         {
             options.Action = Texts.Undo;
+            options.SnackbarTypeClass += " shelf-undo";
             options.OnClick = _ => InvokeAsync(async () =>
             {
                 await ChangeAsync(() => MomentStore.Add(GameFolder, ClipName, moment));

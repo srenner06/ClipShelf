@@ -1,6 +1,10 @@
 <MudDialog ContentClass="shelf-share">
     <DialogContent>
-        <p class="shelf-dialog-hint">@Texts.UseInOtherProjectHint.With(FileName)</p>
+        <MudRadioGroup T="bool" @bind-Value="_isMove" Class="shelf-share-options">
+            <MudRadio T="bool" Value="false" Color="Color.Primary">@Texts.ShareOption</MudRadio>
+            <MudRadio T="bool" Value="true" Color="Color.Primary">@Texts.MoveOption</MudRadio>
+        </MudRadioGroup>
+        <p class="shelf-dialog-hint">@(_isMove ? Texts.MoveToOtherProjectHint.With(FileName, EditorName) : Texts.UseInOtherProjectHint.With(FileName))</p>
         <form id="share-form" @onsubmit="Submit">
             <SuggestionField @bind-Value="_name" Choices="Projects" Label="@Texts.ProjectName" ListLabel="@Texts.ExistingProjects" Shortcut="p" Error="@(_name.Length > 0 ? Error : null)" />
         </form>
@@ -31,9 +35,11 @@
     private const int RecentCount = 3;
 
     private string _name = "";
+    private bool _isMove;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter, EditorRequired] public string FileName { get; set; } = "";
+    [Parameter, EditorRequired] public string EditorName { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<Choice> Projects { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<string> UnavailableNames { get; set; } = [];
 
@@ -48,5 +54,5 @@
             Close(ExistingProject?.Name ?? _name.Trim());
     }
 
-    private void Close(string projectName) => Dialog.Close(DialogResult.Ok(projectName));
+    private void Close(string projectName) => Dialog.Close(DialogResult.Ok(new ProjectChoice(projectName, _isMove)));
 }

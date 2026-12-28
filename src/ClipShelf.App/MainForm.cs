@@ -55,6 +55,7 @@ internal sealed class MainForm : Form
         _webView.BlazorWebViewInitialized += (_, e) =>
         {
             services.GetRequiredService<WebViewMediaSource>().Attach(e.WebView.CoreWebView2);
+            services.GetRequiredService<WebViewFileDrops>().Attach(e.WebView.CoreWebView2);
             e.WebView.CoreWebView2.Settings.IsZoomControlEnabled = false;
             e.WebView.CoreWebView2.Settings.IsPinchZoomEnabled = false;
             ShowTheme();

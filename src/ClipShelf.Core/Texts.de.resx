@@ -15,6 +15,9 @@
   <data name="AlreadyExists" xml:space="preserve">
     <value>{0} gibt es schon.</value>
   </data>
+  <data name="AlreadyInClipShelf" xml:space="preserve">
+    <value>{0} liegt schon in einem deiner ClipShelf-Ordner.</value>
+  </data>
   <data name="AlreadyInProject" xml:space="preserve">
     <value>Dieses Projekt hat schon eine Aufnahme namens {0}.</value>
   </data>
@@ -24,8 +27,14 @@
   <data name="AlreadyThere" xml:space="preserve">
     <value>{0} gibt es dort schon. Es wurde nichts verschoben.</value>
   </data>
+  <data name="ArchivedNotMoved" xml:space="preserve">
+    <value>{0} ist archiviertes Rohmaterial eines Projekts. Hol die Aufnahme dort zurück oder kopiere sie stattdessen.</value>
+  </data>
   <data name="ArchiveInLibrary" xml:space="preserve">
     <value>Der Archivordner liegt in deinem Hauptordner. Wähle in den Einstellungen einen anderen.</value>
+  </data>
+  <data name="ArchiveUseUnknown" xml:space="preserve">
+    <value>Die Angaben zu {0} ({1}) sind nicht lesbar. ClipShelf weiß deshalb nicht, welche archivierten Aufnahmen noch verwendet werden.</value>
   </data>
   <data name="ChangeBlocked" xml:space="preserve">
     <value>Windows hat diese Änderung nicht erlaubt. Falls der Ransomware-Schutz an ist, braucht ClipShelf deine Erlaubnis, um hier Dateien zu ändern.</value>
@@ -57,6 +66,9 @@
   <data name="CopyDamaged" xml:space="preserve">
     <value>Die Kopie wurde unterwegs beschädigt.</value>
   </data>
+  <data name="CopyKept" xml:space="preserve">
+    <value>Das Original von {0} fehlt oder wurde geändert, deshalb bleibt die Kopie.</value>
+  </data>
   <data name="DaVinciClipsMissing" xml:space="preserve">
     <value>Zieh die fehlenden Clips aus dem Projektordner hinein.</value>
   </data>
@@ -87,6 +99,12 @@
   <data name="DriveNotReached" xml:space="preserve">
     <value>{0} ist nicht erreichbar. Prüfe, ob das Laufwerk verbunden ist.</value>
   </data>
+  <data name="DroppedSameName" xml:space="preserve">
+    <value>Mehrere dieser Dateien heißen {0}. Benenne sie zuerst um.</value>
+  </data>
+  <data name="ExistsInInbox" xml:space="preserve">
+    <value>Im Eingang gibt es schon einen Clip namens {0}.</value>
+  </data>
   <data name="ExistsInProject" xml:space="preserve">
     <value>{0} gibt es in diesem Projekt schon.</value>
   </data>
@@ -108,6 +126,9 @@
   <data name="FileNotRead" xml:space="preserve">
     <value>{0} konnte nicht gelesen werden: {1}</value>
   </data>
+  <data name="FilesNotAdded" xml:space="preserve">
+    <value>Die Dateien konnten nicht hinzugefügt werden</value>
+  </data>
   <data name="FolderNameUsed" xml:space="preserve">
     <value>Dieser Ordner wird schon für neue Aufnahmen oder Projekte verwendet. Wähle einen anderen Namen.</value>
   </data>
@@ -125,6 +146,21 @@
   </data>
   <data name="ItemGone" xml:space="preserve">
     <value>{0} ist nicht mehr da. Vielleicht wurde der Ordner verschoben oder umbenannt.</value>
+  </data>
+  <data name="KnownAs" xml:space="preserve">
+    <value>Dort heißt es {0}.</value>
+  </data>
+  <data name="KnownInArchive" xml:space="preserve">
+    <value>{0} ist schon in deinem Archiv.</value>
+  </data>
+  <data name="KnownInFolder" xml:space="preserve">
+    <value>{0} ist schon in {1}.</value>
+  </data>
+  <data name="KnownInInbox" xml:space="preserve">
+    <value>{0} ist schon im Eingang.</value>
+  </data>
+  <data name="KnownInProject" xml:space="preserve">
+    <value>{0} ist schon im Projekt {1} ({2}).</value>
   </data>
   <data name="LinkNotSupported" xml:space="preserve">
     <value>Auf diesem Laufwerk lässt sich eine Aufnahme nicht in zwei Projekten verwenden. Dafür muss es mit NTFS formatiert sein.</value>
@@ -165,8 +201,14 @@
   <data name="NotAYouTubeLink" xml:space="preserve">
     <value>Das ist kein YouTube-Link.</value>
   </data>
+  <data name="NothingAddable" xml:space="preserve">
+    <value>Keines dieser Videos kann hinzugefügt werden. {0}</value>
+  </data>
   <data name="NotUsedElsewhere" xml:space="preserve">
     <value>{0} wird in keinem anderen Projekt mehr verwendet. Es wurde nichts entfernt.</value>
+  </data>
+  <data name="NoVideosDropped" xml:space="preserve">
+    <value>Darin sind keine Videos.</value>
   </data>
   <data name="OriginalNotRemoved" xml:space="preserve">
     <value>Das Original konnte nicht entfernt werden.</value>
@@ -239,6 +281,9 @@
   </data>
   <data name="TransferFailed" xml:space="preserve">
     <value>{0} konnte nicht verschoben werden: {1}</value>
+  </data>
+  <data name="UnusedNotReached" xml:space="preserve">
+    <value>Das Archiv {0} ist nicht erreichbar. Nicht verwendete Clips von dort werden deshalb nicht angezeigt.</value>
   </data>
   <data name="UpdateCheckFailed" xml:space="preserve">
     <value>ClipShelf konnte nicht nach Updates suchen: {0}</value>

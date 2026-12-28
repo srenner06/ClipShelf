@@ -1,3 +1,4 @@
+using ClipShelf.Core.Clips;
 using System.Globalization;
 using ClipShelf.Core;
 using ClipShelf.Core.Files;
@@ -8,6 +9,15 @@ namespace ClipShelf.UI;
 
 internal static class Format
 {
+    public static string Undone(IReadOnlyList<UndoneClip> clips)
+    {
+        var names = clips.Count == 1 ? clips.Single().FileName : Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+        if (clips.All(c => c.IsCopy))
+            return (clips.Count == 1 ? Texts.CopyRemoved : Texts.CopiesRemoved).With(names);
+
+        return (clips.All(c => c.IsBack) ? Texts.PutBackDone : Texts.PuttingBack).With(names);
+    }
+
     public static string FileSize(long bytes) => bytes switch
     {
         >= 1L << 40 => string.Create(CultureInfo.CurrentCulture, $"{bytes / (double)(1L << 40):0.0} TB"),

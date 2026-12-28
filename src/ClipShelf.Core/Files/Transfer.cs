@@ -24,6 +24,8 @@ public sealed class Transfer
 
     public bool KeepsSource { get; init; }
 
+    public bool NeedsOwnCopy { get; init; }
+
     public string FileName => Path.GetFileName(SourcePath);
 
     public TransferState State { get; internal set; }

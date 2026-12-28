@@ -18,7 +18,7 @@
             {
                 <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">@Texts.ShowInExplorer</MudButton>
             }
-            <DeleteButton IsPermanent="DeletesPermanently" Disabled="Disabled" OnClick="() => DeleteAsync(file)" />
+            <DeleteButton IsPermanent="DeletesPermanently" Disabled="Disabled" OnClick="() => DeleteAsync(file)" Shortcut="delete" />
         }
         else
         {

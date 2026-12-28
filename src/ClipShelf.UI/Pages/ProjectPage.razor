@@ -1,6 +1,7 @@
 @page "/project"
 @inject SettingsStore SettingsStore
 @inject ClipSorter Sorter
+@inject ClipImporter Importer
 @inject RecordingRenamer Renamer
 @inject FootageArchive Archive
 @inject SharedFootage Shared
@@ -64,107 +65,111 @@ else if (_project is not null)
 
     <div class="shelf-project">
         <div class="shelf-project-main">
-            <section class="shelf-panel">
-                <header class="shelf-panel-header">
-                    <h2>@Texts.Videos</h2>
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Add" Disabled="IsLocked" OnClick="AddVideoAsync">@Texts.AddVideo</MudButton>
-                </header>
-                @if (_project.Videos.Count == 0)
-                {
-                    <p class="shelf-hint">@Texts.NoVideosHint</p>
-                }
-                <ul class="shelf-list shelf-videos">
-                    @foreach (var video in _project.Videos)
+            <FileDropZone Label="@Texts.AddFinishedVideos" Plan="videos => Importer.PlanExports(_settings, _project, videos)" Add="(videos, keepsOriginals) => Importer.AddExports(_settings, _project, videos, keepsOriginals)" OnAdded="LoadAsync" Disabled="IsLocked">
+                <section class="shelf-panel">
+                    <header class="shelf-panel-header">
+                        <h2>@Texts.Videos</h2>
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Add" Disabled="IsLocked" OnClick="AddVideoAsync">@Texts.AddVideo</MudButton>
+                    </header>
+                    @if (_project.Videos.Count == 0)
                     {
-                        <li @key="video.Name">
-                            <button type="button" class="shelf-item" aria-expanded="@(_openVideos.Contains(video.Name) ? "true" : "false")" @onclick="() => Toggle(_openVideos, video.Name)">
-                                <Picture Name="@video.Name" Image="video.Thumbnail" Class="shelf-picture-small" />
-                                <span class="shelf-file" title="@video.Name">@video.Name</span>
-                                @if (video.IsExporting)
+                        <p class="shelf-hint">@Texts.NoVideosHint</p>
+                    }
+                    <ul class="shelf-list shelf-videos">
+                        @foreach (var video in _project.Videos)
+                        {
+                            <li @key="video.Name">
+                                <button type="button" class="shelf-item" aria-expanded="@(_openVideos.Contains(video.Name) ? "true" : "false")" @onclick="() => Toggle(_openVideos, video.Name)">
+                                    <Picture Name="@video.Name" Image="video.Thumbnail" Class="shelf-picture-small" />
+                                    <span class="shelf-file" title="@video.Name">@video.Name</span>
+                                    @if (video.IsExporting)
+                                    {
+                                        <span class="shelf-size">@Texts.Exporting</span>
+                                    }
+                                    else
+                                    {
+                                        <StatusLabel Video="video.Status" />
+                                    }
+                                    <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
+                                </button>
+                                @if (video.YouTubeUri is { } link)
                                 {
-                                    <span class="shelf-size">@Texts.Exporting</span>
+                                    <MudIconButton Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" Class="shelf-youtube" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" title="@Texts.OpenOnYouTube" aria-label="@(Texts.OpenVideoOnYouTube.With(video.Name))" />
+                                }
+                                else if (_project.IsOnYouTube)
+                                {
+                                    <span class="shelf-no-youtube"></span>
+                                }
+                                @if (_openVideos.Contains(video.Name))
+                                {
+                                    <RowContent>
+                                        <VideoDetails Project="_project" Video="video" OnUseAsCover="SetCoverAsync" DeletesPermanently="_settings.DeletesPermanently" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
+                                    </RowContent>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+            </FileDropZone>
+
+            <FileDropZone Label="@Texts.AddFootage" Plan="videos => Importer.PlanFootage(_settings, _project, videos)" Add="(videos, keepsOriginals) => Importer.AddFootage(_settings, _project, videos, keepsOriginals)" OnAdded="LoadAsync" Disabled="IsLocked">
+                <section class="shelf-panel">
+                    <header class="shelf-panel-header">
+                        <h2>@Texts.Footage</h2>
+                        @if (_project.Footage.Count > 0)
+                        {
+                            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Archive" Disabled="IsLocked || Archive.IsBusy(_project)" OnClick="ArchiveAsync">@Texts.ArchiveAction</MudButton>
+                        }
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLink" Disabled="IsLocked" OnClick="LinkAsync">@Texts.LinkArchived</MudButton>
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inbox" Href="@LibraryLinks.Inbox(_project.Game)">@Texts.GoToInbox</MudButton>
+                    </header>
+                    @if (_project.Footage.Count + _project.ArchivedFootage.Count == 0)
+                    {
+                        <p class="shelf-hint">@Texts.NoClips @(_game?.UnsortedClips > 0 ? Texts.GameHasClips.With(_project.Game, Format.Count(_game.UnsortedClips, Texts.UnsortedClipCountOne, Texts.UnsortedClipCountMany)) : Texts.GameHasNoClips.With(_project.Game)) @Texts.LinkRecordingsHint</p>
+                    }
+                    <ul class="shelf-list">
+                        @foreach (var clip in _project.Footage)
+                        {
+                            var isMoving = Transfers.Contains(clip.FullPath);
+                            var otherProjects = _otherProjects.GetValueOrDefault(clip.FullPath);
+                            <li @key="clip.FullPath">
+                                <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
+                                    <MudIcon Icon="@Icons.Material.Rounded.Movie" />
+                                    <span class="shelf-item-text">
+                                        <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
+                                        @if (otherProjects is not null)
+                                        {
+                                            <span class="shelf-file shelf-subtitle">@Texts.AlsoIn.With(string.Join(", ", otherProjects))</span>
+                                        }
+                                    </span>
+                                    <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
+                                    <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
+                                </button>
+                                <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RenameClipAsync(clip, otherProjects)" title="@Texts.Rename" aria-label="@(Texts.RenameClip.With(clip.FileName))" />
+                                <MudIconButton Icon="@Icons.Material.Rounded.PlaylistAdd" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => ShareAsync(clip)" title="@Texts.UseInOtherProject" aria-label="@(Texts.UseClipInOtherProject.With(clip.FileName))" />
+                                @if (otherProjects is null)
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="@Texts.BackToInbox" aria-label="@(Texts.MoveClipToInbox.With(clip.FileName))" />
                                 }
                                 else
                                 {
-                                    <StatusLabel Video="video.Status" />
+                                    <MudIconButton Icon="@Icons.Material.Rounded.PlaylistRemove" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RemoveSharedAsync(clip, otherProjects)" title="@Texts.RemoveFromProject" aria-label="@(Texts.RemoveClipFromProject.With(clip.FileName))" />
                                 }
-                                <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
-                            </button>
-                            @if (video.YouTubeUri is { } link)
-                            {
-                                <MudIconButton Icon="@Icons.Custom.Brands.YouTube" Size="Size.Small" Class="shelf-youtube" OnClick="() => Errors.Try(() => Desktop.OpenLink(link))" title="@Texts.OpenOnYouTube" aria-label="@(Texts.OpenVideoOnYouTube.With(video.Name))" />
-                            }
-                            else if (_project.IsOnYouTube)
-                            {
-                                <span class="shelf-no-youtube"></span>
-                            }
-                            @if (_openVideos.Contains(video.Name))
-                            {
-                                <RowContent>
-                                    <VideoDetails Project="_project" Video="video" OnUseAsCover="SetCoverAsync" DeletesPermanently="_settings.DeletesPermanently" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
-                                </RowContent>
-                            }
-                        </li>
-                    }
-                </ul>
-            </section>
-
-            <section class="shelf-panel">
-                <header class="shelf-panel-header">
-                    <h2>@Texts.Footage</h2>
-                    @if (_project.Footage.Count > 0)
-                    {
-                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Archive" Disabled="IsLocked || Archive.IsBusy(_project)" OnClick="ArchiveAsync">@Texts.ArchiveAction</MudButton>
-                    }
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.AddLink" Disabled="IsLocked" OnClick="LinkAsync">@Texts.LinkArchived</MudButton>
-                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Inbox" Href="@LibraryLinks.Inbox(_project.Game)">@Texts.GoToInbox</MudButton>
-                </header>
-                @if (_project.Footage.Count + _project.ArchivedFootage.Count == 0)
-                {
-                    <p class="shelf-hint">@Texts.NoClips @(_game?.UnsortedClips > 0 ? Texts.GameHasClips.With(_project.Game, Format.Count(_game.UnsortedClips, Texts.UnsortedClipCountOne, Texts.UnsortedClipCountMany)) : Texts.GameHasNoClips.With(_project.Game)) @Texts.LinkRecordingsHint</p>
-                }
-                <ul class="shelf-list">
-                    @foreach (var clip in _project.Footage)
-                    {
-                        var isMoving = Transfers.Contains(clip.FullPath);
-                        var otherProjects = _otherProjects.GetValueOrDefault(clip.FullPath);
-                        <li @key="clip.FullPath">
-                            <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(_openClips.Contains(clip.FullPath) ? "true" : "false")" @onclick="() => Toggle(_openClips, clip.FullPath)">
-                                <MudIcon Icon="@Icons.Material.Rounded.Movie" />
-                                <span class="shelf-item-text">
-                                    <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
-                                    @if (otherProjects is not null)
-                                    {
-                                        <span class="shelf-file shelf-subtitle">@Texts.AlsoIn.With(string.Join(", ", otherProjects))</span>
-                                    }
-                                </span>
-                                <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
-                                <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
-                            </button>
-                            <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RenameClipAsync(clip, otherProjects)" title="@Texts.Rename" aria-label="@(Texts.RenameClip.With(clip.FileName))" />
-                            <MudIconButton Icon="@Icons.Material.Rounded.PlaylistAdd" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => ShareAsync(clip)" title="@Texts.UseInOtherProject" aria-label="@(Texts.UseClipInOtherProject.With(clip.FileName))" />
-                            @if (otherProjects is null)
-                            {
-                                <MudIconButton Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" Disabled="isMoving" OnClick="() => MoveToInboxAsync(clip)" title="@Texts.BackToInbox" aria-label="@(Texts.MoveClipToInbox.With(clip.FileName))" />
-                            }
-                            else
-                            {
-                                <MudIconButton Icon="@Icons.Material.Rounded.PlaylistRemove" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RemoveSharedAsync(clip, otherProjects)" title="@Texts.RemoveFromProject" aria-label="@(Texts.RemoveClipFromProject.With(clip.FileName))" />
-                            }
-                            @if (_openClips.Contains(clip.FullPath))
-                            {
-                                <RowContent>
-                                    @if (!_isReleasingFiles)
-                                    {
-                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnUseAsCover="SetCoverAsync" OnDelete="@(otherProjects is null ? EventCallback.Factory.Create(this, () => DeleteClipAsync(clip)) : default)" DeletesPermanently="_settings.DeletesPermanently" IsChangeDisabled="isMoving || IsLocked" />
-                                    }
-                                </RowContent>
-                            }
-                        </li>
-                    }
-                </ul>
-                <ArchivedFootage Project="_project" Settings="_settings" Disabled="IsLocked" OnChanged="LoadAsync" />
-            </section>
+                                @if (_openClips.Contains(clip.FullPath))
+                                {
+                                    <RowContent>
+                                        @if (!_isReleasingFiles)
+                                        {
+                                            <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnUseAsCover="SetCoverAsync" OnDelete="@(otherProjects is null ? EventCallback.Factory.Create(this, () => DeleteClipAsync(clip)) : default)" DeletesPermanently="_settings.DeletesPermanently" IsChangeDisabled="isMoving || IsLocked" />
+                                        }
+                                    </RowContent>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <ArchivedFootage Project="_project" Settings="_settings" Disabled="IsLocked" OnChanged="LoadAsync" />
+                </section>
+            </FileDropZone>
         </div>
 
         <aside class="shelf-project-side">
@@ -279,7 +284,7 @@ else if (_project is not null)
             return;
 
         await ReleaseFilesAsync();
-        if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, clip)))
+        if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, [clip])))
             Snackbar.Add(Texts.MovedToInbox, Severity.Success);
     }
 
@@ -391,15 +396,24 @@ else if (_project is not null)
         var parameters = new DialogParameters<ShareDialog>
         {
             { d => d.FileName, clip.FileName },
+            { d => d.EditorName, _editor?.Name ?? Texts.YourEditor },
             { d => d.Projects, projects.Where(p => !usedNames.Contains(p.Name, StringComparer.OrdinalIgnoreCase)).ToArray() },
             { d => d.UnavailableNames, usedNames },
         };
         var dialog = await Dialogs.ShowAsync<ShareDialog>(Texts.UseInOtherProject, parameters, new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
-        if (await dialog.Result is not { Canceled: false, Data: string name })
+        if (await dialog.Result is not { Canceled: false, Data: ProjectChoice project })
             return;
 
-        if (await ChangeAsync(() => Shared.Share(_settings, clip, name)))
-            Snackbar.Add(Texts.NowAlsoIn.With(clip.FileName, name), Severity.Success);
+        if (project.IsMove)
+        {
+            await ReleaseFilesAsync();
+            if (await ChangeAsync(() => Sorter.MoveToProject(_settings, [clip], project.Name)))
+                Snackbar.Add(Texts.ClipMovedTo.With(1, project.Name), Severity.Success);
+        }
+        else if (await ChangeAsync(() => Shared.Share(_settings, clip, project.Name)))
+        {
+            Snackbar.Add(Texts.NowAlsoIn.With(clip.FileName, project.Name), Severity.Success);
+        }
     }
 
     private async Task RemoveSharedAsync(Recording clip, IReadOnlyList<string> otherProjects)

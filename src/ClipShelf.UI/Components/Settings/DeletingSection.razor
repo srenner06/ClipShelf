@@ -7,6 +7,7 @@
         {
             <div class="shelf-option">
                 <p>@Texts.DeleteToRecycleBinText</p>
+                <MudSwitch T="bool" Value="Value.AsksBeforeRecyclingClips" ValueChanged="value => ValueChanged.InvokeAsync(Value with { AsksBeforeRecyclingClips = value })" Color="Color.Primary" Size="Size.Small">@Texts.AskBeforeRecyclingClips</MudSwitch>
             </div>
         }
         <MudRadio T="bool" Value="true" Color="Color.Primary">@Texts.DeletePermanently</MudRadio>

@@ -1,0 +1,183 @@
+@implements IDisposable
+@inject ClipSorter Sorter
+@inject TransferQueue Transfers
+@inject IMediaSource MediaSource
+@inject NavigationManager Navigation
+@inject DeletionPrompt Prompt
+@inject ErrorNotifier Errors
+@inject ISnackbar Snackbar
+
+@if (_problem is not null)
+{
+    <p class="shelf-hint shelf-unused-problem" role="status">@_problem</p>
+}
+@if (_clips.Count > 0)
+{
+    <section class="shelf-panel shelf-unused">
+        <header class="shelf-panel-header">
+            @if (_isOpen)
+            {
+                <label class="shelf-check"><input type="checkbox" checked="@(_marked.Count == _clips.Count)" disabled="@_busy" @onclick="MarkAll" aria-label="@Texts.SelectAllUnused" /></label>
+            }
+            <button type="button" class="shelf-unused-toggle" aria-expanded="@(_isOpen ? "true" : "false")" @onclick="() => _isOpen = !_isOpen">
+                <h2>@Texts.UnusedClipsTitle <span>@Format.Count(_clips.Count, Texts.ClipCountOne, Texts.ClipCountMany), @Format.FileSize(_clips.Sum(c => c.SizeInBytes))</span></h2>
+                <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
+            </button>
+            @if (_isOpen)
+            {
+                <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.Undo" Disabled="_busy || _marked.Count == 0" OnClick="() => MoveToInboxAsync(GetMarked())">@Texts.BackToInbox</MudButton>
+                <DeleteButton IsPermanent="Settings.DeletesPermanently" Disabled="_busy || _marked.Count == 0" OnClick="() => DeleteAsync(GetMarked())" Shortcut="delete" />
+            }
+        </header>
+        @if (_isOpen)
+        {
+            <ul class="shelf-list">
+                @foreach (var clip in _clips)
+                {
+                    var isMoving = Transfers.Contains(clip.FullPath);
+                    var isPlaying = clip.FullPath == _openPath;
+                    <li @key="clip.FullPath">
+                        <label class="shelf-check"><input type="checkbox" checked="@_marked.Contains(clip.FullPath)" disabled="@(_busy || isMoving)" @onclick="() => Mark(clip)" aria-label="@(Texts.SelectClip.With(clip.FileName))" /></label>
+                        <button type="button" class="shelf-item" disabled="@isMoving" aria-expanded="@(isPlaying ? "true" : "false")" @onclick="() => _openPath = isPlaying ? null : clip.FullPath">
+                            <span class="shelf-item-text">
+                                <span class="shelf-file" title="@clip.FullPath">@clip.FileName</span>
+                                <span class="shelf-file shelf-subtitle">@Path.GetDirectoryName(clip.FullPath)</span>
+                            </span>
+                            <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
+                            <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
+                        </button>
+                        @if (isPlaying && !_busy)
+                        {
+                            <RowContent>
+                                <ClipPlayer Recording="clip" GameFolder="@Game.Folder" OnClose="() => _openPath = null" OnDelete="() => DeleteAsync([clip])" DeletesPermanently="Settings.DeletesPermanently" />
+                            </RowContent>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    private static readonly TimeSpan PlayerCloseDelay = TimeSpan.FromMilliseconds(300);
+
+    private readonly HashSet<string> _marked = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<Recording> _clips = [];
+    private Game? _checkedGame;
+    private string? _problem;
+    private string? _openPath;
+    private bool _isOpen;
+    private bool _busy;
+
+    [Parameter, EditorRequired] public Game Game { get; set; } = null!;
+    [Parameter, EditorRequired] public ClipShelfSettings Settings { get; set; } = null!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override void OnInitialized() => Transfers.Finished += OnTransferFinished;
+
+    public void Dispose() => Transfers.Finished -= OnTransferFinished;
+
+    protected override Task OnParametersSetAsync() => ReferenceEquals(_checkedGame, Game) ? Task.CompletedTask : LoadAsync();
+
+    private void OnTransferFinished(Transfer transfer) => _ = InvokeAsync(OnChanged.InvokeAsync);
+
+    private async Task LoadAsync()
+    {
+        var game = Game;
+        _checkedGame = game;
+        var (clips, problem) = await Task.Run(() => Find(game.Name));
+        if (!ReferenceEquals(_checkedGame, game))
+            return;
+
+        _clips = clips;
+        _problem = problem;
+        _marked.IntersectWith(clips.Select(c => c.FullPath));
+        if (Settings.ArchiveFolder is { } archiveFolder
+            && clips.Any(c => SettingsValidator.IsSameOrInside(c.FullPath, archiveFolder))
+            && MediaSource.TryAddFolders([archiveFolder]))
+        {
+            Navigation.Refresh(forceReload: true);
+        }
+    }
+
+    private (IReadOnlyList<Recording> Clips, string? Problem) Find(string game)
+    {
+        IReadOnlyList<Recording> clips = [];
+        try
+        {
+            clips = UnusedClipFinder.FindInGameFolder(Settings, game);
+            return (clips.Concat(UnusedClipFinder.FindInArchive(Settings, game)).OrderByDescending(c => c.RecordedAt).ToArray(), null);
+        }
+        catch (SortException ex)
+        {
+            return (clips, ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (clips, Format.FolderError(ex));
+        }
+    }
+
+    private IReadOnlyList<Recording> GetMarked() => _clips.Where(c => _marked.Contains(c.FullPath)).ToArray();
+
+    private void Mark(Recording clip)
+    {
+        if (!_marked.Remove(clip.FullPath))
+            _marked.Add(clip.FullPath);
+    }
+
+    private void MarkAll()
+    {
+        if (_marked.Count == _clips.Count)
+            _marked.Clear();
+        else
+            _marked.UnionWith(_clips.Select(c => c.FullPath));
+    }
+
+    private Task MoveToInboxAsync(IReadOnlyList<Recording> clips) => ChangeAsync(async () =>
+    {
+        if (!await Errors.TryAsync(() => Task.Run(() => Sorter.MoveToInbox(Settings, clips))))
+            return;
+
+        var isInBackground = clips.Any(c => Transfers.Contains(c.FullPath));
+        Snackbar.Add(isInBackground ? Texts.BringingBackInBackground : Texts.MovedToInbox, Severity.Success);
+    });
+
+    private async Task DeleteAsync(IReadOnlyList<Recording> clips)
+    {
+        var name = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+        if (!await Prompt.AskAsync(Texts.DeleteTitle.With(name), Format.FileSize(clips.Sum(c => c.SizeInBytes)), Settings.DeletesPermanently))
+            return;
+
+        await ChangeAsync(async () =>
+        {
+            if (await Prompt.DeleteAsync(name, Settings.DeletesPermanently, isPermanent => Sorter.Delete(clips.Where(c => File.Exists(c.FullPath)).ToArray(), isPermanent)))
+                Snackbar.Add((clips.Count == 1 ? Texts.WasDeleted : Texts.WereDeleted).With(name), Severity.Success);
+        });
+    }
+
+    private async Task ChangeAsync(Func<Task> change)
+    {
+        if (_busy)
+            return;
+
+        _busy = true;
+        StateHasChanged();
+        if (_openPath is not null)
+            await Task.Delay(PlayerCloseDelay);
+
+        try
+        {
+            await change();
+            _openPath = null;
+            _marked.Clear();
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+}

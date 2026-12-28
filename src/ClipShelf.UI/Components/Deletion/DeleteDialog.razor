@@ -17,16 +17,23 @@
             <MudIcon Icon="@(IsPermanent ? Icons.Material.Rounded.Warning : Icons.Material.Rounded.Delete)" Size="Size.Small" />
             <span>@(IsPermanent ? Texts.DeletedPermanentlyNote : Texts.RecycledNote)</span>
         </p>
+        @if (CanStopAsking)
+        {
+            <MudCheckBox @bind-Value="_stopsAsking" Label="@Texts.DontAskAgain" Class="shelf-delete-stop" Color="Color.Primary" Dense="true" Size="Size.Small" />
+        }
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="@(IsPermanent ? Color.Error : Color.Warning)" OnClick="() => Dialog.Close()">@Texts.Delete</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(IsPermanent ? Color.Error : Color.Warning)" OnClick="() => Dialog.Close(_stopsAsking)">@Texts.Delete</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
+    private bool _stopsAsking;
+
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter, EditorRequired] public string Text { get; set; } = "";
     [Parameter, EditorRequired] public bool IsPermanent { get; set; }
     [Parameter] public IReadOnlyList<string> Contents { get; set; } = [];
+    [Parameter] public bool CanStopAsking { get; set; }
 }

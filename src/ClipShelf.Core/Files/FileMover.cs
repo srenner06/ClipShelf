@@ -29,7 +29,8 @@ public sealed class FileMover
         Action<double> reportProgress,
         CancellationToken cancellationToken,
         string? identicalPath = null,
-        bool keepsSource = false)
+        bool keepsSource = false,
+        bool needsOwnCopy = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -57,7 +58,7 @@ public sealed class FileMover
             await CopyAsync(sourcePath, targetPath, keepsSource, reportProgress, cancellationToken);
         else if (!keepsSource)
             File.Move(sourcePath, targetPath);
-        else if (!TryLink(targetPath, sourcePath))
+        else if (needsOwnCopy || !TryLink(targetPath, sourcePath))
             await CopyAsync(sourcePath, targetPath, keepsSource, reportProgress, cancellationToken);
     }
 
