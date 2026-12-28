@@ -1,7 +1,8 @@
 @inject IDesktop Desktop
 @inject IDialogService Dialogs
 @inject ErrorNotifier Errors
-@inject VideoRecycler Recycler
+@inject VideoDeleter Deleter
+@inject DeletionPrompt Prompt
 @inject ISnackbar Snackbar
 
 <section class="shelf-video-details" aria-label="@Video.Name">
@@ -17,7 +18,7 @@
             {
                 <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">@Texts.ShowInExplorer</MudButton>
             }
-            <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="Disabled" OnClick="() => RecycleAsync(file)">@Texts.MoveToRecycleBin</MudButton>
+            <DeleteButton IsPermanent="DeletesPermanently" Disabled="Disabled" OnClick="() => DeleteAsync(file)" />
         }
         else
         {
@@ -53,6 +54,7 @@
 
     [Parameter, EditorRequired] public Project Project { get; set; } = null!;
     [Parameter, EditorRequired] public ProjectVideo Video { get; set; } = null!;
+    [Parameter] public bool DeletesPermanently { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool IsReleasingFiles { get; set; }
     [Parameter] public EventCallback OnSaved { get; set; }
@@ -79,21 +81,22 @@
             await OnSaved.InvokeAsync();
     }
 
-    private async Task RecycleAsync(Recording export)
+    private async Task DeleteAsync(Recording export)
     {
-        var text = (Video.Thumbnail is null ? Texts.RecycleVideoText : Texts.RecycleVideoWithThumbnailText).With(export.FileName, Format.FileSize(export.SizeInBytes));
-        text += Video.Status switch
+        var (project, video, isPermanent) = (Project, Video, DeletesPermanently);
+        var text = (video.Thumbnail is null ? Texts.DeleteVideoText : Texts.DeleteVideoWithThumbnailText).With(Format.FileSize(export.SizeInBytes));
+        text += video.Status switch
         {
-            VideoStatus.Uploaded => " " + Texts.RecycleVideoKeepsLink,
-            VideoStatus.ToUpload => " " + Texts.RecycleVideoNotUploaded,
+            VideoStatus.Uploaded => " " + Texts.DeleteVideoKeepsLink,
+            VideoStatus.ToUpload => " " + Texts.DeleteVideoNotUploaded,
             _ => "",
         };
-        if (await Dialogs.ShowMessageBoxAsync(Texts.RecycleVideoTitle, text, Texts.MoveToRecycleBin, cancelText: Texts.Cancel) != true)
+        if (!await Prompt.AskAsync(Texts.DeleteTitle.With(export.FileName), text, isPermanent))
             return;
 
         await OnFilesChanging.InvokeAsync();
-        if (await Errors.TryAsync(() => Task.Run(() => Recycler.Recycle(Project, Video))))
-            Snackbar.Add(Texts.ClipRecycled, Severity.Success);
+        if (await Prompt.DeleteAsync(export.FileName, isPermanent, permanent => Deleter.Delete(project, video, permanent)))
+            Snackbar.Add(Texts.WasDeleted.With(export.FileName), Severity.Success);
 
         await OnRemoved.InvokeAsync();
     }

@@ -8,4 +8,6 @@ public sealed class SortException : Exception
     }
 
     public bool IsBlocked { get; init; }
+
+    public bool HasNoRecycleBin { get; init; }
 }

@@ -6,20 +6,20 @@ using ClipShelf.Core.Tests.Helpers;
 
 namespace ClipShelf.Core.Tests.Projects;
 
-public sealed class VideoRecyclerTests : IDisposable
+public sealed class VideoDeleterTests : IDisposable
 {
     private const string Folder = "Sekiro/Projects/Genichiro/";
 
     private readonly TemporaryFolder _library = new();
     private readonly TemporaryFolder _bin = new();
     private readonly FakeRecycleBin _recycleBin;
-    private readonly VideoRecycler _recycler;
+    private readonly VideoDeleter _deleter;
     private readonly ClipShelfSettings _settings;
 
-    public VideoRecyclerTests()
+    public VideoDeleterTests()
     {
         _recycleBin = new FakeRecycleBin(_bin.Path);
-        _recycler = new VideoRecycler(_recycleBin, new TransferQueue(new FileMover()));
+        _deleter = new VideoDeleter(_recycleBin, new TransferQueue(new FileMover()));
         _settings = new ClipShelfSettings { LibraryFolder = _library.Path };
         _library.AddFile(Folder + "Full fight.mp4");
         _library.AddFile(Folder + "Full fight.jpg");
@@ -43,10 +43,20 @@ public sealed class VideoRecyclerTests : IDisposable
     {
         ProjectEditor.SetUploadToYouTube(Project, Video, true);
 
-        _recycler.Recycle(Project, Video);
+        _deleter.Delete(Project, Video, isPermanent: false);
 
         Assert.False(Exists("Full fight.mp4") || Exists("Full fight.jpg"));
         Assert.Equal(2, Directory.GetFiles(_bin.Path).Length);
+        Assert.Equal("Highlight", Assert.Single(Project.Videos).Name);
+    }
+
+    [Fact]
+    public void Deletes_a_video_permanently()
+    {
+        _deleter.Delete(Project, Video, isPermanent: true);
+
+        Assert.False(Exists("Full fight.mp4") || Exists("Full fight.jpg"));
+        Assert.Empty(Directory.GetFiles(_bin.Path));
         Assert.Equal("Highlight", Assert.Single(Project.Videos).Name);
     }
 
@@ -55,7 +65,7 @@ public sealed class VideoRecyclerTests : IDisposable
     {
         ProjectEditor.SetYouTubeLink(Project, Video, "https://youtu.be/dQw4w9WgXcQ");
 
-        _recycler.Recycle(Project, Video);
+        _deleter.Delete(Project, Video, isPermanent: false);
 
         Assert.Null(Video.File);
         Assert.Equal(VideoStatus.Uploaded, Video.Status);
@@ -66,7 +76,7 @@ public sealed class VideoRecyclerTests : IDisposable
     {
         _library.AddFile(Folder + "Full fight.mov");
 
-        _recycler.Recycle(Project, Video);
+        _deleter.Delete(Project, Video, isPermanent: false);
 
         Assert.NotNull(Video.File);
         Assert.True(Exists("Full fight.jpg"));
@@ -80,7 +90,7 @@ public sealed class VideoRecyclerTests : IDisposable
         ProjectEditor.SetUploadToYouTube(Project, Video, true);
         _recycleBin.RefusedExtension = refusedExtension;
 
-        Assert.Throws<SortException>(() => _recycler.Recycle(Project, Video));
+        Assert.Throws<SortException>(() => _deleter.Delete(Project, Video, isPermanent: false));
 
         Assert.True(Exists("Full fight.mp4") && Exists("Full fight.jpg"));
         Assert.Equal(VideoStatus.ToUpload, Video.Status);
@@ -91,7 +101,7 @@ public sealed class VideoRecyclerTests : IDisposable
     {
         using var export = new FileStream(Path.Combine(_library.Path, Folder, "Full fight.mp4"), FileMode.Open, FileAccess.Write, FileShare.Read);
 
-        Assert.Throws<SortException>(() => _recycler.Recycle(Project, Project.Videos.First() with { File = new Recording(export.Name, "Sekiro", DateTime.Now, 1) }));
+        Assert.Throws<SortException>(() => _deleter.Delete(Project, Project.Videos.First() with { File = new Recording(export.Name, "Sekiro", DateTime.Now, 1) }, isPermanent: false));
 
         Assert.True(Exists("Full fight.mp4"));
     }

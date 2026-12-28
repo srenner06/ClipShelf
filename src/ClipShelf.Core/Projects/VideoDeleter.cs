@@ -3,18 +3,18 @@ using ClipShelf.Core.Files;
 
 namespace ClipShelf.Core.Projects;
 
-public sealed class VideoRecycler
+public sealed class VideoDeleter
 {
     private readonly IRecycleBin _recycleBin;
     private readonly TransferQueue _transfers;
 
-    public VideoRecycler(IRecycleBin recycleBin, TransferQueue transfers)
+    public VideoDeleter(IRecycleBin recycleBin, TransferQueue transfers)
     {
         _recycleBin = recycleBin;
         _transfers = transfers;
     }
 
-    public void Recycle(Project project, ProjectVideo video)
+    public void Delete(Project project, ProjectVideo video, bool isPermanent)
     {
         if (video.File is not { } export)
             return;
@@ -23,12 +23,20 @@ public sealed class VideoRecycler
         _transfers.EnsureCanMove(export.FullPath);
 
         var isOnlyExport = ProjectEditor.GetFiles(project.Folder, video.Name).Count(MediaFiles.IsVideo) == 1;
+        var files = new List<string> { export.FullPath };
+        if (isOnlyExport && video.Thumbnail is { } thumbnail)
+            files.Add(thumbnail.FullPath);
+
         var recycled = new List<(string OriginalPath, string RecycledPath)>();
         try
         {
-            recycled.Add((export.FullPath, _recycleBin.Recycle(export.FullPath)));
-            if (isOnlyExport && video.Thumbnail is { } thumbnail)
-                recycled.Add((thumbnail.FullPath, _recycleBin.Recycle(thumbnail.FullPath)));
+            foreach (var file in files)
+            {
+                if (isPermanent)
+                    File.Delete(file);
+                else
+                    recycled.Add((file, _recycleBin.Recycle(file)));
+            }
 
             if (isOnlyExport && video.YouTubeUri is null)
                 ProjectEditor.RemoveData(project, video);
@@ -38,7 +46,7 @@ public sealed class VideoRecycler
             foreach (var (originalPath, recycledPath) in recycled)
                 _recycleBin.Restore(recycledPath, originalPath);
 
-            throw ex as SortException ?? FileError.ToSortException(Texts.VideoNotRecycled, ex);
+            throw ex as SortException ?? FileError.ToSortException(Texts.VideoNotDeleted, ex);
         }
     }
 }

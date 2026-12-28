@@ -7,5 +7,7 @@ public enum UnusedClips
 {
     GameFolder,
     Archive,
-    RecycleBin,
+
+    [JsonStringEnumMemberName("RecycleBin")]
+    Delete,
 }

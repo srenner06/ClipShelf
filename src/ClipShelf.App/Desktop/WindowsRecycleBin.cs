@@ -10,6 +10,11 @@ internal sealed class WindowsRecycleBin : IRecycleBin
     private const uint AllowUndo = 0x0040;
     private const uint RecycleOnDelete = 0x00080000;
     private const int ShellAccessDenied = unchecked((int)0x80270021);
+    private const int ShellFileInUse = unchecked((int)0x80270027);
+    private const int ShellFolderInUse = unchecked((int)0x80270028);
+    private const int SharingViolation = unchecked((int)0x80070020);
+    private const int FirstRecycleError = unchecked((int)0x80270035);
+    private const int LastRecycleError = unchecked((int)0x8027003A);
 
     public string Recycle(string path)
     {
@@ -31,7 +36,7 @@ internal sealed class WindowsRecycleBin : IRecycleBin
         thread.Start();
         thread.Join();
 
-        if (error is not null && FileError.IsBlocked(error))
+        if (error is IOException || (error is not null && FileError.IsBlocked(error)))
             ExceptionDispatchInfo.Throw(error);
 
         return recycledPath ?? throw new RecycleBinRefusedException(path, error);
@@ -60,7 +65,14 @@ internal sealed class WindowsRecycleBin : IRecycleBin
         if (sink.Result == ShellAccessDenied)
             throw new UnauthorizedAccessException();
 
-        Marshal.ThrowExceptionForHR(sink.Result);
+        if (sink.Result is ShellFileInUse or ShellFolderInUse)
+            throw new IOException(null, SharingViolation);
+
+        if (sink.IsRefused || sink.Result is >= FirstRecycleError and <= LastRecycleError)
+            return null;
+
+        if (sink.Result < 0)
+            throw new IOException(Marshal.GetExceptionForHR(sink.Result)?.Message, sink.Result);
 
         return sink.RecycledPath;
     }
@@ -79,8 +91,14 @@ internal sealed class WindowsRecycleBin : IRecycleBin
 
         public int Result { get; private set; }
 
+        public bool IsRefused { get; private set; }
+
         // Without this flag Windows would delete the file permanently.
-        public int PreDeleteItem(uint flags, IShellItem item) => (flags & RecycleIfPossible) != 0 ? Ok : Abort;
+        public int PreDeleteItem(uint flags, IShellItem item)
+        {
+            IsRefused = (flags & RecycleIfPossible) == 0;
+            return IsRefused ? Abort : Ok;
+        }
 
         public int PostDeleteItem(uint flags, IShellItem item, int result, IShellItem? recycledItem)
         {

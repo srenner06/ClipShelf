@@ -24,6 +24,6 @@ public static class FileError
 
     public static SortException ToSortException(string problem, Exception exception) =>
         exception is RecycleBinRefusedException
-            ? new(exception.Message, exception)
+            ? new(exception.Message, exception) { HasNoRecycleBin = true }
             : new($"{problem}: {Describe(exception)}", exception) { IsBlocked = IsBlocked(exception) };
 }

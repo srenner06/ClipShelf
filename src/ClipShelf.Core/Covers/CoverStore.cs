@@ -22,7 +22,7 @@ public sealed class CoverStore
     public static ImageFile? Find(string folder) =>
         GetFiles(folder).Select(file => new ImageFile(file, File.GetLastWriteTimeUtc(file))).FirstOrDefault();
 
-    public void Set(string folder, byte[] image)
+    public void Set(string folder, byte[] image, bool deletesPermanently)
     {
         if (image.Length > MaxSizeInBytes)
             throw new SortException(TooLargeMessage);
@@ -33,7 +33,7 @@ public sealed class CoverStore
         try
         {
             File.WriteAllBytes(temporaryPath, image);
-            RecycleOld(folder);
+            DeleteOld(folder, deletesPermanently);
             File.Move(temporaryPath, picturePath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -43,11 +43,11 @@ public sealed class CoverStore
         }
     }
 
-    public void Remove(string folder)
+    public void Remove(string folder, bool isPermanent)
     {
         try
         {
-            RecycleOld(folder);
+            DeleteOld(folder, isPermanent);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -69,9 +69,14 @@ public sealed class CoverStore
         return image.Length > 12 && image.AsSpan().StartsWith("RIFF"u8) && image.AsSpan(8).StartsWith("WEBP"u8) ? ".webp" : null;
     }
 
-    private void RecycleOld(string folder)
+    private void DeleteOld(string folder, bool isPermanent)
     {
         foreach (var file in GetFiles(folder).ToList())
-            _recycleBin.Recycle(file);
+        {
+            if (isPermanent)
+                File.Delete(file);
+            else
+                _recycleBin.Recycle(file);
+        }
     }
 }

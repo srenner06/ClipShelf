@@ -30,6 +30,17 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Reads_the_recycle_bin_for_unused_clips_from_before_there_was_a_choice()
+    {
+        File.WriteAllText(Path.Combine(_data.Path, "settings.json"), """{ "UnusedClips": "RecycleBin" }""");
+
+        var settings = new SettingsStore(_data.Path).Load();
+
+        Assert.Equal(UnusedClips.Delete, settings.UnusedClips);
+        Assert.False(settings.DeletesPermanently);
+    }
+
+    [Fact]
     public void Saves_and_overwrites_settings()
     {
         var folder = Path.Combine(_data.Path, "not", "created", "yet");
@@ -83,7 +94,7 @@ public sealed class SettingsStoreTests : IDisposable
 
     [Theory]
     [InlineData(UnusedClips.GameFolder, "Old clips")]
-    [InlineData(UnusedClips.RecycleBin, "Unused")]
+    [InlineData(UnusedClips.Delete, "Unused")]
     public void Normalizing_trims_names_and_ignores_an_unused_one(UnusedClips unusedClips, string expected)
     {
         var settings = new ClipShelfSettings { InboxFolderName = " New ", UnusedFolderName = " Old clips ", UnusedClips = unusedClips };

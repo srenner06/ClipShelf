@@ -37,9 +37,9 @@
         </div>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="ShowInExplorer" title="@Texts.ShowInExplorer" aria-label="@Texts.ShowInExplorer"><span>@Texts.ShowInExplorer</span></MudButton>
         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open" title="@Texts.OpenInPlayer" aria-label="@Texts.OpenInPlayer"><span>@Texts.OpenInPlayer</span></MudButton>
-        @if (OnRecycle.HasDelegate)
+        @if (OnDelete.HasDelegate)
         {
-            <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="IsChangeDisabled" OnClick="OnRecycle" Class="shelf-player-recycle" title="@Texts.MoveToRecycleBin" aria-label="@Texts.MoveToRecycleBin"><span>@Texts.MoveToRecycleBin</span></MudButton>
+            <DeleteButton IsPermanent="DeletesPermanently" Disabled="IsChangeDisabled" OnClick="OnDelete" Class="shelf-player-delete" />
         }
     </div>
 
@@ -65,7 +65,8 @@
     [Parameter] public bool AutoPlay { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnRename { get; set; }
-    [Parameter] public EventCallback OnRecycle { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public bool DeletesPermanently { get; set; }
     [Parameter] public bool IsChangeDisabled { get; set; }
 
     protected override void OnParametersSet()

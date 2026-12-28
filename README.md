@@ -137,7 +137,7 @@ If you archive both projects, the archive keeps one copy. The space on your PC i
 
 You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. It has to be outside the main folder, or it would show up as a game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 
-Clips you don't need go to the archive, to a folder in the game or to the Recycle Bin. You can also move recordings and exported videos from a project to the Recycle Bin: open one and click **Move to Recycle Bin**. Network drives and most USB sticks have no Recycle Bin, so ClipShelf leaves the file there and tells you. When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
+Clips you don't need go to the archive, to a folder in the game or to the Recycle Bin. You can also delete recordings, exported videos and whole projects: open one and click **Delete**. Files go to the Recycle Bin, or are deleted permanently if you choose that in the settings. Network drives and most USB sticks have no Recycle Bin, so ClipShelf asks there whether to delete permanently. When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
 
 ### DaVinci Resolve
 

@@ -57,11 +57,11 @@
     }
 
     <div class="shelf-sort-other">
-        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy || UnusedTarget is null" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
-        <span class="shelf-sort-target" title="@UnusedTarget">@(UnusedTarget is null ? Texts.ChooseGameFirst : (Clips.Count > 1 ? Texts.TheyGoTo : Texts.GoesTo).With(UnusedTarget))</span>
-        @if (ShowRecycle)
+        <MudButton StartIcon="@Icons.Material.Rounded.Archive" Disabled="Busy || !CanSetAside" OnClick="OnUnused" data-shortcut="u">@(Clips.Count > 1 ? Texts.NotUsingThem : Texts.NotUsingIt)</MudButton>
+        <span class="shelf-sort-target" title="@UnusedHint">@UnusedHint</span>
+        @if (ShowDelete)
         {
-            <MudButton StartIcon="@Icons.Material.Rounded.DeleteOutline" Color="Color.Error" Disabled="Busy" OnClick="OnRecycle">@(Clips.Count > 1 ? Texts.MoveClipsToRecycleBin.With(Clips.Count) : Texts.MoveToRecycleBin)</MudButton>
+            <DeleteButton IsPermanent="DeletesPermanently" Size="Size.Medium" Text="@(Clips.Count > 1 ? Texts.DeleteClips.With(Clips.Count) : null)" Disabled="Busy" OnClick="OnDelete" />
         }
     </div>
 </section>
@@ -73,7 +73,8 @@
 
     [Parameter, EditorRequired] public IReadOnlyList<Recording> Clips { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<Choice> Projects { get; set; } = [];
-    [Parameter, EditorRequired] public string? UnusedTarget { get; set; }
+    [Parameter, EditorRequired] public string UnusedHint { get; set; } = "";
+    [Parameter] public bool CanSetAside { get; set; }
     [Parameter] public IReadOnlyList<Choice> Games { get; set; } = [];
     [Parameter] public string Game { get; set; } = "";
     [Parameter] public bool IsGameSuggested { get; set; }
@@ -81,11 +82,12 @@
     [Parameter] public bool IsGameChanging { get; set; }
     [Parameter] public EventCallback OnChangeGame { get; set; }
     [Parameter] public bool IsSelection { get; set; }
-    [Parameter] public bool ShowRecycle { get; set; }
+    [Parameter] public bool ShowDelete { get; set; }
+    [Parameter] public bool DeletesPermanently { get; set; }
     [Parameter] public bool Busy { get; set; }
     [Parameter] public EventCallback<string> OnProject { get; set; }
     [Parameter] public EventCallback OnUnused { get; set; }
-    [Parameter] public EventCallback OnRecycle { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback OnClear { get; set; }
 
     private bool NeedsGame => IsGameChanging || Clips.Any(c => !c.HasGame);

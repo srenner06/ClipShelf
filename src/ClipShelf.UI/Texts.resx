@@ -234,6 +234,9 @@
   <data name="ClipCountOne" xml:space="preserve">
     <value>{0} clip</value>
   </data>
+  <data name="ClipDeleted" xml:space="preserve">
+    <value>Deleted permanently</value>
+  </data>
   <data name="ClipMovedTo" xml:space="preserve">
     <value>Moved to {1}</value>
   </data>
@@ -245,6 +248,9 @@
   </data>
   <data name="ClipRecycled" xml:space="preserve">
     <value>Moved to the Recycle Bin</value>
+  </data>
+  <data name="ClipsDeleted" xml:space="preserve">
+    <value>{0} clips deleted permanently</value>
   </data>
   <data name="ClipsFromFolders" xml:space="preserve">
     <value>Clips from {0}</value>
@@ -323,6 +329,72 @@
   </data>
   <data name="DaVinciSavesFirst" xml:space="preserve">
     <value>If another project is open in DaVinci, it is saved first.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteClips" xml:space="preserve">
+    <value>Delete {0} clips</value>
+  </data>
+  <data name="DeletedPermanentlyNote" xml:space="preserve">
+    <value>Will be deleted permanently. This can't be undone.</value>
+  </data>
+  <data name="DeletePermanently" xml:space="preserve">
+    <value>Delete permanently</value>
+  </data>
+  <data name="DeletePermanentlyInstead" xml:space="preserve">
+    <value>Delete permanently instead?</value>
+  </data>
+  <data name="DeletePermanentlyText" xml:space="preserve">
+    <value>ClipShelf asks before it deletes a recording, a video or a project. This also works on drives without a Recycle Bin.</value>
+  </data>
+  <data name="DeletePermanentlyWarning" xml:space="preserve">
+    <value>Deleted files are gone for good. Neither ClipShelf nor Windows can bring them back.</value>
+  </data>
+  <data name="DeletePictureTitle" xml:space="preserve">
+    <value>Delete this picture?</value>
+  </data>
+  <data name="DeleteProjectArchived" xml:space="preserve">
+    <value>Archived recordings stay in the archive</value>
+  </data>
+  <data name="DeleteProjectHint" xml:space="preserve">
+    <value>To keep recordings, move them back to the inbox first. {0} won't find deleted ones anymore.</value>
+  </data>
+  <data name="DeleteProjectNotes" xml:space="preserve">
+    <value>Its notes, tags and YouTube links</value>
+  </data>
+  <data name="DeleteProjectShared" xml:space="preserve">
+    <value>Recordings you also use in {0} stay there</value>
+  </data>
+  <data name="DeleteRecordingText" xml:space="preserve">
+    <value>{0}. {1} won't find this recording anymore if you use it there.</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Delete {0}?</value>
+  </data>
+  <data name="DeleteToRecycleBin" xml:space="preserve">
+    <value>Move to the Recycle Bin</value>
+  </data>
+  <data name="DeleteToRecycleBinText" xml:space="preserve">
+    <value>You can restore files from there until it is emptied. If a drive has no Recycle Bin, ClipShelf asks first.</value>
+  </data>
+  <data name="DeleteVideoKeepsLink" xml:space="preserve">
+    <value>The YouTube link stays in the project.</value>
+  </data>
+  <data name="DeleteVideoNotUploaded" xml:space="preserve">
+    <value>This video isn't on YouTube yet.</value>
+  </data>
+  <data name="DeleteVideoText" xml:space="preserve">
+    <value>{0}. The video will be removed from this project.</value>
+  </data>
+  <data name="DeleteVideoWithThumbnailText" xml:space="preserve">
+    <value>{0}. The video and its thumbnail will be removed from this project.</value>
+  </data>
+  <data name="DeletingText" xml:space="preserve">
+    <value>What happens when you delete something in ClipShelf.</value>
+  </data>
+  <data name="DeletingTitle" xml:space="preserve">
+    <value>Deleting</value>
   </data>
   <data name="DetailsFetched" xml:space="preserve">
     <value>Title and description fetched</value>
@@ -513,6 +585,9 @@
   <data name="InboxSubtitle" xml:space="preserve">
     <value>New recordings waiting to be sorted</value>
   </data>
+  <data name="IsDeleted" xml:space="preserve">
+    <value>Is deleted permanently</value>
+  </data>
   <data name="JumpToMoment" xml:space="preserve">
     <value>Jump to this moment</value>
   </data>
@@ -581,9 +656,6 @@
   </data>
   <data name="MoveBack" xml:space="preserve">
     <value>Move back</value>
-  </data>
-  <data name="MoveClipsToRecycleBin" xml:space="preserve">
-    <value>Move {0} clips to Recycle Bin</value>
   </data>
   <data name="MoveClipToInbox" xml:space="preserve">
     <value>Move {0} back to the inbox</value>
@@ -687,6 +759,9 @@
   <data name="NoProjectsText" xml:space="preserve">
     <value>Sort a clip into a project in the inbox.</value>
   </data>
+  <data name="NoRecycleBin" xml:space="preserve">
+    <value>{0} can't go to the Recycle Bin and is still there. That's normal on network drives, USB sticks and for very large files.</value>
+  </data>
   <data name="NoStorage" xml:space="preserve">
     <value>No recordings yet</value>
   </data>
@@ -756,6 +831,9 @@
   <data name="OlderCover" xml:space="preserve">
     <value>Older cover</value>
   </data>
+  <data name="OldPicture" xml:space="preserve">
+    <value>The old picture</value>
+  </data>
   <data name="OnHold" xml:space="preserve">
     <value>On hold</value>
   </data>
@@ -797,6 +875,12 @@
   </data>
   <data name="OptionalHint" xml:space="preserve">
     <value>Skip these if you like. They already work as they are.</value>
+  </data>
+  <data name="OtherFileCountMany" xml:space="preserve">
+    <value>{0} other files</value>
+  </data>
+  <data name="OtherFileCountOne" xml:space="preserve">
+    <value>{0} other file</value>
   </data>
   <data name="OtherFiles" xml:space="preserve">
     <value>Other files</value>
@@ -927,26 +1011,8 @@
   <data name="RecycleBinTarget" xml:space="preserve">
     <value>the Recycle Bin</value>
   </data>
-  <data name="RecycleRecordingText" xml:space="preserve">
-    <value>{0} ({1}) will be removed from this project. {2} won't find it anymore if you use it there. You can restore it until the Recycle Bin is emptied.</value>
-  </data>
-  <data name="RecycleRecordingTitle" xml:space="preserve">
-    <value>Move this recording to the Recycle Bin?</value>
-  </data>
-  <data name="RecycleVideoKeepsLink" xml:space="preserve">
-    <value>The YouTube link stays in the project.</value>
-  </data>
-  <data name="RecycleVideoNotUploaded" xml:space="preserve">
-    <value>This video isn't on YouTube yet.</value>
-  </data>
-  <data name="RecycleVideoText" xml:space="preserve">
-    <value>{0} ({1}) will be removed from this project. You can restore it until the Recycle Bin is emptied.</value>
-  </data>
-  <data name="RecycleVideoTitle" xml:space="preserve">
-    <value>Move this video to the Recycle Bin?</value>
-  </data>
-  <data name="RecycleVideoWithThumbnailText" xml:space="preserve">
-    <value>{0} ({1}) and its thumbnail will be removed from this project. You can restore them until the Recycle Bin is emptied.</value>
+  <data name="RecycledNote" xml:space="preserve">
+    <value>Goes to the Recycle Bin. You can restore it until the bin is emptied.</value>
   </data>
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -1230,6 +1296,9 @@
   <data name="ThemeLight" xml:space="preserve">
     <value>Light</value>
   </data>
+  <data name="TheyAreDeleted" xml:space="preserve">
+    <value>They are deleted permanently</value>
+  </data>
   <data name="TheyGoTo" xml:space="preserve">
     <value>They go to {0}</value>
   </data>
@@ -1308,20 +1377,20 @@
   <data name="UnusedClipsTitle" xml:space="preserve">
     <value>Unused clips</value>
   </data>
+  <data name="UnusedDeletedPermanently" xml:space="preserve">
+    <value>They are deleted permanently, as chosen under "Deleting". ClipShelf asks first.</value>
+  </data>
   <data name="UnusedFolderText" xml:space="preserve">
     <value>Each game gets its own folder with this name. Changing it doesn't rename folders you already have.</value>
   </data>
-  <data name="UnusedRecycleBinText" xml:space="preserve">
-    <value>You can restore clips from there until it is emptied.</value>
+  <data name="UnusedRecycled" xml:space="preserve">
+    <value>They go to the Recycle Bin, as chosen under "Deleting".</value>
   </data>
   <data name="UnusedToArchive" xml:space="preserve">
     <value>Move to the archive</value>
   </data>
   <data name="UnusedToGameFolder" xml:space="preserve">
     <value>Move to a folder in the game</value>
-  </data>
-  <data name="UnusedToRecycleBin" xml:space="preserve">
-    <value>Move to the Recycle Bin</value>
   </data>
   <data name="UpdateAndRestart" xml:space="preserve">
     <value>Update and restart</value>
@@ -1394,6 +1463,9 @@
   </data>
   <data name="View" xml:space="preserve">
     <value>View</value>
+  </data>
+  <data name="WasDeleted" xml:space="preserve">
+    <value>{0} was deleted</value>
   </data>
   <data name="Welcome" xml:space="preserve">
     <value>Welcome to ClipShelf</value>

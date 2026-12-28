@@ -13,6 +13,8 @@
 @inject ISnackbar Snackbar
 @inject LibraryView View
 @inject PinStore Pins
+@inject ProjectDeleter ProjectDeleter
+@inject DeletionPrompt Prompt
 
 <AutoRefresh Folders="_settings.ClipFolders" OnChanged="ReloadAsync" HasUnfinishedFiles="_project?.IsExporting == true" />
 <LibraryTrail Game="@Game" OnRefresh="LoadAsync" />
@@ -49,6 +51,7 @@ else if (_project is not null)
                     <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.PlayCircle" Href="/settings">@Texts.ChooseEditor</MudButton>
                 }
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.OpenFolder(_project.Folder))">@Texts.OpenFolder</MudButton>
+                <DeleteButton IsPermanent="_settings.DeletesPermanently" Variant="Variant.Outlined" Disabled="Archive.IsBusy(_project)" OnClick="DeleteProjectAsync" />
             </div>
         </div>
     </header>
@@ -97,7 +100,7 @@ else if (_project is not null)
                             @if (_openVideos.Contains(video.Name))
                             {
                                 <RowContent>
-                                    <VideoDetails Project="_project" Video="video" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
+                                    <VideoDetails Project="_project" Video="video" DeletesPermanently="_settings.DeletesPermanently" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
                                 </RowContent>
                             }
                         </li>
@@ -152,7 +155,7 @@ else if (_project is not null)
                                 <RowContent>
                                     @if (!_isReleasingFiles)
                                     {
-                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnRecycle="@(otherProjects is null ? EventCallback.Factory.Create(this, () => RecycleAsync(clip)) : default)" IsChangeDisabled="isMoving || IsLocked" />
+                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnDelete="@(otherProjects is null ? EventCallback.Factory.Create(this, () => DeleteClipAsync(clip)) : default)" DeletesPermanently="_settings.DeletesPermanently" IsChangeDisabled="isMoving || IsLocked" />
                                     }
                                 </RowContent>
                             }
@@ -279,18 +282,72 @@ else if (_project is not null)
             Snackbar.Add(Texts.MovedToInbox, Severity.Success);
     }
 
-    private async Task RecycleAsync(Recording clip)
+    private async Task DeleteClipAsync(Recording clip)
     {
-        var text = Texts.RecycleRecordingText.With(clip.FileName, Format.FileSize(clip.SizeInBytes), _editor?.Name ?? Texts.YourEditor);
+        var text = Texts.DeleteRecordingText.With(Format.FileSize(clip.SizeInBytes), _editor?.Name ?? Texts.YourEditor);
         if (_project!.Status != ProjectStatus.Done)
             text += " " + Texts.ProjectNotDone;
 
-        if (await Dialogs.ShowMessageBoxAsync(Texts.RecycleRecordingTitle, text, Texts.MoveToRecycleBin, cancelText: Texts.Cancel) != true)
+        if (!await Prompt.AskAsync(Texts.DeleteTitle.With(clip.FileName), text, _settings.DeletesPermanently))
             return;
 
         await ReleaseFilesAsync();
-        if (await ChangeAsync(() => Sorter.MoveToRecycleBin([clip])))
-            Snackbar.Add(Texts.ClipRecycled, Severity.Success);
+        if (await Prompt.DeleteAsync(clip.FileName, _settings.DeletesPermanently, isPermanent => Sorter.Delete([clip], isPermanent)))
+            Snackbar.Add(Texts.WasDeleted.With(clip.FileName), Severity.Success);
+
+        await LoadAsync();
+    }
+
+    private async Task DeleteProjectAsync()
+    {
+        var project = _project!;
+        ProjectContents? contents = null;
+        if (!await Errors.TryAsync(() => Task.Run(() => contents = ProjectContents.Measure(project))) || contents is null)
+            return;
+
+        var text = project.Footage.Count == 0 ? "" : Texts.DeleteProjectHint.With(_editor?.Name ?? Texts.YourEditor);
+        if (!await Prompt.AskAsync(Texts.DeleteTitle.With(project.Name), text, _settings.DeletesPermanently, Describe(project, contents).ToArray()))
+            return;
+
+        _isReleasingFiles = true;
+        await ReleaseFilesAsync();
+        if (await Prompt.DeleteAsync(project.Name, _settings.DeletesPermanently, isPermanent => ProjectDeleter.Delete(project, isPermanent)))
+        {
+            Errors.Try(() => Pins.SetPinned(project.Folder, false));
+            Snackbar.Add(Texts.WasDeleted.With(project.Name), Severity.Success);
+            View.LastProject = null;
+            Navigation.NavigateTo(View.LastPage, replace: true);
+        }
+        else
+        {
+            await LoadAsync();
+        }
+    }
+
+    private IEnumerable<string> Describe(Project project, ProjectContents contents)
+    {
+        var parts = new List<string>();
+        if (project.Footage.Count > 0)
+            parts.Add(Format.Count(project.Footage.Count, Texts.RecordingCountOne, Texts.RecordingCountMany));
+
+        var exports = project.Videos.Count(v => v.File is not null);
+        if (exports > 0)
+            parts.Add(Format.Count(exports, Texts.VideoCountOne, Texts.VideoCountMany));
+
+        if (contents.OtherFiles > 0)
+            parts.Add(Format.Count(contents.OtherFiles, Texts.OtherFileCountOne, Texts.OtherFileCountMany));
+
+        if (parts.Count > 0)
+            yield return $"{string.Join(", ", parts)} ({Format.FileSize(contents.SizeInBytes)})";
+
+        if (project.Data.Notes.Length > 0 || project.Data.Tags.Count > 0 || project.Videos.Any(v => v.YouTubeUri is not null))
+            yield return Texts.DeleteProjectNotes;
+
+        if (_otherProjects.Count > 0)
+            yield return Texts.DeleteProjectShared.With(string.Join(", ", _otherProjects.Values.SelectMany(n => n).Distinct()));
+
+        if (project.ArchivedFootage.Count > 0)
+            yield return Texts.DeleteProjectArchived;
     }
 
     private async Task RenameClipAsync(Recording clip, IReadOnlyList<string>? otherProjects)

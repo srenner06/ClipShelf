@@ -31,6 +31,8 @@ public sealed record ClipShelfSettings
 
     public UnusedClips UnusedClips { get; init; } = UnusedClips.GameFolder;
 
+    public bool DeletesPermanently { get; init; }
+
     public string? ArchiveFolder { get; init; }
 
     public string? VideoEditorPath { get; init; }

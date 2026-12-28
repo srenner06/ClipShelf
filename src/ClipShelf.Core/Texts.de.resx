@@ -39,8 +39,14 @@
   <data name="ChooseLibraryFirst" xml:space="preserve">
     <value>Wähle zuerst einen Hauptordner.</value>
   </data>
+  <data name="ClipNotDeleted" xml:space="preserve">
+    <value>{0} konnte nicht gelöscht werden</value>
+  </data>
   <data name="ClipNotMoved" xml:space="preserve">
     <value>{0} konnte nicht verschoben werden</value>
+  </data>
+  <data name="ClipsDeleted" xml:space="preserve">
+    <value>{0} von {1} Clips wurden gelöscht.</value>
   </data>
   <data name="ClipsMoved" xml:space="preserve">
     <value>{0} von {1} Clips wurden verschoben.</value>
@@ -186,6 +192,9 @@
   <data name="ProjectNotCreated" xml:space="preserve">
     <value>Das Projekt konnte nicht erstellt werden</value>
   </data>
+  <data name="ProjectNotDeleted" xml:space="preserve">
+    <value>Das Projekt konnte nicht gelöscht werden. Schließe Programme, die seine Dateien verwenden, zum Beispiel DaVinci Resolve</value>
+  </data>
   <data name="ProjectNotRenamed" xml:space="preserve">
     <value>Das Projekt konnte nicht umbenannt werden. Schließe Programme, die seine Dateien verwenden, zum Beispiel DaVinci Resolve</value>
   </data>
@@ -211,7 +220,7 @@
     <value>Die Aufnahme konnte nicht umbenannt werden</value>
   </data>
   <data name="RecycleBinRefused" xml:space="preserve">
-    <value>{0} wurde nicht gelöscht, weil Windows die Datei nicht in den Papierkorb legen kann. Das ist bei Netzlaufwerken und USB-Sticks normal.</value>
+    <value>{0} wurde nicht gelöscht, weil der Papierkorb hier nicht verfügbar ist. Das ist bei Netzlaufwerken und USB-Sticks normal.</value>
   </data>
   <data name="ReportNotSent" xml:space="preserve">
     <value>Der Bericht konnte nicht gesendet werden. Prüfe deine Internetverbindung oder versuche es später noch einmal.</value>
@@ -246,8 +255,8 @@
   <data name="VideoNameTaken" xml:space="preserve">
     <value>In diesem Projekt gibt es schon ein Video namens {0}. Wähle einen anderen Namen.</value>
   </data>
-  <data name="VideoNotRecycled" xml:space="preserve">
-    <value>Das Video konnte nicht in den Papierkorb verschoben werden</value>
+  <data name="VideoNotDeleted" xml:space="preserve">
+    <value>Das Video konnte nicht vollständig gelöscht werden</value>
   </data>
   <data name="VideoNotRenamed" xml:space="preserve">
     <value>Das Video konnte nicht umbenannt werden</value>

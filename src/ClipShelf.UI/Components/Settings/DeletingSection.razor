@@ -1,0 +1,29 @@
+<section>
+    <h2>@Texts.DeletingTitle</h2>
+    <p>@Texts.DeletingText</p>
+    <MudRadioGroup T="bool" Value="Value.DeletesPermanently" ValueChanged="value => ValueChanged.InvokeAsync(Value with { DeletesPermanently = value })">
+        <MudRadio T="bool" Value="false" Color="Color.Primary">@Texts.DeleteToRecycleBin</MudRadio>
+        @if (!Value.DeletesPermanently)
+        {
+            <div class="shelf-option">
+                <p>@Texts.DeleteToRecycleBinText</p>
+            </div>
+        }
+        <MudRadio T="bool" Value="true" Color="Color.Primary">@Texts.DeletePermanently</MudRadio>
+        @if (Value.DeletesPermanently)
+        {
+            <div class="shelf-option">
+                <p class="shelf-delete-note shelf-delete-permanent" role="alert">
+                    <MudIcon Icon="@Icons.Material.Rounded.Warning" Size="Size.Small" />
+                    <span>@Texts.DeletePermanentlyWarning</span>
+                </p>
+                <p>@Texts.DeletePermanentlyText</p>
+            </div>
+        }
+    </MudRadioGroup>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ClipShelfSettings Value { get; set; } = null!;
+    [Parameter] public EventCallback<ClipShelfSettings> ValueChanged { get; set; }
+}

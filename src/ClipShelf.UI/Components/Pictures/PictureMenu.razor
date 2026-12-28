@@ -3,6 +3,8 @@
 @inject IImagePicker Images
 @inject IDialogService Dialogs
 @inject ErrorNotifier Errors
+@inject DeletionPrompt Prompt
+@inject SettingsStore SettingsStore
 
 <MudMenu ActivationEvent="MouseEvent.RightClick" PositionAtCursor="true" Dense="true" Class="shelf-picture-menu">
     <ActivatorContent>
@@ -106,13 +108,18 @@
         }
     }
 
-    private Task SetAsync(byte[] image) => ChangeAsync(() => Covers.Set(Folder, image));
+    private Task SetAsync(byte[] image) => ChangeAsync(SettingsStore.Load().DeletesPermanently, isPermanent => Covers.Set(Folder, image, isPermanent));
 
-    private Task RemoveAsync() => ChangeAsync(() => Covers.Remove(Folder));
-
-    private async Task ChangeAsync(Action change)
+    private async Task RemoveAsync()
     {
-        await Errors.TryAsync(() => Task.Run(change));
+        var isPermanent = SettingsStore.Load().DeletesPermanently;
+        if (!isPermanent || await Prompt.AskAsync(Texts.DeletePictureTitle, "", isPermanent))
+            await ChangeAsync(isPermanent, permanent => Covers.Remove(Folder, permanent));
+    }
+
+    private async Task ChangeAsync(bool isPermanent, Action<bool> change)
+    {
+        await Prompt.DeleteAsync(Texts.OldPicture, isPermanent, change);
         await OnChanged.InvokeAsync();
     }
 }

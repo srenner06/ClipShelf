@@ -27,7 +27,8 @@ internal static class ClipShelfTheme
             Divider = "#D8DBE1",
             Error = "#C22F2F",
             Success = "#1F7A4A",
-            Warning = "#A65300",
+            Warning = "#806000",
+            WarningContrastText = "#FFFFFF",
             Info = "#1F65AD",
         },
         PaletteDark = new PaletteDark
@@ -43,6 +44,8 @@ internal static class ClipShelfTheme
             TextSecondary = "#A0A6B2",
             LinesDefault = "#2B2F37",
             Divider = "#2B2F37",
+            Warning = "#F2D43C",
+            WarningContrastText = "#1B1712",
         },
         LayoutProperties = new LayoutProperties
         {

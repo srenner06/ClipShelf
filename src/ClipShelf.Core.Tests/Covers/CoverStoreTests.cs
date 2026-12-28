@@ -34,24 +34,24 @@ public sealed class CoverStoreTests : IDisposable
     {
         Assert.Null(CoverName);
 
-        _covers.Set(_folder.Path, Jpg);
+        _covers.Set(_folder.Path, Jpg, false);
         Assert.Equal("cover.jpg", CoverName);
 
-        _covers.Set(_folder.Path, Png);
+        _covers.Set(_folder.Path, Png, false);
         Assert.Equal("cover.png", CoverName);
 
-        _covers.Set(_folder.Path, Webp);
+        _covers.Set(_folder.Path, Webp, false);
         Assert.Equal("cover.webp", CoverName);
     }
 
     [Fact]
     public void Moves_replaced_and_removed_pictures_to_the_recycle_bin()
     {
-        _covers.Set(_folder.Path, Jpg);
-        _covers.Set(_folder.Path, Png);
+        _covers.Set(_folder.Path, Jpg, false);
+        _covers.Set(_folder.Path, Png, false);
         Assert.True(File.Exists(Path.Combine(_bin.Path, "cover.jpg")));
 
-        _covers.Remove(_folder.Path);
+        _covers.Remove(_folder.Path, false);
         Assert.Null(CoverName);
         Assert.True(File.Exists(Path.Combine(_bin.Path, "cover.png")));
     }
@@ -59,10 +59,10 @@ public sealed class CoverStoreTests : IDisposable
     [Fact]
     public void Rejects_other_files()
     {
-        _covers.Set(_folder.Path, Jpg);
+        _covers.Set(_folder.Path, Jpg, false);
 
-        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, "<svg/>"u8.ToArray()));
-        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, []));
+        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, "<svg/>"u8.ToArray(), false));
+        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, [], false));
 
         Assert.Equal("cover.jpg", CoverName);
     }
@@ -70,10 +70,10 @@ public sealed class CoverStoreTests : IDisposable
     [Fact]
     public void Keeps_the_old_picture_when_replacing_fails()
     {
-        _covers.Set(_folder.Path, Jpg);
+        _covers.Set(_folder.Path, Jpg, false);
         _recycleBin.Fails = true;
 
-        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, Png));
+        Assert.Throws<SortException>(() => _covers.Set(_folder.Path, Png, false));
 
         Assert.Equal("cover.jpg", Path.GetFileName(Assert.Single(Directory.GetFiles(_folder.Path))));
     }

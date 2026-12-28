@@ -6,6 +6,7 @@
 @inject ClipSorter Sorter
 @inject RecordingRenamer Renamer
 @inject IDialogService Dialogs
+@inject DeletionPrompt Prompt
 @inject ClipPreviews Previews
 @inject TransferQueue Transfers
 @inject LibraryWatcher Watcher
@@ -95,12 +96,14 @@ else
                                GameChanged="ChooseGame"
                                IsGameChanging="_isGameChanging"
                                OnChangeGame="StartChangingGame"
-                               UnusedTarget="@UnusedTarget"
-                               ShowRecycle="_settings.UnusedClips != UnusedClips.RecycleBin"
+                               UnusedHint="@UnusedHint"
+                               CanSetAside="UnusedTarget is not null"
+                               ShowDelete="_settings.UnusedClips != UnusedClips.Delete"
+                               DeletesPermanently="_settings.DeletesPermanently"
                                Busy="_busy"
                                OnProject="MoveToProjectAsync"
                                OnUnused="MoveToUnusedAsync"
-                               OnRecycle="MoveToRecycleBinAsync"
+                               OnDelete="DeleteAsync"
                                OnClear="ClearMarks" />
                 </div>
             }
@@ -140,11 +143,22 @@ else
 
     private string? UnusedTarget => _settings.UnusedClips switch
     {
-        UnusedClips.RecycleBin => Texts.RecycleBinTarget,
+        UnusedClips.Delete => Texts.RecycleBinTarget,
         _ when IsGameMissing => null,
         UnusedClips.Archive => Texts.ArchiveTarget.With(Path.Combine(_settings.ArchiveFolder ?? "", TargetGame ?? "")),
         _ => _settings.UnusedFolderName,
     };
+
+    private string UnusedHint
+    {
+        get
+        {
+            if (_settings is { UnusedClips: UnusedClips.Delete, DeletesPermanently: true })
+                return _targets.Count > 1 ? Texts.TheyAreDeleted : Texts.IsDeleted;
+
+            return UnusedTarget is null ? Texts.ChooseGameFirst : (_targets.Count > 1 ? Texts.TheyGoTo : Texts.GoesTo).With(UnusedTarget);
+        }
+    }
 
     private bool HasClipsWithoutGame => _targets.Any(t => !t.HasGame);
 
@@ -299,14 +313,41 @@ else
     private Task MoveToProjectAsync(string name) =>
         SortAsync(clips => Sorter.MoveToProject(_settings, clips, name), clips => DescribeMove(clips, name));
 
-    private Task MoveToUnusedAsync() => SortAsync(clips => Sorter.MoveToUnused(_settings, clips), clips => _settings.UnusedClips switch
+    private Task MoveToUnusedAsync() => _settings.UnusedClips == UnusedClips.Delete ? DeleteAsync() : SortAsync(clips => Sorter.MoveToUnused(_settings, clips), clips => _settings.UnusedClips switch
     {
         UnusedClips.Archive => Format.Count(clips.Count, Texts.ClipMovingToArchive, Texts.ClipsMovingToArchive),
-        UnusedClips.RecycleBin => DescribeRecycled(clips),
         _ => DescribeMove(clips, _settings.UnusedFolderName),
     });
 
-    private Task MoveToRecycleBinAsync() => SortAsync(Sorter.MoveToRecycleBin, DescribeRecycled);
+    private async Task DeleteAsync()
+    {
+        if (_busy || _targets.Count == 0)
+            return;
+
+        var clips = _targets;
+        var name = clips.Count == 1 ? clips.Single().FileName : Format.Count(clips.Count, Texts.ClipCountOne, Texts.ClipCountMany);
+        var size = Format.FileSize(clips.Sum(c => c.SizeInBytes));
+        if (_settings.DeletesPermanently && !await Prompt.AskAsync(Texts.DeleteTitle.With(name), size, isPermanent: true))
+            return;
+
+        var failure = await DeleteAsync(clips, _settings.DeletesPermanently);
+        if (failure is not { HasNoRecycleBin: true })
+            return;
+
+        var remainingClips = clips.Where(c => File.Exists(c.FullPath)).ToArray();
+        if (remainingClips.Length > 0 && await Prompt.AskWithoutRecycleBinAsync(remainingClips.Length == 1 ? remainingClips.Single().FileName : Format.Count(remainingClips.Length, Texts.ClipCountOne, Texts.ClipCountMany)))
+            await DeleteAsync(remainingClips, isPermanent: true);
+    }
+
+    private Task<SortException?> DeleteAsync(IReadOnlyList<Recording> clips, bool isPermanent)
+    {
+        var next = GetNext(clips);
+        return RunAsync(() =>
+        {
+            Sorter.Delete(clips, isPermanent);
+            return Task.FromResult((next?.FullPath, DescribeDeleted(clips, isPermanent)));
+        });
+    }
 
     private string DescribeMove(IReadOnlyList<Recording> clips, string folderName)
     {
@@ -316,7 +357,10 @@ else
         return (clips.Count == 1 ? one : many).With(clips.Count, folderName);
     }
 
-    private static string DescribeRecycled(IReadOnlyList<Recording> clips) => Format.Count(clips.Count, Texts.ClipRecycled, Texts.ClipsRecycled);
+    private static string DescribeDeleted(IReadOnlyList<Recording> clips, bool isPermanent) =>
+        isPermanent ? Format.Count(clips.Count, Texts.ClipDeleted, Texts.ClipsDeleted) : Format.Count(clips.Count, Texts.ClipRecycled, Texts.ClipsRecycled);
+
+    private Recording? GetNext(IReadOnlyList<Recording> clips) => _selected is not null && !clips.Contains(_selected) ? _selected : FindNext(clips);
 
     private async Task SortAsync(Action<IReadOnlyList<Recording>> sort, Func<IReadOnlyList<Recording>, string> describe)
     {
@@ -326,7 +370,7 @@ else
         var clips = _targets;
         var game = IsGameChosen ? TargetGame : null;
         _lastGame = game ?? _lastGame;
-        var next = _selected is not null && !clips.Contains(_selected) ? _selected : FindNext(clips);
+        var next = GetNext(clips);
 
         await RunAsync(() =>
         {
@@ -370,9 +414,10 @@ else
         return (clips.LastOrDefault()?.OriginalPath, (clips.All(c => c.IsBack) ? Texts.PutBackDone : Texts.PuttingBack).With(names));
     });
 
-    private async Task RunAsync(Func<Task<(string? Path, string Message)>> action)
+    private async Task<SortException?> RunAsync(Func<Task<(string? Path, string Message)>> action)
     {
         string? pathToSelect = null;
+        SortException? failure = null;
 
         Snackbar.RemoveByKey(MessageKey);
         _busy = true;
@@ -383,7 +428,9 @@ else
         }
         catch (SortException ex)
         {
-            Errors.Show(ex, MessageKey);
+            failure = ex;
+            if (!ex.HasNoRecycleBin)
+                Errors.Show(ex, MessageKey);
         }
         finally
         {
@@ -391,6 +438,7 @@ else
         }
 
         await LoadAsync(pathToSelect);
+        return failure;
     }
 
     private void OnTransferFinished(Transfer transfer) => Reload();

@@ -112,7 +112,7 @@ public sealed class UnusedClipsArchiveTests : IDisposable
 
         Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
         Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [clip], "Genichiro"));
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
+        Assert.Throws<SortException>(() => _sorter.Delete([clip], isPermanent: false));
 
         _gate.Set();
         await WaitAsync();
@@ -205,7 +205,7 @@ public sealed class UnusedClipsArchiveTests : IDisposable
     {
         var clip = AddClip();
 
-        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.RecycleBin }, [clip]);
+        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.Delete }, [clip]);
 
         Assert.False(File.Exists(clip.FullPath));
         Assert.True(_sorter.LastSorted.Single().IsRecycled);

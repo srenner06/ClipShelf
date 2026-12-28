@@ -1,0 +1,32 @@
+<MudDialog>
+    <DialogContent>
+        @if (Contents.Count > 0)
+        {
+            <ul class="shelf-delete-contents">
+                @foreach (var item in Contents)
+                {
+                    <li @key="item">@item</li>
+                }
+            </ul>
+        }
+        @if (Text.Length > 0)
+        {
+            <p class="shelf-dialog-hint">@Text</p>
+        }
+        <p class="shelf-delete-note @(IsPermanent ? "shelf-delete-permanent" : null)">
+            <MudIcon Icon="@(IsPermanent ? Icons.Material.Rounded.Warning : Icons.Material.Rounded.Delete)" Size="Size.Small" />
+            <span>@(IsPermanent ? Texts.DeletedPermanentlyNote : Texts.RecycledNote)</span>
+        </p>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="@(IsPermanent ? Color.Error : Color.Warning)" OnClick="() => Dialog.Close()">@Texts.Delete</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public bool IsPermanent { get; set; }
+    [Parameter] public IReadOnlyList<string> Contents { get; set; } = [];
+}

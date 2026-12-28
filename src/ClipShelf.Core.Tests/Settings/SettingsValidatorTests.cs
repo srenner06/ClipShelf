@@ -32,7 +32,7 @@ public sealed class SettingsValidatorTests
         var settings = new ClipShelfSettings { UnusedFolderName = name };
 
         Assert.NotNull(SettingsValidator.GetUnusedFolderError(settings));
-        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.RecycleBin }));
+        Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.Delete }));
         Assert.Null(SettingsValidator.GetUnusedFolderError(settings with { UnusedClips = UnusedClips.Archive, ArchiveFolder = @"M:\Backup" }));
         Assert.Null(SettingsValidator.GetFolderNameError(settings));
     }

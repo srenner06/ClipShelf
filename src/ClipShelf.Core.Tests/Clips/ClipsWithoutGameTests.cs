@@ -106,7 +106,7 @@ public sealed class ClipsWithoutGameTests : IDisposable
     [Fact]
     public async Task Need_no_game_for_the_recycle_bin()
     {
-        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.RecycleBin }, Clips);
+        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.Delete }, Clips);
         Assert.Empty(Entries());
 
         await _sorter.UndoAsync();

@@ -21,11 +21,11 @@
                 <p>@Texts.UnusedFolderText</p>
             </div>
         }
-        <MudRadio T="UnusedClips" Value="UnusedClips.RecycleBin" Color="Color.Primary">@Texts.UnusedToRecycleBin</MudRadio>
-        @if (Value.UnusedClips == UnusedClips.RecycleBin)
+        <MudRadio T="UnusedClips" Value="UnusedClips.Delete" Color="Color.Primary">@Texts.Delete</MudRadio>
+        @if (Value.UnusedClips == UnusedClips.Delete)
         {
             <div class="shelf-option">
-                <p>@Texts.UnusedRecycleBinText</p>
+                <p>@(Value.DeletesPermanently ? Texts.UnusedDeletedPermanently : Texts.UnusedRecycled)</p>
             </div>
         }
     </MudRadioGroup>

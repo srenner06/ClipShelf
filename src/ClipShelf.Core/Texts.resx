@@ -39,8 +39,14 @@
   <data name="ChooseLibraryFirst" xml:space="preserve">
     <value>Choose a main folder first.</value>
   </data>
+  <data name="ClipNotDeleted" xml:space="preserve">
+    <value>{0} could not be deleted</value>
+  </data>
   <data name="ClipNotMoved" xml:space="preserve">
     <value>{0} could not be moved</value>
+  </data>
+  <data name="ClipsDeleted" xml:space="preserve">
+    <value>{0} of {1} clips were deleted.</value>
   </data>
   <data name="ClipsMoved" xml:space="preserve">
     <value>{0} of {1} clips were moved.</value>
@@ -186,6 +192,9 @@
   <data name="ProjectNotCreated" xml:space="preserve">
     <value>The project could not be created</value>
   </data>
+  <data name="ProjectNotDeleted" xml:space="preserve">
+    <value>The project could not be deleted. Close programs that use its files, such as DaVinci Resolve</value>
+  </data>
   <data name="ProjectNotRenamed" xml:space="preserve">
     <value>The project could not be renamed. Close programs that use its files, such as DaVinci Resolve</value>
   </data>
@@ -211,7 +220,7 @@
     <value>The recording could not be renamed</value>
   </data>
   <data name="RecycleBinRefused" xml:space="preserve">
-    <value>{0} was not deleted, because Windows can't put it in the Recycle Bin. That's normal on network drives and USB sticks.</value>
+    <value>{0} was not deleted, because it can't go to the Recycle Bin. That's normal on network drives and USB sticks.</value>
   </data>
   <data name="ReportNotSent" xml:space="preserve">
     <value>The report could not be sent. Check your internet connection or try again later.</value>
@@ -246,8 +255,8 @@
   <data name="VideoNameTaken" xml:space="preserve">
     <value>This project already has a video called {0}. Choose another name.</value>
   </data>
-  <data name="VideoNotRecycled" xml:space="preserve">
-    <value>The video could not be moved to the Recycle Bin</value>
+  <data name="VideoNotDeleted" xml:space="preserve">
+    <value>The video could not be deleted completely</value>
   </data>
   <data name="VideoNotRenamed" xml:space="preserve">
     <value>The video could not be renamed</value>

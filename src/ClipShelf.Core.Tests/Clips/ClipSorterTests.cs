@@ -110,7 +110,7 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public async Task Recycles_and_restores_a_clip()
     {
-        _sorter.MoveToRecycleBin([AddClip()]);
+        _sorter.Delete([AddClip()], isPermanent: false);
         Assert.False(Exists(Clip));
 
         await _sorter.UndoAsync();
@@ -120,7 +120,7 @@ public sealed class ClipSorterTests : IDisposable
     [Fact]
     public async Task Recycles_footage_and_restores_it_to_its_project()
     {
-        _sorter.MoveToRecycleBin([AddClip(Footage)]);
+        _sorter.Delete([AddClip(Footage)], isPermanent: false);
         Assert.False(Exists(Footage));
 
         await _sorter.UndoAsync();
@@ -129,12 +129,46 @@ public sealed class ClipSorterTests : IDisposable
     }
 
     [Fact]
+    public void Deletes_a_clip_permanently_without_undo()
+    {
+        _sorter.Delete([AddClip()], isPermanent: true);
+
+        Assert.False(Exists(Clip));
+        Assert.Empty(Directory.GetFiles(_bin.Path));
+        Assert.Empty(_sorter.LastSorted);
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void Deletes_unused_clips_as_chosen(bool isPermanent, int recycledFiles)
+    {
+        _sorter.MoveToUnused(_settings with { UnusedClips = UnusedClips.Delete, DeletesPermanently = isPermanent }, [AddClip()]);
+
+        Assert.False(Exists(Clip));
+        Assert.Equal(recycledFiles, Directory.GetFiles(_bin.Path).Length);
+    }
+
+    [Fact]
+    public void Tells_that_the_recycle_bin_is_missing_for_several_clips()
+    {
+        _recycleBin.RefusedExtension = ".mkv";
+        var clips = new[] { AddClip(), AddClip("Sekiro/Raw/refused.mkv") };
+
+        var error = Assert.Throws<SortException>(() => _sorter.Delete(clips, isPermanent: false));
+
+        Assert.True(error.HasNoRecycleBin);
+        Assert.False(Exists(Clip));
+        Assert.True(Exists("Sekiro/Raw/refused.mkv"));
+    }
+
+    [Fact]
     public void Says_that_nothing_was_deleted_without_a_recycle_bin()
     {
         _recycleBin.RefusedExtension = ".mp4";
         var clip = AddClip();
 
-        var error = Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
+        var error = Assert.Throws<SortException>(() => _sorter.Delete([clip], isPermanent: false));
 
         Assert.StartsWith(clip.FileName, error.Message);
         Assert.Equal(new RecycleBinRefusedException(clip.FullPath).Message, error.Message);
@@ -186,7 +220,7 @@ public sealed class ClipSorterTests : IDisposable
 
         Assert.Throws<SortException>(() => _sorter.MoveToProject(_settings, [clip], "Genichiro"));
         Assert.Throws<SortException>(() => _sorter.MoveToUnused(_settings, [clip]));
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
+        Assert.Throws<SortException>(() => _sorter.Delete([clip], isPermanent: false));
 
         Assert.True(Exists(Clip));
         Assert.False(Exists("Sekiro/Projects"));
@@ -218,7 +252,7 @@ public sealed class ClipSorterTests : IDisposable
     {
         _recycleBin.Fails = true;
 
-        Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([AddClip()]));
+        Assert.Throws<SortException>(() => _sorter.Delete([AddClip()], isPermanent: false));
 
         Assert.True(Exists(Clip));
         Assert.Empty(_sorter.LastSorted);

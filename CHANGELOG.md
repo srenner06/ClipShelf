@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- New: Delete a project with everything in it. ClipShelf first shows what's inside
+- New: Choose in the settings what deleting means: move to the Recycle Bin, as before, or delete permanently
+- New: If a file can't go to the Recycle Bin, for example on a network drive, ClipShelf offers to delete it permanently
+- New: The button is now simply called "Delete". Yellow means Recycle Bin, red means permanently
+- Fixed: A file that is open in another program was reported as if there were no Recycle Bin
+
 ## 1.6.0
 
 - Highlight: **Find the right moment in long recordings.** Recordings of 10 minutes or more show a strip of pictures below the video. Point at it to see that moment larger, and click to jump there. Your marked moments show up on it too

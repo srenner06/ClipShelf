@@ -1,4 +1,5 @@
 using ClipShelf.UI.Appearance;
+using ClipShelf.UI.Deletion;
 using ClipShelf.UI.Library;
 using ClipShelf.UI.Previews;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ZoomState>();
         services.AddSingleton<ClipPreviews>();
         services.AddScoped<ErrorNotifier>();
+        services.AddScoped<DeletionPrompt>();
         services.AddScoped<LibraryView>();
         return services;
     }

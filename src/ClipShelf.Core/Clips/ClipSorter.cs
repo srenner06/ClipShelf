@@ -66,8 +66,8 @@ public sealed class ClipSorter
         {
             switch (settings.UnusedClips)
             {
-                case UnusedClips.RecycleBin:
-                    Recycle(recording, batch);
+                case UnusedClips.Delete:
+                    Delete(recording, batch, settings.DeletesPermanently);
                     break;
                 case UnusedClips.Archive:
                     MoveToArchive(settings, recording, batch);
@@ -79,7 +79,8 @@ public sealed class ClipSorter
             }
         });
 
-    public void MoveToRecycleBin(IReadOnlyList<Recording> recordings) => SortEach(recordings, Recycle);
+    public void Delete(IReadOnlyList<Recording> recordings, bool isPermanent) =>
+        SortEach(recordings, (recording, batch) => Delete(recording, batch, isPermanent), Texts.ClipsDeleted);
 
     public async Task<IReadOnlyList<UndoneClip>> UndoAsync()
     {
@@ -119,7 +120,7 @@ public sealed class ClipSorter
         }
     }
 
-    private static void SortEach(IReadOnlyList<Recording> recordings, Action<Recording, Guid> sort)
+    private static void SortEach(IReadOnlyList<Recording> recordings, Action<Recording, Guid> sort, string? summary = null)
     {
         var batch = Guid.NewGuid();
         var moved = 0;
@@ -139,7 +140,7 @@ public sealed class ClipSorter
             }
         }
 
-        ThrowIfAny(failures, Texts.ClipsMoved.With(moved, recordings.Count), recordings.Count);
+        ThrowIfAny(failures, (summary ?? Texts.ClipsMoved).With(moved, recordings.Count), recordings.Count);
     }
 
     private static void ThrowIfAny(List<SortException> failures, string summary, int clipCount)
@@ -148,14 +149,28 @@ public sealed class ClipSorter
             return;
 
         var firstFailure = failures.First();
-        throw clipCount == 1 ? firstFailure : new SortException($"{summary} {firstFailure.Message}", firstFailure) { IsBlocked = failures.Any(f => f.IsBlocked) };
+        throw clipCount == 1 ? firstFailure : new SortException($"{summary} {firstFailure.Message}", firstFailure)
+        {
+            IsBlocked = failures.Any(f => f.IsBlocked),
+            HasNoRecycleBin = failures.Any(f => f.HasNoRecycleBin),
+        };
     }
 
-    private void Recycle(Recording recording, Guid batch)
+    private void Delete(Recording recording, Guid batch, bool isPermanent)
     {
         _transfers.EnsureCanMove(recording.FullPath);
 
-        var recycledPath = Run(recording.FullPath, () => _recycleBin.Recycle(recording.FullPath));
+        if (isPermanent)
+        {
+            Run(recording.FullPath, () =>
+            {
+                File.Delete(recording.FullPath);
+                return recording.FullPath;
+            }, Texts.ClipNotDeleted);
+            return;
+        }
+
+        var recycledPath = Run(recording.FullPath, () => _recycleBin.Recycle(recording.FullPath), Texts.ClipNotDeleted);
         Remember(new SortedClip(batch, recording.FullPath, recycledPath, [], IsRecycled: true));
     }
 
@@ -325,7 +340,7 @@ public sealed class ClipSorter
             MomentStore.Move(moments.SourceFolder, moments.TargetFolder, recording.FileName);
     }
 
-    private static string Run(string path, Func<string> action)
+    private static string Run(string path, Func<string> action, string? problem = null)
     {
         try
         {
@@ -333,7 +348,7 @@ public sealed class ClipSorter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw FileError.ToSortException(Texts.ClipNotMoved.With(Path.GetFileName(path)), ex);
+            throw FileError.ToSortException((problem ?? Texts.ClipNotMoved).With(Path.GetFileName(path)), ex);
         }
     }
 }

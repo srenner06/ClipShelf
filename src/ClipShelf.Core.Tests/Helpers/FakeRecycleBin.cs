@@ -25,7 +25,7 @@ public sealed class FakeRecycleBin : IRecycleBin
 
         Directory.CreateDirectory(_folder);
         var target = Path.Combine(_folder, Path.GetFileName(path));
-        File.Move(path, target);
+        Directory.Move(path, target);
         return target;
     }
 
