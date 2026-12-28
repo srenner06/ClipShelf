@@ -6,9 +6,12 @@ Everything stays on your PC: no account, no cloud, no tracking.
 
 Website: [English](https://srenner06.github.io/ClipShelf/) · [Deutsch](https://srenner06.github.io/ClipShelf/de/)
 
-<picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/inbox-light.png"><img src="docs/screenshots/en/inbox-dark.png" alt="The inbox with a clip, its marked moments and the projects it can go to"></picture>
+[![Watch ClipShelf in 30 seconds](docs/demo/en.jpg)](https://srenner06.github.io/ClipShelf/)
+
+**[Watch the demo on the website](https://srenner06.github.io/ClipShelf/)** (30 seconds, no sound)
 
 - **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo. Long recordings show a strip of pictures, so you find the right spot quickly.
+- **Drag and drop:** drop recordings into the inbox, or footage and finished videos into a project.
 - **Works with plain OBS:** no script needed. If a file name contains the game, ClipShelf fills it in.
 - **Projects:** see what is still to do, as a list or as a board by status.
 - **DaVinci Resolve:** create a project with its footage and frame rate. This also works in the free edition.
@@ -16,6 +19,7 @@ Website: [English](https://srenner06.github.io/ClipShelf/) · [Deutsch](https://
 - **Storage:** see how much space each game and project uses.
 - **One recording, several projects:** make a full playthrough and a boss video from the same recording. It is only stored once.
 - **Archive:** move the footage of finished projects to another drive, and bring it back when you need it.
+- **Unused clips:** clips you didn't use stay visible on the game's page, so you can still watch, use or delete them.
 - **Plain folders:** your files stay normal files in normal folders, also without ClipShelf.
 
 ## Install
@@ -42,6 +46,9 @@ To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed ap
 |---|---|
 | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/home-light.png"><img src="docs/screenshots/en/home-dark.png" alt="Home page with clips to sort, projects to edit and videos to upload"></picture> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/board-light.png"><img src="docs/screenshots/en/board-dark.png" alt="Board with projects by status"></picture> |
 | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/project-light.png"><img src="docs/screenshots/en/project-dark.png" alt="Project page with videos, footage, tags and notes"></picture> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/storage-light.png"><img src="docs/screenshots/en/storage-dark.png" alt="Storage page with the space each game uses"></picture> |
+| <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/inbox-light.png"><img src="docs/screenshots/en/inbox-dark.png" alt="The inbox with a clip, its strip of pictures and marked moments"></picture> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/game-light.png"><img src="docs/screenshots/en/game-dark.png" alt="A game's page with its projects and unused clips"></picture> |
+
+The games in these pictures are invented. The boss fight in the demo is from Hollow Knight by Team Cherry.
 
 ## How it works
 
@@ -51,17 +58,17 @@ Choose the folder OBS saves to as your main folder. ClipShelf keeps one folder p
 
 ```
 OBS Captures\
-└─ Elden Ring\
+└─ Saltwick\
    ├─ cover.jpg                     picture of the game, optional
    ├─ moments.json                  moments you marked in its recordings
    ├─ Raw\                          new recordings, optional
    ├─ Unused\                       clips you don't need for a project
    └─ Projects\
-      └─ Messmer\
+      └─ The Lamplighter\
          ├─ cover.jpg               picture of the project, optional
          ├─ Footage\                recordings used in this project
-         │  └─ 2026-09-13 18-59-43.mp4
-         ├─ Full fight.mov          video exported from your editor
+         │  └─ 2026-12-23 21-14-02.mp4
+         ├─ Full fight.mp4          video exported from your editor
          ├─ Full fight.jpg          its thumbnail, with the same name
          └─ project.json            tags, notes, video details and archived recordings
 ```
@@ -74,7 +81,7 @@ New recordings appear in the inbox from three places:
 | Directly in a game's folder | Pick a project |
 | Directly in the main folder | Pick a game, then a project |
 
-If the file name contains the game, such as `Elden Ring 2026-12-26 20-00-00.mp4`, ClipShelf fills it in and you only confirm it. Many recorders name their files this way.
+If the file name contains the game, such as `Saltwick 2026-12-26 20-00-00.mp4`, ClipShelf fills it in and you only confirm it. Many recorders name their files this way.
 
 `Raw` can have another name, which you set in the settings. Videos in other subfolders are left alone. Finished videos lying directly in one of these folders also show up as new recordings, so keep them in a project or a folder of their own.
 
@@ -83,6 +90,23 @@ If a recording is in the wrong game, choose **Other game** when you sort it.
 Sort a recording before importing it into your video editor. It stays in `Footage` from then on, so the editor's links keep working.
 
 ClipShelf never overwrites a recording or video, and it leaves recordings alone that are still being written. Undo works until you close the app. Pages update on their own when files change.
+
+### Drag and drop
+
+Drop videos or whole folders into the inbox, or onto **Footage** or **Videos** in a project. ClipShelf asks each time whether to copy or move them. A copy needs the space again, and undoing it only removes the copy.
+
+Files that are already there are left out. If a recording seems to be in ClipShelf already, for example in another project, it tells you where before you choose. It compares the size, the name and the date, not the content.
+
+### Keyboard shortcuts
+
+| Keys | What they do |
+|---|---|
+| `Shift` + `←` or `→` | One frame back or forward. Hold them for slow motion |
+| `F2` | Rename the open recording |
+| `Del` | Delete the open video, or the selected clips |
+| `Ctrl` + `Z` | Undo |
+
+The keyboard button at the top of the sidebar shows all shortcuts. In a project, **Use frame as cover** turns the picture you see into the project's cover.
 
 ### Several recording folders
 
@@ -129,7 +153,7 @@ A video counts as exported once a file with its name is in the project folder. S
 
 ### One recording in several projects
 
-**Use in another project** on a clip in a project's footage adds it to a second project of the same game. Both folders then contain the real file, but Windows stores it only once (a hard link). You can rename, archive or delete one without affecting the other. This needs a drive formatted with NTFS. Explorer counts the file in both folders, while ClipShelf's storage page counts it once per game.
+**Use in or move to another project** on a clip in a project's footage does one of two things: it moves the clip to another project of the same game, or adds it there while it stays in this one. If you add it, both folders contain the real file, but Windows stores it only once (a hard link). You can rename, archive or delete one without affecting the other. This needs a drive formatted with NTFS. Explorer counts the file in both folders, while ClipShelf's storage page counts it once per game.
 
 If you archive both projects, the archive keeps one copy. The space on your PC is freed once every project that uses the recording is archived.
 
@@ -137,7 +161,15 @@ If you archive both projects, the archive keeps one copy. The space on your PC i
 
 You can choose an archive in the settings, for example a folder on another drive. It gets one folder per game. It has to be outside the main folder, or it would show up as a game. When a recording goes to another drive, ClipShelf copies it, checks the copy and only then removes the original.
 
-Clips you don't need go to the archive, to a folder in the game or to the Recycle Bin. You can also delete recordings, exported videos and whole projects: open one and click **Delete**. Files go to the Recycle Bin, or are deleted permanently if you choose that in the settings. Network drives and most USB sticks have no Recycle Bin, so ClipShelf asks there whether to delete permanently. When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
+**Not using it** in the inbox puts a clip into the archive or into a folder in the game, or deletes it. You choose which in the settings. The game's page lists the clips you didn't use under **Unused clips**, where you can watch them, bring them back to the inbox or delete them. If you only want to see those in the game's folder, hide the archive in the settings.
+
+When a project is finished, **Archive** moves its footage to the archive too and remembers where it is. **Link archived** adds recordings you moved there yourself, without touching them.
+
+### Deleting
+
+You can delete recordings, exported videos and whole projects: open one and click **Delete**. Files go to the Recycle Bin, or are deleted permanently if you choose that in the settings. ClipShelf asks first. For clips in the inbox that go to the Recycle Bin, you can turn the question off.
+
+Network drives and most USB sticks have no Recycle Bin, so ClipShelf asks there whether to delete permanently.
 
 ### DaVinci Resolve
 

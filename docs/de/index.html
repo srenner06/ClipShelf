@@ -48,23 +48,25 @@
             </div>
         </section>
 
+        <video class="demo" src="../demo/de.mp4" poster="../demo/de.jpg" width="1440" height="988" controls muted playsinline preload="none" aria-label="ClipShelf in 30 Sekunden: Eine neue Aufnahme eines Bosskampfs erscheint, bekommt einen markierten Moment, ein Projekt und ein Cover und steht dann auf dem Board"></video>
+
         <fieldset class="tour">
             <legend>Was du mit ClipShelf machen kannst</legend>
             <label class="feature">
                 <input type="radio" name="page" value="inbox" checked>
                 <strong>Neue Clips sortieren</strong>
-                <span>Neue Aufnahmen erscheinen von selbst, mit Bild und Länge. Spiel sie ab, markiere gute Momente und wähle ein Projekt.</span>
+                <span>Neue Aufnahmen erscheinen von selbst, oder du ziehst sie hinein. Finde im Bilderstreifen die richtige Stelle, markiere sie und wähle ein Projekt.</span>
             </label>
             <a class="page" href="../screenshots/de/inbox-dark.png">
                 <picture>
                     <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/inbox-light.png">
-                    <img src="../screenshots/de/inbox-dark.png" width="1920" height="1200" alt="Der Eingang: links neue Aufnahmen nach Spiel, rechts ein Clip mit markierten Momenten, darunter die Projekte, in die er kann">
+                    <img src="../screenshots/de/inbox-dark.png" width="1920" height="1200" alt="Der Eingang: links neue Aufnahmen nach Spiel, rechts ein Clip mit Bilderstreifen und markierten Momenten, darunter die Projekte, in die er kann">
                 </picture>
             </a>
             <label class="feature">
                 <input type="radio" name="page" value="project">
                 <strong>Alles an einem Ort</strong>
-                <span>Rohmaterial, Videos, Tags und Notizen stehen auf einer Seite. ClipShelf kann das Projekt auch in DaVinci Resolve anlegen.</span>
+                <span>Rohmaterial, Videos, Tags und Notizen stehen auf einer Seite. ClipShelf kann das Projekt auch in DaVinci Resolve für dich anlegen.</span>
             </label>
             <a class="page" href="../screenshots/de/project-dark.png">
                 <picture>
@@ -91,7 +93,18 @@
             <a class="page" href="../screenshots/de/storage-dark.png">
                 <picture>
                     <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/storage-light.png">
-                    <img src="../screenshots/de/storage-dark.png" width="1920" height="1200" alt="Der Speicherplatz jedes Spiels, aufgeteilt in neue Aufnahmen, Rohmaterial, Videos und andere Dateien">
+                    <img src="../screenshots/de/storage-dark.png" width="1920" height="1200" alt="Der Speicherplatz jedes Spiels, aufgeteilt in neue Aufnahmen, Rohmaterial, Videos, nicht verwendete Clips und andere Dateien">
+                </picture>
+            </a>
+            <label class="feature">
+                <input type="radio" name="page" value="game">
+                <strong>Nicht verwendete Clips im Blick</strong>
+                <span>Was du nicht gebraucht hast, steht auf der Seite des Spiels. Sieh es dir an, hol es zurück oder lösch es.</span>
+            </label>
+            <a class="page" href="../screenshots/de/game-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/game-light.png">
+                    <img src="../screenshots/de/game-dark.png" width="1920" height="1200" alt="Die Seite eines Spiels mit seinen Projekten und den nicht verwendeten Clips darunter">
                 </picture>
             </a>
         </fieldset>
@@ -105,7 +118,7 @@
                 <dt>Alles bleibt auf deinem PC</dt>
                 <dd>ClipShelf lädt deine Aufnahmen nie hoch. Es geht nur online, um nach Updates zu suchen (das kannst du ausschalten), um ein Cover zu finden, wenn du danach suchst, um den Titel eines Videos zu lesen, wenn du seinen YouTube-Link einträgst, und um einen Fehlerbericht zu senden, wenn du das möchtest.</dd>
                 <dt>Vorsichtig mit deinen Dateien</dt>
-                <dd>ClipShelf überschreibt nie eine Aufnahme, und du kannst das Sortieren rückgängig machen. Kommt ein Clip auf ein anderes Laufwerk, wird die Kopie geprüft, bevor das Original entfernt wird.</dd>
+                <dd>ClipShelf überschreibt nie eine Aufnahme, du kannst das Sortieren rückgängig machen, und Gelöschtes kommt in den Papierkorb, wenn du nichts anderes einstellst. Kommt ein Clip auf ein anderes Laufwerk, wird die Kopie geprüft, bevor das Original entfernt wird.</dd>
                 <dt>Open Source</dt>
                 <dd>Jeder kann den Code lesen und das alles nachprüfen. <a href="https://github.com/srenner06/ClipShelf">Auf GitHub ansehen</a></dd>
             </dl>
@@ -118,16 +131,16 @@
                 <p>Sortiere einen Clip, bevor du ihn in dein Schnittprogramm holst. Dann bleibt er, wo er ist, und das Programm verliert ihn nicht.</p>
             </div>
             <ul class="tree">
-                <li>Ashen Peaks
+                <li>Saltwick
                     <ul>
                         <li>Raw <span>neue Aufnahmen</span></li>
                         <li>Projects
                             <ul>
-                                <li>Frost Warden
+                                <li>The Lamplighter
                                     <ul>
                                         <li>Footage
                                             <ul>
-                                                <li class="file">2026-12-19 21-14-02.mp4</li>
+                                                <li class="file">2026-12-23 21-14-02.mp4</li>
                                             </ul>
                                         </li>
                                         <li class="file video">Ganzer Kampf.mp4 <span>dein fertiges Video</span></li>
@@ -175,7 +188,7 @@
         <a href="https://github.com/srenner06/ClipShelf/releases">Alle Versionen</a>
         <a href="https://github.com/srenner06/ClipShelf/issues">Problem melden</a>
         <a href="https://github.com/srenner06/ClipShelf/blob/main/LICENSE">MIT-Lizenz</a>
-        <p>Die Spiele auf den Bildern sind erfunden.</p>
+        <p>Die Spiele auf den Bildern sind erfunden. Der Bosskampf im Video ist aus Hollow Knight von Team Cherry.</p>
     </footer>
 
     <dialog class="viewer" aria-label="Größeres Bild">

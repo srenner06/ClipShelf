@@ -47,23 +47,25 @@
             </div>
         </section>
 
+        <video class="demo" src="demo/en.mp4" poster="demo/en.jpg" width="1440" height="988" controls muted playsinline preload="none" aria-label="ClipShelf in 30 seconds: a new recording of a boss fight appears, gets a marked moment, a project and a cover, and shows up on the board"></video>
+
         <fieldset class="tour">
             <legend>What you can do with ClipShelf</legend>
             <label class="feature">
                 <input type="radio" name="page" value="inbox" checked>
                 <strong>Sort new clips</strong>
-                <span>New recordings appear on their own, with a picture and their length. Play them, mark the good moments and pick a project.</span>
+                <span>New recordings appear on their own, or you drop them in. Find the right spot in a strip of pictures, mark it and pick a project.</span>
             </label>
             <a class="page" href="screenshots/en/inbox-dark.png">
                 <picture>
                     <source media="(prefers-color-scheme: light)" srcset="screenshots/en/inbox-light.png">
-                    <img src="screenshots/en/inbox-dark.png" width="1920" height="1200" alt="The inbox: new recordings by game on the left, a clip with marked moments on the right, and the projects it can go to below">
+                    <img src="screenshots/en/inbox-dark.png" width="1920" height="1200" alt="The inbox: new recordings by game on the left, a clip with a strip of pictures and marked moments on the right, and the projects it can go to below">
                 </picture>
             </a>
             <label class="feature">
                 <input type="radio" name="page" value="project">
                 <strong>Keep everything together</strong>
-                <span>Footage, videos, tags and notes are on one page. ClipShelf can also set up the project in DaVinci Resolve.</span>
+                <span>Footage, videos, tags and notes are on one page. ClipShelf can also create the project in DaVinci Resolve for you.</span>
             </label>
             <a class="page" href="screenshots/en/project-dark.png">
                 <picture>
@@ -90,7 +92,18 @@
             <a class="page" href="screenshots/en/storage-dark.png">
                 <picture>
                     <source media="(prefers-color-scheme: light)" srcset="screenshots/en/storage-light.png">
-                    <img src="screenshots/en/storage-dark.png" width="1920" height="1200" alt="The space each game uses, split into new recordings, footage, videos and other files">
+                    <img src="screenshots/en/storage-dark.png" width="1920" height="1200" alt="The space each game uses, split into new recordings, footage, videos, unused clips and other files">
+                </picture>
+            </a>
+            <label class="feature">
+                <input type="radio" name="page" value="game">
+                <strong>Don't lose track of unused clips</strong>
+                <span>What you didn't need is listed on the game's page. Watch it, bring it back or delete it.</span>
+            </label>
+            <a class="page" href="screenshots/en/game-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="screenshots/en/game-light.png">
+                    <img src="screenshots/en/game-dark.png" width="1920" height="1200" alt="A game's page with its projects, and the unused clips below">
                 </picture>
             </a>
         </fieldset>
@@ -104,7 +117,7 @@
                 <dt>Everything stays on your PC</dt>
                 <dd>ClipShelf never uploads your recordings. It only goes online to check for updates, which you can turn off, to find a game's cover when you search for one, to read a video's title when you add its YouTube link, and to send an error report if you choose to.</dd>
                 <dt>Careful with your files</dt>
-                <dd>It never overwrites a recording, and you can undo sorting. When a clip goes to another drive, the copy is checked before the original is removed.</dd>
+                <dd>It never overwrites a recording, you can undo sorting, and deleted files go to the Recycle Bin unless you change that. When a clip goes to another drive, the copy is checked before the original is removed.</dd>
                 <dt>Open source</dt>
                 <dd>Anyone can read the code and check all of this. <a href="https://github.com/srenner06/ClipShelf">See it on GitHub</a></dd>
             </dl>
@@ -117,16 +130,16 @@
                 <p>Sort a clip before you add it to your video editor. It then stays where it is, and the editor doesn't lose it.</p>
             </div>
             <ul class="tree">
-                <li>Ashen Peaks
+                <li>Saltwick
                     <ul>
                         <li>Raw <span>new recordings</span></li>
                         <li>Projects
                             <ul>
-                                <li>Frost Warden
+                                <li>The Lamplighter
                                     <ul>
                                         <li>Footage
                                             <ul>
-                                                <li class="file">2026-12-19 21-14-02.mp4</li>
+                                                <li class="file">2026-12-23 21-14-02.mp4</li>
                                             </ul>
                                         </li>
                                         <li class="file video">Full fight.mp4 <span>your finished video</span></li>
@@ -174,7 +187,7 @@
         <a href="https://github.com/srenner06/ClipShelf/releases">All versions</a>
         <a href="https://github.com/srenner06/ClipShelf/issues">Report a problem</a>
         <a href="https://github.com/srenner06/ClipShelf/blob/main/LICENSE">MIT license</a>
-        <p>The games in the pictures are invented.</p>
+        <p>The games in the pictures are invented. The boss fight in the video is from Hollow Knight by Team Cherry.</p>
     </footer>
 
     <dialog class="viewer" aria-label="Larger picture">
