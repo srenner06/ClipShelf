@@ -5,16 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ClipShelf: sort your game recordings into projects</title>
     <meta name="description" content="A free Windows app that sorts your game recordings into projects, from raw clip to finished video.">
-    <meta name="theme-color" content="#15171b">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
     <meta property="og:type" content="website">
     <meta property="og:title" content="ClipShelf">
     <meta property="og:description" content="Sort your game recordings into projects, from raw clip to finished video.">
     <meta property="og:url" content="https://srenner06.github.io/ClipShelf/">
-    <meta property="og:image" content="https://srenner06.github.io/ClipShelf/inbox.png">
+    <meta property="og:image" content="https://srenner06.github.io/ClipShelf/screenshots/en/inbox-dark.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://srenner06.github.io/ClipShelf/">
+    <link rel="alternate" hreflang="en" href="https://srenner06.github.io/ClipShelf/">
+    <link rel="alternate" hreflang="de" href="https://srenner06.github.io/ClipShelf/de/">
+    <link rel="alternate" hreflang="x-default" href="https://srenner06.github.io/ClipShelf/">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="site.css">
+    <script src="site.js"></script>
 </head>
 <body>
     <header class="top">
@@ -22,6 +28,11 @@
         <nav aria-label="Links">
             <a href="https://github.com/srenner06/ClipShelf#readme">Guide</a>
             <a href="https://github.com/srenner06/ClipShelf">GitHub</a>
+            <a href="de/" hreflang="de" lang="de">Deutsch</a>
+            <button class="theme" type="button" title="Switch between light and dark" aria-label="Switch between light and dark" hidden>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            </button>
         </nav>
     </header>
 
@@ -40,27 +51,47 @@
             <label class="feature">
                 <input type="radio" name="page" value="inbox" checked>
                 <strong>Sort new clips</strong>
-                <span>New recordings appear on their own. Play them, mark the good moments and pick a project.</span>
+                <span>New recordings appear on their own, with a picture and their length. Play them, mark the good moments and pick a project.</span>
             </label>
-            <a class="page" href="inbox.png"><img src="inbox.png" width="1920" height="1200" alt="The inbox: new recordings by game on the left, a clip with marked moments on the right, and the projects it can go to below"></a>
+            <a class="page" href="screenshots/en/inbox-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="screenshots/en/inbox-light.png">
+                    <img src="screenshots/en/inbox-dark.png" width="1920" height="1200" alt="The inbox: new recordings by game on the left, a clip with marked moments on the right, and the projects it can go to below">
+                </picture>
+            </a>
             <label class="feature">
                 <input type="radio" name="page" value="project">
                 <strong>Keep everything together</strong>
                 <span>Footage, videos, tags and notes are on one page. ClipShelf can also set up the project in DaVinci Resolve.</span>
             </label>
-            <a class="page" href="project.png"><img src="project.png" width="1920" height="1200" alt="A project with its videos, footage, tags and notes"></a>
+            <a class="page" href="screenshots/en/project-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="screenshots/en/project-light.png">
+                    <img src="screenshots/en/project-dark.png" width="1920" height="1200" alt="A project with its videos, footage, tags and notes">
+                </picture>
+            </a>
             <label class="feature">
                 <input type="radio" name="page" value="board">
                 <strong>See what's left to do</strong>
                 <span>ClipShelf looks at your files to tell what still needs editing or uploading, and what is done.</span>
             </label>
-            <a class="page" href="board.png"><img src="board.png" width="1920" height="1200" alt="All projects in four columns: to do, editing, to upload and done"></a>
+            <a class="page" href="screenshots/en/board-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="screenshots/en/board-light.png">
+                    <img src="screenshots/en/board-dark.png" width="1920" height="1200" alt="All projects in four columns: to do, editing, to upload and done">
+                </picture>
+            </a>
             <label class="feature">
                 <input type="radio" name="page" value="storage">
                 <strong>Get your space back</strong>
                 <span>Move the footage of finished projects to another drive, and bring it back when you need it.</span>
             </label>
-            <a class="page" href="storage.png"><img src="storage.png" width="1920" height="1200" alt="The space each game uses, split into new recordings, footage, videos and other files"></a>
+            <a class="page" href="screenshots/en/storage-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="screenshots/en/storage-light.png">
+                    <img src="screenshots/en/storage-dark.png" width="1920" height="1200" alt="The space each game uses, split into new recordings, footage, videos and other files">
+                </picture>
+            </a>
         </fieldset>
 
         <section class="split">
@@ -117,15 +148,15 @@
                 <dd>All clips in one folder are fine. You pick the game when you sort a clip, and if the file name contains it, ClipShelf fills it in.</dd>
                 <dt>OBS with a folder per game</dt>
                 <dd>A free script puts each recording into the right game's folder. <a href="https://github.com/srenner06/ClipShelf#recording-with-obs">Set up the script</a></dd>
-                <dt>Other recorders</dt>
-                <dd>They work too, if they save to one folder or to one folder per game.</dd>
+                <dt>Other recorders, or several at once</dt>
+                <dd>They work too, with all clips in one folder or with a folder per game. Add a folder for each program, and all your clips show up in the same inbox.</dd>
             </dl>
         </section>
 
         <section class="split">
             <div>
                 <h2>Good to know before you install</h2>
-                <p>It runs on 64-bit Windows 10 and 11, in English and German, and needs no admin rights.</p>
+                <p>It runs on 64-bit Windows 10 and 11, in English and German, with a light and a dark theme, and needs no admin rights.</p>
             </div>
             <dl>
                 <dt>Windows may warn you</dt>
@@ -144,5 +175,12 @@
         <a href="https://github.com/srenner06/ClipShelf/blob/main/LICENSE">MIT license</a>
         <p>The games in the pictures are invented.</p>
     </footer>
+
+    <dialog class="viewer" aria-label="Larger picture">
+        <img alt="">
+        <button type="button" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </dialog>
 </body>
 </html>

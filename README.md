@@ -4,7 +4,9 @@ A Windows app for organizing game recordings: sort new clips into projects, with
 
 Everything stays on your PC: no account, no cloud, no tracking.
 
-![The inbox with a clip, its marked moments and the projects it can go to](docs/inbox.png)
+Website: [English](https://srenner06.github.io/ClipShelf/) · [Deutsch](https://srenner06.github.io/ClipShelf/de/)
+
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/inbox-light.png"><img src="docs/screenshots/en/inbox-dark.png" alt="The inbox with a clip, its marked moments and the projects it can go to"></picture>
 
 - **Inbox:** watch new recordings, mark good moments and sort several clips at once, with undo.
 - **Works with plain OBS:** no script needed. If a file name contains the game, ClipShelf fills it in.
@@ -38,8 +40,8 @@ To uninstall it, open **Settings > Uninstall** in ClipShelf, or the installed ap
 
 | | |
 |---|---|
-| ![Home page with clips to sort, projects to edit and videos to upload](docs/home.png) | ![Board with projects by status](docs/board.png) |
-| ![Project page with videos, footage, tags and notes](docs/project.png) | ![Storage page with the space each game uses](docs/storage.png) |
+| <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/home-light.png"><img src="docs/screenshots/en/home-dark.png" alt="Home page with clips to sort, projects to edit and videos to upload"></picture> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/board-light.png"><img src="docs/screenshots/en/board-dark.png" alt="Board with projects by status"></picture> |
+| <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/project-light.png"><img src="docs/screenshots/en/project-dark.png" alt="Project page with videos, footage, tags and notes"></picture> | <picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/en/storage-light.png"><img src="docs/screenshots/en/storage-dark.png" alt="Storage page with the space each game uses"></picture> |
 
 ## How it works
 

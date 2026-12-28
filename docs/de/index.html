@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClipShelf: Spielaufnahmen in Projekte sortieren</title>
+    <meta name="description" content="Eine kostenlose Windows-App, die deine Spielaufnahmen in Projekte sortiert, vom rohen Clip bis zum fertigen Video.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ClipShelf">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:description" content="Sortiere deine Spielaufnahmen in Projekte, vom rohen Clip bis zum fertigen Video.">
+    <meta property="og:url" content="https://srenner06.github.io/ClipShelf/de/">
+    <meta property="og:image" content="https://srenner06.github.io/ClipShelf/screenshots/de/inbox-dark.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://srenner06.github.io/ClipShelf/de/">
+    <link rel="alternate" hreflang="en" href="https://srenner06.github.io/ClipShelf/">
+    <link rel="alternate" hreflang="de" href="https://srenner06.github.io/ClipShelf/de/">
+    <link rel="alternate" hreflang="x-default" href="https://srenner06.github.io/ClipShelf/">
+    <link rel="icon" href="../icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../site.css">
+    <script src="../site.js"></script>
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="./"><img src="../icon.svg" alt="" width="36" height="36">ClipShelf</a>
+        <nav aria-label="Links">
+            <a href="https://github.com/srenner06/ClipShelf#readme" hreflang="en">Anleitung</a>
+            <a href="https://github.com/srenner06/ClipShelf">GitHub</a>
+            <a href="../" hreflang="en" lang="en">English</a>
+            <button class="theme" type="button" title="Zwischen hell und dunkel wechseln" aria-label="Zwischen hell und dunkel wechseln" hidden>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h1>Sortiere deine Spielaufnahmen in Projekte</h1>
+            <p>ClipShelf zeigt dir jeden neuen Clip, legt ihn ins richtige Projekt und behält den Überblick, bis das Video fertig ist.</p>
+            <div class="download">
+                <a class="button" href="https://github.com/srenner06/ClipShelf/releases/latest/download/ClipShelf-win-Setup.exe">Für Windows herunterladen</a>
+                <p>Kostenlos und ohne Konto. Deine Aufnahmen bleiben auf deinem PC.</p>
+            </div>
+        </section>
+
+        <fieldset class="tour">
+            <legend>Was du mit ClipShelf machen kannst</legend>
+            <label class="feature">
+                <input type="radio" name="page" value="inbox" checked>
+                <strong>Neue Clips sortieren</strong>
+                <span>Neue Aufnahmen erscheinen von selbst, mit Bild und Länge. Spiel sie ab, markiere gute Momente und wähle ein Projekt.</span>
+            </label>
+            <a class="page" href="../screenshots/de/inbox-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/inbox-light.png">
+                    <img src="../screenshots/de/inbox-dark.png" width="1920" height="1200" alt="Der Eingang: links neue Aufnahmen nach Spiel, rechts ein Clip mit markierten Momenten, darunter die Projekte, in die er kann">
+                </picture>
+            </a>
+            <label class="feature">
+                <input type="radio" name="page" value="project">
+                <strong>Alles an einem Ort</strong>
+                <span>Rohmaterial, Videos, Tags und Notizen stehen auf einer Seite. ClipShelf kann das Projekt auch in DaVinci Resolve anlegen.</span>
+            </label>
+            <a class="page" href="../screenshots/de/project-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/project-light.png">
+                    <img src="../screenshots/de/project-dark.png" width="1920" height="1200" alt="Ein Projekt mit seinen Videos, Rohmaterial, Tags und Notizen">
+                </picture>
+            </a>
+            <label class="feature">
+                <input type="radio" name="page" value="board">
+                <strong>Sehen, was noch ansteht</strong>
+                <span>ClipShelf erkennt an deinen Dateien, was noch geschnitten oder hochgeladen werden muss und was fertig ist.</span>
+            </label>
+            <a class="page" href="../screenshots/de/board-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/board-light.png">
+                    <img src="../screenshots/de/board-dark.png" width="1920" height="1200" alt="Alle Projekte in vier Spalten: zu erledigen, in Arbeit, hochzuladen und fertig">
+                </picture>
+            </a>
+            <label class="feature">
+                <input type="radio" name="page" value="storage">
+                <strong>Wieder Platz schaffen</strong>
+                <span>Verschiebe das Rohmaterial fertiger Projekte auf ein anderes Laufwerk und hol es zurück, wenn du es brauchst.</span>
+            </label>
+            <a class="page" href="../screenshots/de/storage-dark.png">
+                <picture>
+                    <source media="(prefers-color-scheme: light)" srcset="../screenshots/de/storage-light.png">
+                    <img src="../screenshots/de/storage-dark.png" width="1920" height="1200" alt="Der Speicherplatz jedes Spiels, aufgeteilt in neue Aufnahmen, Rohmaterial, Videos und andere Dateien">
+                </picture>
+            </a>
+        </fieldset>
+
+        <section class="split">
+            <div>
+                <h2>Deine Aufnahmen gehören dir</h2>
+                <p>Kein Konto, keine Cloud, kein Tracking, keine Werbung.</p>
+            </div>
+            <dl>
+                <dt>Alles bleibt auf deinem PC</dt>
+                <dd>ClipShelf lädt deine Aufnahmen nie hoch. Es geht nur online, um nach Updates zu suchen (das kannst du ausschalten), um ein Cover zu finden, wenn du danach suchst, um den Titel eines Videos zu lesen, wenn du seinen YouTube-Link einträgst, und um einen Fehlerbericht zu senden, wenn du das möchtest.</dd>
+                <dt>Vorsichtig mit deinen Dateien</dt>
+                <dd>ClipShelf überschreibt nie eine Aufnahme, und du kannst das Sortieren rückgängig machen. Kommt ein Clip auf ein anderes Laufwerk, wird die Kopie geprüft, bevor das Original entfernt wird.</dd>
+                <dt>Open Source</dt>
+                <dd>Jeder kann den Code lesen und das alles nachprüfen. <a href="https://github.com/srenner06/ClipShelf">Auf GitHub ansehen</a></dd>
+            </dl>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>Deine Dateien bleiben normale Dateien</h2>
+                <p>Es gibt keinen Import und keine versteckte Bibliothek. Jedes Spiel hat einen Ordner und jedes Projekt darin auch. So findest du alles im Explorer, auch ohne ClipShelf.</p>
+                <p>Sortiere einen Clip, bevor du ihn in dein Schnittprogramm holst. Dann bleibt er, wo er ist, und das Programm verliert ihn nicht.</p>
+            </div>
+            <ul class="tree">
+                <li>Ashen Peaks
+                    <ul>
+                        <li>Raw <span>neue Aufnahmen</span></li>
+                        <li>Projects
+                            <ul>
+                                <li>Frost Warden
+                                    <ul>
+                                        <li>Footage
+                                            <ul>
+                                                <li class="file">2026-12-19 21-14-02.mp4</li>
+                                            </ul>
+                                        </li>
+                                        <li class="file video">Ganzer Kampf.mp4 <span>dein fertiges Video</span></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>Es passt dazu, wie du aufnimmst</h2>
+                <p>Wähle den Ordner mit deinen Aufnahmen, und schon kann es losgehen.</p>
+            </div>
+            <dl>
+                <dt>OBS ohne Extras</dt>
+                <dd>Alle Clips dürfen in einem Ordner liegen. Das Spiel wählst du beim Sortieren, und steht es im Dateinamen, trägt ClipShelf es ein.</dd>
+                <dt>OBS mit einem Ordner pro Spiel</dt>
+                <dd>Ein kostenloses Skript legt jede Aufnahme in den Ordner des richtigen Spiels. <a href="https://github.com/srenner06/ClipShelf#recording-with-obs" hreflang="en">Skript einrichten (Englisch)</a></dd>
+                <dt>Andere Aufnahmeprogramme, auch mehrere</dt>
+                <dd>Auch das geht, mit allen Clips in einem Ordner oder einem Ordner pro Spiel. Füge für jedes Programm einen Ordner hinzu, und alle Clips erscheinen im selben Eingang.</dd>
+            </dl>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>Gut zu wissen vor der Installation</h2>
+                <p>ClipShelf läuft unter Windows 10 und 11 (64&nbsp;Bit), auf Deutsch und Englisch, hell oder dunkel, und braucht keine Administratorrechte.</p>
+            </div>
+            <dl>
+                <dt>Windows warnt dich vielleicht</dt>
+                <dd>Das Installationsprogramm ist nicht signiert, deshalb siehst du vielleicht <span class="keep">„Der Computer wurde durch Windows geschützt“.</span> Hast du es von hier oder von GitHub, klick auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>.</dd>
+                <dt>Updates</dt>
+                <dd>ClipShelf sucht beim Start nach einer neuen Version und installiert sie, wenn du es sagst.</dd>
+                <dt>Deinstallieren</dt>
+                <dd>Entferne es wie jede andere App in Windows. Deine Aufnahmen und Projekte bleiben.</dd>
+            </dl>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/srenner06/ClipShelf/releases">Alle Versionen</a>
+        <a href="https://github.com/srenner06/ClipShelf/issues">Problem melden</a>
+        <a href="https://github.com/srenner06/ClipShelf/blob/main/LICENSE">MIT-Lizenz</a>
+        <p>Die Spiele auf den Bildern sind erfunden.</p>
+    </footer>
+
+    <dialog class="viewer" aria-label="Größeres Bild">
+        <img alt="">
+        <button type="button" title="Schließen" aria-label="Schließen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </dialog>
+</body>
+</html>

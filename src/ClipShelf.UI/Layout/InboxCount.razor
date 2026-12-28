@@ -1,0 +1,66 @@
+@implements IDisposable
+@inject SettingsStore SettingsStore
+@inject LibraryWatcher Watcher
+@inject TransferQueue Transfers
+@inject NavigationManager Navigation
+
+@if (_count > 0)
+{
+    <span class="shelf-nav-count" title="@Format.Count(_count, Texts.ClipCountOne, Texts.ClipCountMany)">@_count</span>
+}
+
+@code {
+    private int _count;
+    private int _activeTransfers;
+    private int _latestLoad;
+
+    protected override Task OnInitializedAsync()
+    {
+        Watcher.Changed += Refresh;
+        Transfers.Changed += OnTransfersChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+        return LoadAsync();
+    }
+
+    public void Dispose()
+    {
+        Watcher.Changed -= Refresh;
+        Transfers.Changed -= OnTransfersChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => Refresh();
+
+    private void OnTransfersChanged()
+    {
+        var activeTransfers = Transfers.Active.Count;
+        if (Interlocked.Exchange(ref _activeTransfers, activeTransfers) != activeTransfers)
+            Refresh();
+    }
+
+    private void Refresh() => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private async Task LoadAsync()
+    {
+        var load = ++_latestLoad;
+        var count = await Task.Run(CountClips);
+        if (load == _latestLoad)
+            _count = count;
+    }
+
+    private int CountClips()
+    {
+        try
+        {
+            return InboxScanner.Scan(SettingsStore.Load()).Count(r => !Transfers.Contains(r.FullPath) && !MediaFiles.IsBeingWritten(r));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            return 0;
+        }
+    }
+}

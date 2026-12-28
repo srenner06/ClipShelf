@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- New: The sidebar shows how many clips are waiting in the inbox
+- Fixed: The inbox no longer scrolls by a few pixels while a clip is open
+
 ## 1.4.0
 
 - Highlight: **All your recordings in one inbox.** Record with several programs, or keep recordings apart from your projects: add as many recording folders as you like in the settings. Clips move to your main folder when you sort them
