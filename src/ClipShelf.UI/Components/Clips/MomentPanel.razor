@@ -42,12 +42,13 @@
 
     [Parameter, EditorRequired] public string GameFolder { get; set; } = "";
     [Parameter, EditorRequired] public string ClipPath { get; set; } = "";
+    [Parameter] public EventCallback<IReadOnlyList<Moment>> OnChanged { get; set; }
 
     private string ClipName => Path.GetFileName(ClipPath);
 
-    protected override void OnInitialized() => Load();
+    protected override Task OnInitializedAsync() => LoadAsync();
 
-    private void Load()
+    private Task LoadAsync()
     {
         try
         {
@@ -58,6 +59,8 @@
         {
             _error = ex.Message;
         }
+
+        return OnChanged.InvokeAsync(_moments);
     }
 
     private async Task MarkAsync()
@@ -113,7 +116,7 @@
             change();
             FolderActivity.MarkUsed(Path.GetDirectoryName(ClipPath)!);
         }));
-        Load();
+        await LoadAsync();
         return changed;
     }
 

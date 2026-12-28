@@ -22,6 +22,7 @@
                     </span>
                     <span class="shelf-size">@(isMoving ? Texts.BringingBack : _isChecking ? Texts.Checking : clip.SizeInBytes is { } size ? Format.FileSize(size) : Texts.NotFound)</span>
                 </div>
+                <MudIconButton Icon="@Icons.Material.Rounded.FolderOpen" Size="Size.Small" Disabled="isMoving || !clip.IsAvailable" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(clip.FullPath))" title="@Texts.ShowInExplorer" aria-label="@(Texts.ShowClipInExplorer.With(clip.FileName))" />
                 <MudIconButton Icon="@Icons.Material.Rounded.OpenInNew" Size="Size.Small" Disabled="isMoving || !clip.IsAvailable" OnClick="() => Errors.Try(() => Desktop.OpenWithDefaultApp(clip.FullPath))" title="@Texts.OpenInPlayer" aria-label="@(Texts.OpenClipInPlayer.With(clip.FileName))" />
                 <MudIconButton Icon="@Icons.Material.Rounded.Unarchive" Size="Size.Small" Disabled="isMoving || !clip.IsAvailable || Disabled" OnClick="() => BringBackAsync(clip)" title="@Texts.BringBack" aria-label="@(Texts.BringClipBack.With(clip.FileName))" />
                 <MudIconButton Icon="@Icons.Material.Rounded.LinkOff" Size="Size.Small" Disabled="isMoving || Disabled" OnClick="() => UnlinkAsync(clip)" title="@Texts.RemoveFromProject" aria-label="@(Texts.RemoveClipFromProject.With(clip.FileName))" />

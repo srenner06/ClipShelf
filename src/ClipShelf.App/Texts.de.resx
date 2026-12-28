@@ -36,6 +36,9 @@
   <data name="EditorMissing" xml:space="preserve">
     <value>{0} ist nicht mehr da. Wähle dein Schnittprogramm in den Einstellungen neu aus.</value>
   </data>
+  <data name="FileMissing" xml:space="preserve">
+    <value>{0} ist nicht mehr da. Vielleicht wurde die Datei verschoben oder umbenannt.</value>
+  </data>
   <data name="PictureNotOpened" xml:space="preserve">
     <value>Das Bild konnte nicht geöffnet werden: {0}</value>
   </data>
@@ -44,9 +47,6 @@
   </data>
   <data name="Programs" xml:space="preserve">
     <value>Programme</value>
-  </data>
-  <data name="RecycleBinRefused" xml:space="preserve">
-    <value>Windows kann diese Datei nicht in den Papierkorb legen.</value>
   </data>
   <data name="ReportOnGitHub" xml:space="preserve">
     <value>Auf GitHub melden</value>

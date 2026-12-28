@@ -257,6 +257,43 @@ public sealed class ProjectLibraryTests : IDisposable
     }
 
     [Fact]
+    public void Names_the_file_that_is_in_the_way_when_renaming()
+    {
+        _library.AddFile(Folder + "A.mov");
+        _library.AddFile(Folder + "A.jpg");
+        _library.AddFile(Folder + "B.jpg", size: 2);
+
+        var error = Assert.Throws<SortException>(() => ProjectEditor.RenameVideo(Project, Video("A"), "b"));
+
+        Assert.Contains("b.jpg", error.Message);
+        Assert.True(Exists("A.mov") && Exists("A.jpg"));
+    }
+
+    [Theory]
+    [InlineData("A", true)]
+    [InlineData("a", true)]
+    [InlineData("C", true)]
+    [InlineData("b", false)]
+    public void Knows_in_advance_whether_a_video_name_is_free(string name, bool isFree)
+    {
+        _library.AddFile(Folder + "A.mov");
+        _library.AddFile(Folder + "B.mov");
+
+        Assert.Equal(isFree, ProjectEditor.FindNameProblem(Project, name, Video("A")) is null);
+    }
+
+    [Theory]
+    [InlineData("genichiro", true)]
+    [InlineData("Isshin", true)]
+    [InlineData("owl", false)]
+    public void Knows_in_advance_whether_a_project_name_is_free(string name, bool isFree)
+    {
+        ProjectLibrary.Create(_settings, "Sekiro", "Owl");
+
+        Assert.Equal(isFree, ProjectLibrary.FindNameProblem(_settings, Project, name) is null);
+    }
+
+    [Fact]
     public void Puts_files_back_when_only_some_can_be_renamed()
     {
         _library.AddFile(Folder + "A.jpg");

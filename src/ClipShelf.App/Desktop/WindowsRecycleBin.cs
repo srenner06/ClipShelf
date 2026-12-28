@@ -34,7 +34,7 @@ internal sealed class WindowsRecycleBin : IRecycleBin
         if (error is not null && FileError.IsBlocked(error))
             ExceptionDispatchInfo.Throw(error);
 
-        return recycledPath ?? throw new IOException(Texts.RecycleBinRefused, error);
+        return recycledPath ?? throw new RecycleBinRefusedException(path, error);
     }
 
     public void Restore(string recycledPath, string originalPath)

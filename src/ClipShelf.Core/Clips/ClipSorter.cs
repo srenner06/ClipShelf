@@ -102,6 +102,23 @@ public sealed class ClipSorter
         return undone;
     }
 
+    internal void ChangePath(string oldPath, string newPath)
+    {
+        lock (_lock)
+        {
+            var index = _history.FindLastIndex(c => string.Equals(c.CurrentPath, oldPath, StringComparison.OrdinalIgnoreCase));
+            if (index < 0)
+                return;
+
+            var clip = _history[index];
+            _history[index] = clip with
+            {
+                CurrentPath = newPath,
+                OriginalPath = Path.Combine(Path.GetDirectoryName(clip.OriginalPath)!, Path.GetFileName(newPath)),
+            };
+        }
+    }
+
     private static void SortEach(IReadOnlyList<Recording> recordings, Action<Recording, Guid> sort)
     {
         var batch = Guid.NewGuid();

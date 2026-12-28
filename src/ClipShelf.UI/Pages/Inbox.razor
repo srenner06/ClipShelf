@@ -4,6 +4,8 @@
 @inject IMediaSource MediaSource
 @inject NavigationManager Navigation
 @inject ClipSorter Sorter
+@inject RecordingRenamer Renamer
+@inject IDialogService Dialogs
 @inject ClipPreviews Previews
 @inject TransferQueue Transfers
 @inject LibraryWatcher Watcher
@@ -81,7 +83,7 @@ else
                 <div class="shelf-detail">
                     @if (_selected is not null)
                     {
-                        <ClipPlayer Recording="_selected" GameFolder="@ClipOrigin.GetMomentsFolder(_settings, _selected.FullPath)" Source="@GetSource(_selected)" OnClose="() => Select(null)" />
+                        <ClipPlayer Recording="_selected" GameFolder="@ClipOrigin.GetMomentsFolder(_settings, _selected.FullPath)" Source="@GetSource(_selected)" OnClose="() => Select(null)" OnRename="RenameAsync" IsChangeDisabled="_busy" />
                     }
                     <SortPanel @key="@(_marked.Count > 0 ? "selection" : _targets.Single().FullPath)"
                                Clips="_targets"
@@ -330,6 +332,27 @@ else
         {
             sort(game is null ? clips : GameLibrary.AssignGame(_settings, clips, game));
             return Task.FromResult((next?.FullPath, describe(clips)));
+        });
+    }
+
+    private async Task RenameAsync()
+    {
+        if (_busy || _selected is not { } recording)
+            return;
+
+        var parameters = new DialogParameters<NameDialog>
+        {
+            { d => d.Name, Path.GetFileNameWithoutExtension(recording.FileName) },
+            { d => d.FindProblem, name => Renamer.FindNameProblem(_settings, recording, name) },
+        };
+        var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameRecording, parameters);
+        if (await dialog.Result is not { Canceled: false, Data: string name })
+            return;
+
+        await RunAsync(() =>
+        {
+            var newPath = Renamer.Rename(_settings, recording, name);
+            return Task.FromResult<(string?, string)>((newPath, Texts.RenamedTo.With(Path.GetFileName(newPath))));
         });
     }
 

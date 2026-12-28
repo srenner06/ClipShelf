@@ -295,7 +295,7 @@
     <value>Archived recordings aren't added. Bring them back first if you want them in the project.</value>
   </data>
   <data name="DaVinciConsoleStep" xml:space="preserve">
-    <value>In DaVinci Resolve, open Workspace &gt; Console and choose Lua.</value>
+    <value>In DaVinci Resolve, open Workspace &gt; Console. The last line there should start with "Lua&gt;".</value>
   </data>
   <data name="DaVinciCopyStep" xml:space="preserve">
     <value>Copy the command below.</value>
@@ -308,6 +308,9 @@
   </data>
   <data name="DaVinciIntroWithFrameRate" xml:space="preserve">
     <value>This creates the project "{0}" in the folder "{1}" and adds {2} at {3} fps.</value>
+  </data>
+  <data name="DaVinciMoments" xml:space="preserve">
+    <value>Your marked moments are added as markers on the recordings.</value>
   </data>
   <data name="DaVinciNoFootage" xml:space="preserve">
     <value>This project has no footage yet. Sort its clips first if you want them added too.</value>
@@ -491,6 +494,9 @@
   </data>
   <data name="HidePlayer" xml:space="preserve">
     <value>Hide player</value>
+  </data>
+  <data name="HideThisTip" xml:space="preserve">
+    <value>Don't show this tip again</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Home</value>
@@ -822,6 +828,18 @@
   <data name="Play" xml:space="preserve">
     <value>Play</value>
   </data>
+  <data name="PlaybackTip" xml:space="preserve">
+    <value>New projects there often play at 24 fps. After pasting, open File &gt; Project Settings &gt; Master Settings and set "Playback frame rate" to {0}.</value>
+  </data>
+  <data name="PlaybackTipDefault" xml:space="preserve">
+    <value>To use this for all new projects, open the three-dot menu at the top right of that window and choose "Set Current Settings as Default Preset". This saves all of the project's settings as the default and can't be undone.</value>
+  </data>
+  <data name="PlaybackTipTitle" xml:space="preserve">
+    <value>Do videos play too slowly in DaVinci?</value>
+  </data>
+  <data name="PlaybackTipUnknown" xml:space="preserve">
+    <value>New projects there often play at 24 fps. After pasting, open File &gt; Project Settings &gt; Master Settings and set "Playback frame rate" to the frame rate of your clips.</value>
+  </data>
   <data name="PlayOrPause" xml:space="preserve">
     <value>Play or pause</value>
   </data>
@@ -867,6 +885,9 @@
   <data name="PuttingBack" xml:space="preserve">
     <value>Putting {0} back</value>
   </data>
+  <data name="QuestionsAndAnswers" xml:space="preserve">
+    <value>Questions and answers</value>
+  </data>
   <data name="ReadyToGo" xml:space="preserve">
     <value>Ready to go.</value>
   </data>
@@ -906,6 +927,27 @@
   <data name="RecycleBinTarget" xml:space="preserve">
     <value>the Recycle Bin</value>
   </data>
+  <data name="RecycleRecordingText" xml:space="preserve">
+    <value>{0} ({1}) will be removed from this project. {2} won't find it anymore if you use it there. You can restore it until the Recycle Bin is emptied.</value>
+  </data>
+  <data name="RecycleRecordingTitle" xml:space="preserve">
+    <value>Move this recording to the Recycle Bin?</value>
+  </data>
+  <data name="RecycleVideoKeepsLink" xml:space="preserve">
+    <value>The YouTube link stays in the project.</value>
+  </data>
+  <data name="RecycleVideoNotUploaded" xml:space="preserve">
+    <value>This video isn't on YouTube yet.</value>
+  </data>
+  <data name="RecycleVideoText" xml:space="preserve">
+    <value>{0} ({1}) will be removed from this project. You can restore it until the Recycle Bin is emptied.</value>
+  </data>
+  <data name="RecycleVideoTitle" xml:space="preserve">
+    <value>Move this video to the Recycle Bin?</value>
+  </data>
+  <data name="RecycleVideoWithThumbnailText" xml:space="preserve">
+    <value>{0} ({1}) and its thumbnail will be removed from this project. You can restore them until the Recycle Bin is emptied.</value>
+  </data>
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
@@ -942,11 +984,26 @@
   <data name="Rename" xml:space="preserve">
     <value>Rename</value>
   </data>
+  <data name="RenameClip" xml:space="preserve">
+    <value>Rename {0}</value>
+  </data>
+  <data name="RenamedTo" xml:space="preserve">
+    <value>Renamed to {0}</value>
+  </data>
   <data name="RenameProject" xml:space="preserve">
     <value>Rename project</value>
   </data>
   <data name="RenameProjectHint" xml:space="preserve">
     <value>If this footage is already in your video editor, you have to relink it there afterwards.</value>
+  </data>
+  <data name="RenameRecording" xml:space="preserve">
+    <value>Rename recording</value>
+  </data>
+  <data name="RenameRecordingHint" xml:space="preserve">
+    <value>Its marked moments are kept. If it's already in your video editor, you have to relink it there afterwards.</value>
+  </data>
+  <data name="RenameSharedHint" xml:space="preserve">
+    <value>It keeps its old name in {0}.</value>
   </data>
   <data name="RenameVideo" xml:space="preserve">
     <value>Rename video</value>
@@ -1065,14 +1122,17 @@
   <data name="ShowAll" xml:space="preserve">
     <value>Show all</value>
   </data>
+  <data name="ShowClipInExplorer" xml:space="preserve">
+    <value>Show {0} in Explorer</value>
+  </data>
   <data name="ShowDetails" xml:space="preserve">
     <value>Show details</value>
   </data>
   <data name="ShowErrorLog" xml:space="preserve">
     <value>Show error file</value>
   </data>
-  <data name="ShowFile" xml:space="preserve">
-    <value>Show file</value>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>Show in Explorer</value>
   </data>
   <data name="ShowShortcuts" xml:space="preserve">
     <value>Show this list</value>
@@ -1274,6 +1334,9 @@
   </data>
   <data name="Updating" xml:space="preserve">
     <value>Updating, {0}%</value>
+  </data>
+  <data name="UploadedWithoutFile" xml:space="preserve">
+    <value>This video is on YouTube, but its file is no longer in the project folder.</value>
   </data>
   <data name="UploadPage" xml:space="preserve">
     <value>Upload page</value>

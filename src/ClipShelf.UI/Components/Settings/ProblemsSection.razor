@@ -7,6 +7,7 @@
     <h2>@Texts.ProblemsTitle</h2>
     <p>@Texts.ProblemsText @(Log.HasEntries ? Texts.ErrorLogHint : null)</p>
     <div class="shelf-actions">
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.HelpOutline" OnClick="() => Errors.Try(() => Desktop.OpenLink(WebLinks.CreateQuestionsLink(Updater.CurrentVersion)))">@Texts.QuestionsAndAnswers</MudButton>
         @if (Log.HasEntries)
         {
             <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(Log.FilePath))">@Texts.ShowErrorLog</MudButton>

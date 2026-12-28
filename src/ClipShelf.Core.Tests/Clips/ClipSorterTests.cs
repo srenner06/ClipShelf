@@ -118,6 +118,30 @@ public sealed class ClipSorterTests : IDisposable
     }
 
     [Fact]
+    public async Task Recycles_footage_and_restores_it_to_its_project()
+    {
+        _sorter.MoveToRecycleBin([AddClip(Footage)]);
+        Assert.False(Exists(Footage));
+
+        await _sorter.UndoAsync();
+
+        Assert.True(Exists(Footage));
+    }
+
+    [Fact]
+    public void Says_that_nothing_was_deleted_without_a_recycle_bin()
+    {
+        _recycleBin.RefusedExtension = ".mp4";
+        var clip = AddClip();
+
+        var error = Assert.Throws<SortException>(() => _sorter.MoveToRecycleBin([clip]));
+
+        Assert.StartsWith(clip.FileName, error.Message);
+        Assert.Equal(new RecycleBinRefusedException(clip.FullPath).Message, error.Message);
+        Assert.True(Exists(Clip));
+    }
+
+    [Fact]
     public void Never_overwrites_a_file_when_moving()
     {
         _library.AddFile(Footage, size: 9);

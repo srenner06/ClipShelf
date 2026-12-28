@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0
+
+- Highlight: **Find the right moment in long recordings.** Recordings of 10 minutes or more show a strip of pictures below the video. Point at it to see that moment larger, and click to jump there. Your marked moments show up on it too
+- New: "Create in DaVinci" adds your marked moments as markers
+- New: You can rename recordings in the inbox and in projects, and their marked moments are kept. Open one and click the pencil or press F2
+- New: "Show in Explorer" opens the folder of a recording with the file selected, in the inbox, in projects and for archived recordings
+- New: You can move recordings and exported videos from a project to the Recycle Bin. Open one and click "Move to Recycle Bin"
+- New: Answers to common questions, which you can open from the settings
+- Fixed: After "Create in DaVinci", videos could play too slowly in DaVinci. ClipShelf now shows which setting to change
+- Fixed: If a drive has no Recycle Bin, ClipShelf now says clearly that nothing was deleted
+
 ## 1.5.0
 
 - New: The sidebar shows how many clips are waiting in the inbox

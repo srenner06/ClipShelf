@@ -1,5 +1,7 @@
 using ClipShelf.Core.Clips;
+using ClipShelf.Core.Moments;
 using ClipShelf.Core.Projects;
+using ClipShelf.Core.Tests.Helpers;
 
 namespace ClipShelf.Core.Tests.Projects;
 
@@ -19,16 +21,32 @@ public sealed class DaVinciCommandTests
     [Fact]
     public void Is_a_single_line_with_the_oldest_clip_first()
     {
-        var command = DaVinciCommand.Create(CreateProject("Genichiro", @"C:\Prüfung\new.mp4", @"\\server\share\old.mp4"), "60");
+        using var gameFolder = new TemporaryFolder();
+        var project = CreateProject("Genichiro", @"C:\Prüfung\new.mp4", @"\\server\share\old.mp4");
+
+        var command = DaVinciCommand.Create(project, DaVinciCommand.LoadClips(project, gameFolder.Path), "60");
 
         Assert.DoesNotContain('\n', command);
-        Assert.Contains("""local game, name, clips = "Sekiro", "Genichiro", {"\\\\server\\share\\old.mp4", "C:\\Prüfung\\new.mp4"};""", command);
+        Assert.Contains("""local game, name, clips = "Sekiro", "Genichiro", {{path = "\\\\server\\share\\old.mp4", moments = {}}, {path = "C:\\Prüfung\\new.mp4", moments = {}}};""", command);
         Assert.Contains("local rate = \"60\";", command);
     }
 
     [Fact]
+    public void Adds_the_moments_of_each_clip()
+    {
+        using var gameFolder = new TemporaryFolder();
+        var project = CreateProject("Genichiro", @"C:\new.mp4", @"C:\old.mp4");
+        MomentStore.Add(gameFolder.Path, "new.mp4", new Moment(TimeSpan.FromSeconds(754.5), "\"phase\" two"));
+
+        var command = DaVinciCommand.Create(project, DaVinciCommand.LoadClips(project, gameFolder.Path), "60");
+
+        Assert.Contains("""{path = "C:\\new.mp4", moments = {{at = 754.5, text = "\"phase\" two"}}}""", command);
+        Assert.Contains("""{path = "C:\\old.mp4", moments = {}}""", command);
+    }
+
+    [Fact]
     public void Escapes_names_so_they_cannot_change_the_command() =>
-        Assert.Contains("""name, clips = "Sekiro", "a\") os.exit() --\\", {};""", DaVinciCommand.Create(CreateProject("""a") os.exit() --\"""), null));
+        Assert.Contains("""name, clips = "Sekiro", "a\") os.exit() --\\", {};""", DaVinciCommand.Create(CreateProject("""a") os.exit() --\"""), [], null));
 
     [Theory]
     [InlineData(60d, "60")]

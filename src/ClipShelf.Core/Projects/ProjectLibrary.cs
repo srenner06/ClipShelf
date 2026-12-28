@@ -64,13 +64,19 @@ public static class ProjectLibrary
         if (project.Name == newName.Trim())
             return;
 
-        var target = GetFolder(settings, project.Game, newName.Trim());
-        var onlyCaseChanged = string.Equals(project.Folder, target, StringComparison.OrdinalIgnoreCase);
-        if (!onlyCaseChanged && Path.Exists(target))
-            throw new SortException(Texts.AlreadyExists.With(newName.Trim()));
+        if (FindNameProblem(settings, project, newName) is { } problem)
+            throw new SortException(problem);
 
+        var target = GetFolder(settings, project.Game, newName.Trim());
         Run(Texts.ProjectNotRenamed, () => Directory.Move(project.Folder, target));
         FolderActivity.MarkUsed(target);
+    }
+
+    public static string? FindNameProblem(ClipShelfSettings settings, Project project, string newName)
+    {
+        var target = GetFolder(settings, project.Game, newName.Trim());
+        var onlyCaseChanged = string.Equals(project.Folder, target, StringComparison.OrdinalIgnoreCase);
+        return !onlyCaseChanged && Path.Exists(target) ? Texts.ProjectNameTaken.With(newName.Trim()) : null;
     }
 
     public static string GetFolder(ClipShelfSettings settings, string game, string name) =>

@@ -472,6 +472,30 @@ footer p {
     }
 }
 
+.top [aria-current] {
+    color: var(--clip);
+}
+
+.intro > .update {
+    max-width: 62ch;
+    margin-bottom: 0;
+    padding: 16px 24px;
+    border: 1px solid var(--clip);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 1rem;
+}
+
+.intro:has(+ .split) {
+    padding-bottom: 40px;
+}
+
+@media (max-width: 520px) {
+    .top .guide {
+        display: none;
+    }
+}
+
 @media (max-width: 420px) {
     .top {
         flex-wrap: wrap;

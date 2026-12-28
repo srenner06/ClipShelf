@@ -1,0 +1,42 @@
+@using System.Globalization
+@inject IJSRuntime JS
+
+<div class="shelf-strip" @ref="_element" aria-hidden="true">
+    <div class="shelf-strip-pictures"></div>
+    @foreach (var moment in Moments)
+    {
+        <div class="shelf-strip-moment" @key="moment" style="left: @GetPosition(moment)" data-seconds="@FormatNumber(moment.At.TotalSeconds)" data-text="@moment.Text"></div>
+    }
+    <div class="shelf-strip-position"></div>
+    <div class="shelf-strip-closeup">
+        <canvas width="480" height="270"></canvas>
+        <span></span>
+    </div>
+    <video muted preload="auto"></video>
+</div>
+
+@code {
+    private ElementReference _element;
+
+    [Parameter, EditorRequired] public string Url { get; set; } = "";
+    [Parameter, EditorRequired] public TimeSpan Length { get; set; }
+    [Parameter] public IReadOnlyList<Moment> Moments { get; set; } = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("clipShelf.fillStrip", _element, Url);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private string GetPosition(Moment moment) => $"{FormatNumber(moment.At / Length * 100)}%";
+
+    private static string FormatNumber(double number) => number.ToString(CultureInfo.InvariantCulture);
+}

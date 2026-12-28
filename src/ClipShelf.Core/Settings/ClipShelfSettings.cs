@@ -37,6 +37,8 @@ public sealed record ClipShelfSettings
 
     public LibrarySort LibrarySort { get; init; } = LibrarySort.LastUsed;
 
+    public bool ShowsPlaybackTip { get; init; } = true;
+
     public bool ChecksForUpdates { get; init; } = true;
 
     public string? LastVersion { get; init; }

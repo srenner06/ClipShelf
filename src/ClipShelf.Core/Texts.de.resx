@@ -63,8 +63,14 @@
   <data name="DaVinciFolderNotOpened" xml:space="preserve">
     <value>Der Ordner {game} konnte nicht geöffnet werden. Es wurde nichts erstellt.</value>
   </data>
+  <data name="DaVinciMarkers" xml:space="preserve">
+    <value>{markers} von {moments} Momenten wurden als Marker hinzugefügt.</value>
+  </data>
   <data name="DaVinciOtherFrameRate" xml:space="preserve">
     <value>Die Clips haben {rate} fps. Wähle diese Bildrate, wenn du deine Timeline erstellst.</value>
+  </data>
+  <data name="DaVinciPlaybackFrameRate" xml:space="preserve">
+    <value>WICHTIG: DaVinci spielt Videos noch mit {playback} fps ab, also in der falschen Geschwindigkeit. Öffne File &gt; Project Settings &gt; Master Settings und stelle „Playback frame rate“ auf {rate}. DaVinci erlaubt ClipShelf nicht, das zu ändern.</value>
   </data>
   <data name="DaVinciSaveFirst" xml:space="preserve">
     <value>Speichere zuerst das offene Projekt und füge den Befehl dann noch einmal ein.</value>
@@ -174,6 +180,9 @@
   <data name="PinNotSaved" xml:space="preserve">
     <value>Das Anheften konnte nicht gespeichert werden</value>
   </data>
+  <data name="ProjectNameTaken" xml:space="preserve">
+    <value>In diesem Spiel gibt es schon ein Projekt namens {0}. Wähle einen anderen Namen.</value>
+  </data>
   <data name="ProjectNotCreated" xml:space="preserve">
     <value>Das Projekt konnte nicht erstellt werden</value>
   </data>
@@ -189,11 +198,20 @@
   <data name="RecordingFolderInLibrary" xml:space="preserve">
     <value>Dieser Ordner liegt in deinem Hauptordner. Dort werden neue Aufnahmen sowieso gefunden.</value>
   </data>
+  <data name="RecordingNameTaken" xml:space="preserve">
+    <value>Es gibt schon eine Aufnahme namens {0}. Wähle einen anderen Namen.</value>
+  </data>
   <data name="RecordingNotAdded" xml:space="preserve">
     <value>Die Aufnahme konnte nicht hinzugefügt werden</value>
   </data>
   <data name="RecordingNotRemoved" xml:space="preserve">
     <value>Die Aufnahme konnte nicht entfernt werden</value>
+  </data>
+  <data name="RecordingNotRenamed" xml:space="preserve">
+    <value>Die Aufnahme konnte nicht umbenannt werden</value>
+  </data>
+  <data name="RecycleBinRefused" xml:space="preserve">
+    <value>{0} wurde nicht gelöscht, weil Windows die Datei nicht in den Papierkorb legen kann. Das ist bei Netzlaufwerken und USB-Sticks normal.</value>
   </data>
   <data name="ReportNotSent" xml:space="preserve">
     <value>Der Bericht konnte nicht gesendet werden. Prüfe deine Internetverbindung oder versuche es später noch einmal.</value>
@@ -219,8 +237,17 @@
   <data name="UpdateNotInstalled" xml:space="preserve">
     <value>Das Update konnte nicht installiert werden: {0}</value>
   </data>
+  <data name="VideoFileTaken" xml:space="preserve">
+    <value>Im Projektordner gibt es schon eine Datei namens {0}. Wähle einen anderen Namen.</value>
+  </data>
   <data name="VideoHasFile" xml:space="preserve">
     <value>{0} hat eine exportierte Datei. Lösche zuerst die Datei.</value>
+  </data>
+  <data name="VideoNameTaken" xml:space="preserve">
+    <value>In diesem Projekt gibt es schon ein Video namens {0}. Wähle einen anderen Namen.</value>
+  </data>
+  <data name="VideoNotRecycled" xml:space="preserve">
+    <value>Das Video konnte nicht in den Papierkorb verschoben werden</value>
   </data>
   <data name="VideoNotRenamed" xml:space="preserve">
     <value>Das Video konnte nicht umbenannt werden</value>

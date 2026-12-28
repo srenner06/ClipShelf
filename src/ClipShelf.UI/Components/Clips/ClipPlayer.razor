@@ -1,5 +1,6 @@
 @inject IMediaSource MediaSource
 @inject IDesktop Desktop
+@inject ClipPreviews Previews
 @inject ErrorNotifier Errors
 @inject IJSRuntime JS
 
@@ -15,27 +16,45 @@
     else
     {
         <video @key="_url" @ref="_video" @onloadedmetadata="ReadLengthAsync" src="@_url" controls autoplay="@_startsPlaying" preload="metadata" @onerror="() => _failed = true"></video>
+        @if (_url is not null && _length is { } videoLength && videoLength >= ShortestLengthForStrip)
+        {
+            <PictureStrip @key="@($"strip {_url}")" Url="@_url" Length="videoLength" Moments="_moments" />
+        }
     }
 
     <MudIconButton Size="Size.Small" Icon="@Icons.Material.Rounded.Close" OnClick="OnClose" Class="shelf-player-close" title="@Texts.ClosePreview" aria-label="@Texts.ClosePreview" data-shortcut="escape" />
 
     <div class="shelf-player-bar">
         <div class="shelf-player-info">
-            <div class="shelf-file" title="@Recording.FullPath">@Recording.FileName</div>
+            <div class="shelf-player-name">
+                <span class="shelf-file" title="@Recording.FullPath">@Recording.FileName</span>
+                @if (OnRename.HasDelegate)
+                {
+                    <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="IsChangeDisabled" OnClick="OnRename" title="@Texts.Rename" aria-label="@Texts.RenameRecording" data-shortcut="f2" />
+                }
+            </div>
             <div class="shelf-subtitle">@Format.GameName(Recording.Game) · @Recording.RecordedAt.ToString("g")@(_length is { } length ? $" · {Format.Time(length)}" : "") · @Format.FileSize(Recording.SizeInBytes)@(Source is null ? "" : $" · {Source}")</div>
         </div>
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open">@Texts.OpenInPlayer</MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="ShowInExplorer" title="@Texts.ShowInExplorer" aria-label="@Texts.ShowInExplorer"><span>@Texts.ShowInExplorer</span></MudButton>
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.OpenInNew" OnClick="Open" title="@Texts.OpenInPlayer" aria-label="@Texts.OpenInPlayer"><span>@Texts.OpenInPlayer</span></MudButton>
+        @if (OnRecycle.HasDelegate)
+        {
+            <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="IsChangeDisabled" OnClick="OnRecycle" Class="shelf-player-recycle" title="@Texts.MoveToRecycleBin" aria-label="@Texts.MoveToRecycleBin"><span>@Texts.MoveToRecycleBin</span></MudButton>
+        }
     </div>
 
     @if (GameFolder is not null && !_failed)
     {
-        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipPath="@Recording.FullPath" />
+        <MomentPanel @key="Recording.FullPath" GameFolder="@GameFolder" ClipPath="@Recording.FullPath" OnChanged="moments => _moments = moments" />
     }
 </section>
 
 @code {
+    private static readonly TimeSpan ShortestLengthForStrip = TimeSpan.FromMinutes(10);
+
     private ElementReference _video;
     private TimeSpan? _length;
+    private IReadOnlyList<Moment> _moments = [];
     private string? _url;
     private bool _failed;
     private bool _startsPlaying;
@@ -45,6 +64,9 @@
     [Parameter] public string? Source { get; set; }
     [Parameter] public bool AutoPlay { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnRename { get; set; }
+    [Parameter] public EventCallback OnRecycle { get; set; }
+    [Parameter] public bool IsChangeDisabled { get; set; }
 
     protected override void OnParametersSet()
     {
@@ -55,7 +77,8 @@
         _startsPlaying = AutoPlay && _url is null;
         _url = url;
         _failed = false;
-        _length = null;
+        _moments = [];
+        _length = Previews.Find(Recording)?.Length;
     }
 
     private async Task ReadLengthAsync()
@@ -69,6 +92,8 @@
             _length = null;
         }
     }
+
+    private void ShowInExplorer() => Errors.Try(() => Desktop.ShowInFolder(Recording.FullPath));
 
     private void Open() => Errors.Try(() => Desktop.OpenWithDefaultApp(Recording.FullPath));
 }

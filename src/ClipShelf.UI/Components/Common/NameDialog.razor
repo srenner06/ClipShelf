@@ -4,8 +4,9 @@
         {
             <p class="shelf-dialog-hint">@Hint</p>
         }
-        <form id="name-form" @onsubmit="Submit">
+        <form id="name-form" @onsubmit="SubmitAsync">
             <MudTextField @bind-Value="_name"
+                          @bind-Value:after="() => _problem = null"
                           Immediate="true"
                           AutoFocus="true"
                           Label="@Texts.Name"
@@ -17,25 +18,46 @@
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">@Texts.Cancel</MudButton>
-        <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="Error is not null">@Action</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="name-form" Variant="Variant.Filled" Color="Color.Primary" Disabled="_isChecking || Error is not null">@Action</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
     private string _name = "";
+    private string? _problem;
+    private bool _isChecking;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string? Hint { get; set; }
     [Parameter] public string Action { get; set; } = Texts.Rename;
+    [Parameter] public Func<string, string?>? FindProblem { get; set; }
 
-    private string? Error => ItemName.GetError(_name);
+    private string? Error => ItemName.GetError(_name) ?? _problem;
 
     protected override void OnInitialized() => _name = Name;
 
-    private void Submit()
+    private async Task SubmitAsync()
     {
-        if (Error is null)
-            Dialog.Close(DialogResult.Ok(_name.Trim()));
+        if (_isChecking || Error is not null)
+            return;
+
+        var name = _name.Trim();
+        _isChecking = true;
+        try
+        {
+            _problem = await Task.Run(() => FindProblem?.Invoke(name));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SortException)
+        {
+            _problem = null;
+        }
+        finally
+        {
+            _isChecking = false;
+        }
+
+        if (_problem is null)
+            Dialog.Close(DialogResult.Ok(name));
     }
 }

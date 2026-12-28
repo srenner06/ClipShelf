@@ -23,5 +23,7 @@ public static class FileError
     }
 
     public static SortException ToSortException(string problem, Exception exception) =>
-        new($"{problem}: {Describe(exception)}", exception) { IsBlocked = IsBlocked(exception) };
+        exception is RecycleBinRefusedException
+            ? new(exception.Message, exception)
+            : new($"{problem}: {Describe(exception)}", exception) { IsBlocked = IsBlocked(exception) };
 }

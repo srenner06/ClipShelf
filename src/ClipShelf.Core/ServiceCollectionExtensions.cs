@@ -4,6 +4,7 @@ using ClipShelf.Core.Errors;
 using ClipShelf.Core.Files;
 using ClipShelf.Core.Library;
 using ClipShelf.Core.Pins;
+using ClipShelf.Core.Projects;
 using ClipShelf.Core.Settings;
 using ClipShelf.Core.Updates;
 using ClipShelf.Core.YouTube;
@@ -24,6 +25,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TransferQueue>();
         services.AddSingleton<AppUpdater>();
         services.AddSingleton<ClipSorter>();
+        services.AddSingleton<RecordingRenamer>();
+        services.AddSingleton<VideoRecycler>();
         services.AddSingleton<FootageArchive>();
         services.AddSingleton<SharedFootage>();
         services.AddSingleton<CoverStore>();

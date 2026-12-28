@@ -22,8 +22,8 @@ public static class ProjectEditor
     public static void AddVideo(Project project, string name)
     {
         var trimmed = GetValidName(name);
-        if (Find(project, trimmed) is not null)
-            throw new SortException(Texts.ExistsInProject.With(trimmed));
+        if (FindNameProblem(project, trimmed) is { } problem)
+            throw new SortException(problem);
 
         ProjectStore.Update(project.Folder, data => WithVideo(data, trimmed, new VideoData { Name = trimmed }));
     }
@@ -61,16 +61,19 @@ public static class ProjectEditor
         if (video.File is not null)
             throw new SortException(Texts.VideoHasFile.With(video.Name));
 
-        ProjectStore.Update(project.Folder, data => data with { Videos = GetVideosExcept(data, video.Name) });
+        RemoveData(project, video);
     }
+
+    internal static void RemoveData(Project project, ProjectVideo video) =>
+        ProjectStore.Update(project.Folder, data => data with { Videos = GetVideosExcept(data, video.Name) });
 
     public static void RenameVideo(Project project, ProjectVideo video, string newName)
     {
         var name = GetValidName(newName);
-        var existing = string.Equals(video.Name, name, StringComparison.OrdinalIgnoreCase) ? null : Find(project, name);
-        if (existing is not null && !CanMerge(video, existing))
-            throw new SortException(Texts.ExistsInProject.With(name));
+        if (FindNameProblem(project, name, video) is { } problem)
+            throw new SortException(problem);
 
+        var existing = FindOther(project, name, video);
         ProjectStore.Load(project.Folder);
         var renamed = RenameFiles(project.Folder, video.Name, name);
         try
@@ -88,24 +91,37 @@ public static class ProjectEditor
         }
     }
 
+    public static string? FindNameProblem(Project project, string newName, ProjectVideo? video = null)
+    {
+        var name = newName.Trim();
+        if (name.Equals(CoverStore.FileName, StringComparison.OrdinalIgnoreCase))
+            return Texts.NameIsPicture;
+
+        if (FindOther(project, name, video) is { } existing && (video is null || !CanMerge(video, existing)))
+            return Texts.VideoNameTaken.With(name);
+
+        if (video is null || string.Equals(video.Name, name, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var takenFile = GetFiles(project.Folder, video.Name).Select(f => name + f.Extension).FirstOrDefault(f => File.Exists(Path.Combine(project.Folder, f)));
+        return takenFile is null ? null : Texts.VideoFileTaken.With(takenFile);
+    }
+
     private static bool CanMerge(ProjectVideo video, ProjectVideo existing) =>
         (video.File is null) != (existing.File is null) && (IsEmpty(video.Data) || IsEmpty(existing.Data));
 
     private static bool IsEmpty(VideoData data) =>
         !data.UploadToYouTube && data.YouTubeUrl.Length == 0;
 
-    private static ProjectVideo? Find(Project project, string name) =>
-        project.Videos.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));
+    private static ProjectVideo? FindOther(Project project, string name, ProjectVideo? video) =>
+        project.Videos.FirstOrDefault(v => v.Name != video?.Name && string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase));
 
     private static string GetValidName(string name)
     {
         if (ItemName.GetError(name) is { } error)
             throw new SortException(error);
 
-        var trimmed = name.Trim();
-        return trimmed.Equals(CoverStore.FileName, StringComparison.OrdinalIgnoreCase)
-            ? throw new SortException(Texts.NameIsPicture)
-            : trimmed;
+        return name.Trim();
     }
 
     private static ProjectData WithVideo(ProjectData data, string currentName, VideoData video)
@@ -129,13 +145,9 @@ public static class ProjectEditor
         if (oldName == newName)
             return renamed;
 
-        var files = new DirectoryInfo(folder)
-            .GetFiles()
-            .Where(f => MediaFiles.IsVideo(f) || MediaFiles.IsImage(f))
-            .Where(f => string.Equals(Path.GetFileNameWithoutExtension(f.Name), oldName, StringComparison.OrdinalIgnoreCase));
         try
         {
-            foreach (var file in files)
+            foreach (var file in GetFiles(folder, oldName))
             {
                 var target = Path.Combine(folder, newName + file.Extension);
                 File.Move(file.FullName, target);
@@ -150,6 +162,13 @@ public static class ProjectEditor
 
         return renamed;
     }
+
+    internal static FileInfo[] GetFiles(string folder, string videoName) =>
+        new DirectoryInfo(folder)
+            .GetFiles()
+            .Where(f => MediaFiles.IsVideo(f) || MediaFiles.IsImage(f))
+            .Where(f => string.Equals(Path.GetFileNameWithoutExtension(f.Name), videoName, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
 
     private static void UndoRenames(List<(string From, string To)> renamed)
     {

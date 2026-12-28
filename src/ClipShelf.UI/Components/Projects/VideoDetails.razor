@@ -1,6 +1,8 @@
 @inject IDesktop Desktop
 @inject IDialogService Dialogs
 @inject ErrorNotifier Errors
+@inject VideoRecycler Recycler
+@inject ISnackbar Snackbar
 
 <section class="shelf-video-details" aria-label="@Video.Name">
     <div class="shelf-actions">
@@ -11,7 +13,11 @@
         <MudButton Size="Size.Small" Disabled="Disabled || Video.IsExporting" OnClick="RenameAsync">@Texts.Rename</MudButton>
         @if (Video.File is { } file)
         {
-            <MudButton Size="Size.Small" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">@Texts.ShowFile</MudButton>
+            @if (!_isPlayerOpen)
+            {
+                <MudButton Size="Size.Small" StartIcon="@Icons.Material.Rounded.FolderOpen" OnClick="() => Errors.Try(() => Desktop.ShowInFolder(file.FullPath))">@Texts.ShowInExplorer</MudButton>
+            }
+            <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Rounded.DeleteOutline" Disabled="Disabled" OnClick="() => RecycleAsync(file)">@Texts.MoveToRecycleBin</MudButton>
         }
         else
         {
@@ -36,7 +42,7 @@
     }
     else if (Video.File is null)
     {
-        <p class="shelf-hint">@Texts.NotExported.With(Video.Name)</p>
+        <p class="shelf-hint">@(Video.YouTubeUri is null ? Texts.NotExported.With(Video.Name) : Texts.UploadedWithoutFile)</p>
     }
 
     <YouTubeSection Project="Project" Video="Video" Disabled="Disabled" OnSaved="OnSaved" />
@@ -50,7 +56,7 @@
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool IsReleasingFiles { get; set; }
     [Parameter] public EventCallback OnSaved { get; set; }
-    [Parameter] public EventCallback OnRenaming { get; set; }
+    [Parameter] public EventCallback OnFilesChanging { get; set; }
     [Parameter] public EventCallback<string> OnRenamed { get; set; }
     [Parameter] public EventCallback OnRemoved { get; set; }
 
@@ -60,16 +66,36 @@
         {
             { d => d.Name, Video.Name },
             { d => d.Hint, Video.File is null ? null : Texts.RenameVideoHint },
+            { d => d.FindProblem, name => ProjectEditor.FindNameProblem(Project, name, Video) },
         };
         var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameVideo, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name })
             return;
 
-        await OnRenaming.InvokeAsync();
+        await OnFilesChanging.InvokeAsync();
         if (await Errors.TryAsync(() => Task.Run(() => ProjectEditor.RenameVideo(Project, Video, name))))
             await OnRenamed.InvokeAsync(name);
         else
             await OnSaved.InvokeAsync();
+    }
+
+    private async Task RecycleAsync(Recording export)
+    {
+        var text = (Video.Thumbnail is null ? Texts.RecycleVideoText : Texts.RecycleVideoWithThumbnailText).With(export.FileName, Format.FileSize(export.SizeInBytes));
+        text += Video.Status switch
+        {
+            VideoStatus.Uploaded => " " + Texts.RecycleVideoKeepsLink,
+            VideoStatus.ToUpload => " " + Texts.RecycleVideoNotUploaded,
+            _ => "",
+        };
+        if (await Dialogs.ShowMessageBoxAsync(Texts.RecycleVideoTitle, text, Texts.MoveToRecycleBin, cancelText: Texts.Cancel) != true)
+            return;
+
+        await OnFilesChanging.InvokeAsync();
+        if (await Errors.TryAsync(() => Task.Run(() => Recycler.Recycle(Project, Video))))
+            Snackbar.Add(Texts.ClipRecycled, Severity.Success);
+
+        await OnRemoved.InvokeAsync();
     }
 
     private async Task RemoveAsync()

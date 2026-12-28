@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Questions about ClipShelf</title>
+    <meta name="description" content="Answers to common questions about ClipShelf, the free Windows app for game recordings.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Questions about ClipShelf">
+    <meta property="og:description" content="Answers to common questions about ClipShelf, the free Windows app for game recordings.">
+    <meta property="og:url" content="https://srenner06.github.io/ClipShelf/faq.html">
+    <meta property="og:image" content="https://srenner06.github.io/ClipShelf/screenshots/en/inbox-dark.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://srenner06.github.io/ClipShelf/faq.html">
+    <link rel="alternate" hreflang="en" href="https://srenner06.github.io/ClipShelf/faq.html">
+    <link rel="alternate" hreflang="de" href="https://srenner06.github.io/ClipShelf/de/faq.html">
+    <link rel="alternate" hreflang="x-default" href="https://srenner06.github.io/ClipShelf/faq.html">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="site.css">
+    <script src="site.js"></script>
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">ClipShelf</a>
+        <nav aria-label="Links">
+            <a class="guide" href="https://github.com/srenner06/ClipShelf#readme">Guide</a>
+            <a href="faq.html" aria-current="page">FAQ</a>
+            <a href="https://github.com/srenner06/ClipShelf">GitHub</a>
+            <a href="de/faq.html" hreflang="de" lang="de">Deutsch</a>
+            <button class="theme" type="button" title="Switch between light and dark" aria-label="Switch between light and dark" hidden>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h1>Questions and answers</h1>
+            <p>Short answers to what people run into most.</p>
+            <p class="update" role="status" hidden>You have ClipShelf <span class="installed"></span>, but <span class="newest"></span> is out and may already fix your problem. You can install it in ClipShelf under <b>Settings &gt; Version and updates</b>. <a href="https://github.com/srenner06/ClipShelf/releases">See what's new</a></p>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>Getting started</h2>
+                <p>Installing it and choosing your folders.</p>
+            </div>
+            <dl>
+                <dt id="windows-warning">Why does Windows warn me about the installer?</dt>
+                <dd>It isn't signed, because a certificate costs money every year. If you downloaded it from this website or GitHub, click <b>More info</b>, then <b>Run anyway</b>.</dd>
+                <dt id="cost">What does it cost?</dt>
+                <dd>Nothing. ClipShelf is free and open source, without ads or an account.</dd>
+                <dt id="recorders">Do I need OBS?</dt>
+                <dd>No. Any program that saves normal video files works, for example the recorders from AMD or NVIDIA. If you use several, add a folder for each one in the settings.</dd>
+                <dt id="game-folders">Do I have to sort my recordings before I start?</dt>
+                <dd>No, that's what ClipShelf is for. All your recordings can be in one folder, and you choose the game and project for each one in the inbox. If you use OBS, a free script can fill in the game for you: <a href="https://github.com/srenner06/ClipShelf#recording-with-obs">Set up the script</a></dd>
+            </dl>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>Your files</h2>
+                <p>Where they are and what happens to them.</p>
+            </div>
+            <dl>
+                <dt id="uploads">Are my recordings uploaded?</dt>
+                <dd>Never. They stay on your PC and in the folders you choose.</dd>
+                <dt id="uninstall">What happens if I stop using ClipShelf?</dt>
+                <dd>Your recordings and projects stay where they are, in normal folders with normal names. You can keep working with them in Explorer.</dd>
+                <dt id="undo">I sorted a clip into the wrong project. What now?</dt>
+                <dd>Click <b>Undo</b> in the message or press Ctrl+Z in the inbox. This works until you close ClipShelf. After that, open the project and click <b>Back to inbox</b> next to the recording.</dd>
+                <dt id="moments-lost">Why are my marked moments gone?</dt>
+                <dd>ClipShelf finds them by the recording's file name, so they get lost if you rename the file in Explorer. Give it its old name again and they come back.</dd>
+                <dt id="rename">How do I rename a recording?</dt>
+                <dd>Open it in ClipShelf and click the pencil next to its name, or press F2. Its marked moments are kept. Do this before you use it in your video editor, or you have to relink it there.</dd>
+                <dt id="delete">How do I delete a recording or video?</dt>
+                <dd>Open it in the inbox or in a project and click <b>Move to Recycle Bin</b>. You can restore it from there until the Recycle Bin is emptied. If several projects use the recording, you can only remove it from each project, and the file is kept until the last one. Network drives and most USB sticks have no Recycle Bin. ClipShelf deletes nothing there and tells you.</dd>
+            </dl>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>DaVinci Resolve</h2>
+                <p>Creating projects and playing them.</p>
+            </div>
+            <dl>
+                <dt id="davinci-slow">Why do videos play too slowly in DaVinci?</dt>
+                <dd>The project's playback frame rate is probably lower than that of your recording. Open <b>File &gt; Project Settings &gt; Master Settings</b> and set <b>Playback frame rate</b> to the same value as <b>Timeline frame rate</b>. Exported videos aren't affected.</dd>
+                <dt id="davinci-default">Can I set this for all new DaVinci projects?</dt>
+                <dd>Yes. In the Project Settings, open the three-dot menu at the top right and choose <b>Set Current Settings as Default Preset</b>. This saves all of the project's settings as the default and can't be undone, so it's best done in a new project. If you record at different frame rates, still check the playback frame rate in each project.</dd>
+                <dt id="davinci-command">Why do I have to paste a command?</dt>
+                <dd>The free edition of DaVinci doesn't let other programs control it. Its own console does, so ClipShelf prepares the command for you.</dd>
+                <dt id="davinci-offline">Why does DaVinci say "Media Offline"?</dt>
+                <dd>The recording is somewhere else now, for example in the archive. Bring it back in ClipShelf, or select the clips in DaVinci's media pool and relink them to their new folder.</dd>
+                <dt id="other-editors">Can I use another video editor?</dt>
+                <dd>Yes. Choose it in the settings, and your projects open in it. Only <b>Create in DaVinci</b> needs DaVinci Resolve.</dd>
+            </dl>
+        </section>
+
+        <section class="split">
+            <div>
+                <h2>When something doesn't work</h2>
+                <p>The most common reasons.</p>
+            </div>
+            <dl>
+                <dt id="blocked">Why can't ClipShelf create folders or move files?</dt>
+                <dd>Windows may be protecting the folder against ransomware. Click <b>Allow ClipShelf</b> in the message, or allow it in Windows Security under <b>Ransomware protection</b>.</dd>
+                <dt id="no-clips">Why is my inbox empty?</dt>
+                <dd>Check in the settings that ClipShelf uses the folder your recordings go to. Clips only show up if they are in a game's folder or its <b>Raw</b> folder, or directly in the folder you chose.</dd>
+                <dt id="no-preview">Why can't I play a video?</dt>
+                <dd>Its format may not be supported in ClipShelf, for example some MOV files. You can still sort it, and <b>Open in player</b> plays it in your usual program.</dd>
+                <dt id="no-strip">Why don't I see the strip of pictures?</dt>
+                <dd>It only appears for videos of 10 minutes or more.</dd>
+                <dt id="report">My question isn't here</dt>
+                <dd>Read the <a href="https://github.com/srenner06/ClipShelf#how-it-works">full guide</a> or <a href="https://github.com/srenner06/ClipShelf/issues/new/choose">ask on GitHub</a>.</dd>
+            </dl>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/srenner06/ClipShelf/releases">All versions</a>
+        <a href="https://github.com/srenner06/ClipShelf/issues">Report a problem</a>
+        <a href="https://github.com/srenner06/ClipShelf/blob/main/LICENSE">MIT license</a>
+    </footer>
+</body>
+</html>

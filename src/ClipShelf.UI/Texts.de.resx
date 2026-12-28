@@ -295,7 +295,7 @@
     <value>Archivierte Aufnahmen werden nicht hinzugefügt. Hole sie zuerst zurück, wenn du sie im Projekt haben willst.</value>
   </data>
   <data name="DaVinciConsoleStep" xml:space="preserve">
-    <value>Öffne in DaVinci Resolve „Workspace &gt; Console“ und wähle „Lua“.</value>
+    <value>Öffne in DaVinci Resolve „Workspace &gt; Console“. Die letzte Zeile dort sollte mit „Lua&gt;“ beginnen.</value>
   </data>
   <data name="DaVinciCopyStep" xml:space="preserve">
     <value>Kopiere den Befehl unten.</value>
@@ -308,6 +308,9 @@
   </data>
   <data name="DaVinciIntroWithFrameRate" xml:space="preserve">
     <value>Das erstellt das Projekt „{0}“ im Ordner „{1}“ und fügt {2} mit {3} fps hinzu.</value>
+  </data>
+  <data name="DaVinciMoments" xml:space="preserve">
+    <value>Deine markierten Momente werden als Marker auf den Aufnahmen hinzugefügt.</value>
   </data>
   <data name="DaVinciNoFootage" xml:space="preserve">
     <value>Dieses Projekt hat noch kein Rohmaterial. Sortiere zuerst seine Clips, wenn sie auch hinzugefügt werden sollen.</value>
@@ -491,6 +494,9 @@
   </data>
   <data name="HidePlayer" xml:space="preserve">
     <value>Player ausblenden</value>
+  </data>
+  <data name="HideThisTip" xml:space="preserve">
+    <value>Diesen Tipp nicht mehr anzeigen</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Start</value>
@@ -822,6 +828,18 @@
   <data name="Play" xml:space="preserve">
     <value>Abspielen</value>
   </data>
+  <data name="PlaybackTip" xml:space="preserve">
+    <value>Neue Projekte spielen dort oft mit 24 fps ab. Öffne nach dem Einfügen „File &gt; Project Settings &gt; Master Settings“ und stell „Playback frame rate“ auf {0}.</value>
+  </data>
+  <data name="PlaybackTipDefault" xml:space="preserve">
+    <value>Soll das für alle neuen Projekte gelten, öffne oben rechts in diesem Fenster das Menü mit den drei Punkten und wähle „Set Current Settings as Default Preset“. Das speichert alle Einstellungen des Projekts als Standard und lässt sich nicht rückgängig machen.</value>
+  </data>
+  <data name="PlaybackTipTitle" xml:space="preserve">
+    <value>Laufen Videos in DaVinci zu langsam?</value>
+  </data>
+  <data name="PlaybackTipUnknown" xml:space="preserve">
+    <value>Neue Projekte spielen dort oft mit 24 fps ab. Öffne nach dem Einfügen „File &gt; Project Settings &gt; Master Settings“ und stell „Playback frame rate“ auf die Bildrate deiner Clips.</value>
+  </data>
   <data name="PlayOrPause" xml:space="preserve">
     <value>Abspielen oder pausieren</value>
   </data>
@@ -867,6 +885,9 @@
   <data name="PuttingBack" xml:space="preserve">
     <value>Lege {0} zurück</value>
   </data>
+  <data name="QuestionsAndAnswers" xml:space="preserve">
+    <value>Fragen und Antworten</value>
+  </data>
   <data name="ReadyToGo" xml:space="preserve">
     <value>Es kann losgehen.</value>
   </data>
@@ -906,6 +927,27 @@
   <data name="RecycleBinTarget" xml:space="preserve">
     <value>Papierkorb</value>
   </data>
+  <data name="RecycleRecordingText" xml:space="preserve">
+    <value>{0} ({1}) wird aus diesem Projekt entfernt. {2} findet sie dann nicht mehr, falls du sie dort verwendest. Du kannst sie wiederherstellen, bis der Papierkorb geleert wird.</value>
+  </data>
+  <data name="RecycleRecordingTitle" xml:space="preserve">
+    <value>Diese Aufnahme in den Papierkorb verschieben?</value>
+  </data>
+  <data name="RecycleVideoKeepsLink" xml:space="preserve">
+    <value>Der YouTube-Link bleibt im Projekt.</value>
+  </data>
+  <data name="RecycleVideoNotUploaded" xml:space="preserve">
+    <value>Dieses Video ist noch nicht auf YouTube.</value>
+  </data>
+  <data name="RecycleVideoText" xml:space="preserve">
+    <value>{0} ({1}) wird aus diesem Projekt entfernt. Du kannst es wiederherstellen, bis der Papierkorb geleert wird.</value>
+  </data>
+  <data name="RecycleVideoTitle" xml:space="preserve">
+    <value>Dieses Video in den Papierkorb verschieben?</value>
+  </data>
+  <data name="RecycleVideoWithThumbnailText" xml:space="preserve">
+    <value>{0} ({1}) und das Thumbnail dazu werden aus diesem Projekt entfernt. Du kannst sie wiederherstellen, bis der Papierkorb geleert wird.</value>
+  </data>
   <data name="Refresh" xml:space="preserve">
     <value>Aktualisieren</value>
   </data>
@@ -942,11 +984,26 @@
   <data name="Rename" xml:space="preserve">
     <value>Umbenennen</value>
   </data>
+  <data name="RenameClip" xml:space="preserve">
+    <value>{0} umbenennen</value>
+  </data>
+  <data name="RenamedTo" xml:space="preserve">
+    <value>Umbenannt in {0}</value>
+  </data>
   <data name="RenameProject" xml:space="preserve">
     <value>Projekt umbenennen</value>
   </data>
   <data name="RenameProjectHint" xml:space="preserve">
     <value>Falls du das Rohmaterial schon in deinem Schnittprogramm verwendest, musst du es dort danach neu verknüpfen.</value>
+  </data>
+  <data name="RenameRecording" xml:space="preserve">
+    <value>Aufnahme umbenennen</value>
+  </data>
+  <data name="RenameRecordingHint" xml:space="preserve">
+    <value>Die markierten Momente bleiben erhalten. Falls du die Aufnahme schon in deinem Schnittprogramm verwendest, musst du sie dort danach neu verknüpfen.</value>
+  </data>
+  <data name="RenameSharedHint" xml:space="preserve">
+    <value>In {0} behält sie ihren alten Namen.</value>
   </data>
   <data name="RenameVideo" xml:space="preserve">
     <value>Video umbenennen</value>
@@ -1065,14 +1122,17 @@
   <data name="ShowAll" xml:space="preserve">
     <value>Alle anzeigen</value>
   </data>
+  <data name="ShowClipInExplorer" xml:space="preserve">
+    <value>{0} im Explorer anzeigen</value>
+  </data>
   <data name="ShowDetails" xml:space="preserve">
     <value>Details anzeigen</value>
   </data>
   <data name="ShowErrorLog" xml:space="preserve">
     <value>Fehlerdatei anzeigen</value>
   </data>
-  <data name="ShowFile" xml:space="preserve">
-    <value>Datei anzeigen</value>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>Im Explorer anzeigen</value>
   </data>
   <data name="ShowShortcuts" xml:space="preserve">
     <value>Diese Liste anzeigen</value>
@@ -1274,6 +1334,9 @@
   </data>
   <data name="Updating" xml:space="preserve">
     <value>Update läuft, {0} %</value>
+  </data>
+  <data name="UploadedWithoutFile" xml:space="preserve">
+    <value>Dieses Video ist auf YouTube, aber die Datei liegt nicht mehr im Projektordner.</value>
   </data>
   <data name="UploadPage" xml:space="preserve">
     <value>Upload-Seite</value>

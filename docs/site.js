@@ -36,6 +36,33 @@ function openPicture(event) {
     viewer.scrollTo(0, 0);
 }
 
+function readVersion(text) {
+    return /^v?(\d+)\.(\d+)\.(\d+)$/.exec(text ?? '')?.slice(1).map(Number);
+}
+
+function isNewer(version, other) {
+    const index = version.findIndex((part, i) => part !== other[i]);
+    return index >= 0 && version[index] > other[index];
+}
+
+async function showUpdate() {
+    const notice = document.querySelector('.update');
+    const installed = readVersion(new URLSearchParams(location.search).get('version'));
+    if (!notice || !installed)
+        return;
+
+    document.querySelector('nav a[lang]').search = location.search;
+
+    const response = await fetch('https://api.github.com/repos/srenner06/ClipShelf/releases/latest').catch(() => null);
+    const newest = response?.ok ? readVersion((await response.json()).tag_name) : null;
+    if (!newest || !isNewer(newest, installed))
+        return;
+
+    notice.querySelector('.installed').textContent = installed.join('.');
+    notice.querySelector('.newest').textContent = newest.join('.');
+    notice.hidden = false;
+}
+
 function preparePage() {
     const button = document.querySelector('.theme');
     button.hidden = false;
@@ -45,10 +72,11 @@ function preparePage() {
         link.addEventListener('click', openPicture);
 
     const viewer = document.querySelector('.viewer');
-    viewer.addEventListener('click', () => viewer.close());
-    window.addEventListener('scroll', () => viewer.close());
+    viewer?.addEventListener('click', () => viewer.close());
+    window.addEventListener('scroll', () => viewer?.close());
 
     showTheme();
+    showUpdate();
 }
 
 showTheme();

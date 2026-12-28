@@ -26,9 +26,23 @@ public static class MomentStore
         if (moments.Count == 0)
             return;
 
-        Update(targetFolder, clipName, existing => existing.Concat(moments).DistinctBy(m => m.At).OrderBy(m => m.At).ToArray());
+        Merge(targetFolder, clipName, moments);
         Update(sourceFolder, clipName, _ => []);
     }
+
+    internal static void Rename(string gameFolder, string oldName, string newName, bool keepsOldName)
+    {
+        var moments = Load(gameFolder, oldName);
+        if (moments.Count == 0)
+            return;
+
+        Merge(gameFolder, newName, moments);
+        if (!keepsOldName)
+            Update(gameFolder, oldName, _ => []);
+    }
+
+    private static void Merge(string gameFolder, string clipName, IReadOnlyList<Moment> moments) =>
+        Update(gameFolder, clipName, existing => existing.Concat(moments).DistinctBy(m => m.At).OrderBy(m => m.At).ToArray());
 
     private static MomentData Load(string gameFolder)
     {

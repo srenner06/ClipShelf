@@ -1,6 +1,7 @@
 @page "/project"
 @inject SettingsStore SettingsStore
 @inject ClipSorter Sorter
+@inject RecordingRenamer Renamer
 @inject FootageArchive Archive
 @inject SharedFootage Shared
 @inject TransferQueue Transfers
@@ -96,7 +97,7 @@ else if (_project is not null)
                             @if (_openVideos.Contains(video.Name))
                             {
                                 <RowContent>
-                                    <VideoDetails Project="_project" Video="video" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnRenaming="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
+                                    <VideoDetails Project="_project" Video="video" Disabled="IsLocked" IsReleasingFiles="_isReleasingFiles" OnSaved="LoadAsync" OnFilesChanging="() => ReleaseFilesAsync()" OnRenamed="name => OnVideoRenamedAsync(video.Name, name)" OnRemoved="LoadAsync" />
                                 </RowContent>
                             }
                         </li>
@@ -136,6 +137,7 @@ else if (_project is not null)
                                 <span class="shelf-size">@(isMoving ? Texts.Moving : Format.FileSize(clip.SizeInBytes))</span>
                                 <MudIcon Icon="@Icons.Material.Rounded.ExpandMore" Class="shelf-item-arrow" />
                             </button>
+                            <MudIconButton Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => RenameClipAsync(clip, otherProjects)" title="@Texts.Rename" aria-label="@(Texts.RenameClip.With(clip.FileName))" />
                             <MudIconButton Icon="@Icons.Material.Rounded.PlaylistAdd" Size="Size.Small" Disabled="isMoving || IsLocked" OnClick="() => ShareAsync(clip)" title="@Texts.UseInOtherProject" aria-label="@(Texts.UseClipInOtherProject.With(clip.FileName))" />
                             @if (otherProjects is null)
                             {
@@ -150,7 +152,7 @@ else if (_project is not null)
                                 <RowContent>
                                     @if (!_isReleasingFiles)
                                     {
-                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" />
+                                        <ClipPlayer Recording="clip" GameFolder="@GameLibrary.GetFolder(_settings, clip.Game)" OnClose="() => Toggle(_openClips, clip.FullPath)" OnRename="() => RenameClipAsync(clip, otherProjects)" OnRecycle="@(otherProjects is null ? EventCallback.Factory.Create(this, () => RecycleAsync(clip)) : default)" IsChangeDisabled="isMoving || IsLocked" />
                                     }
                                 </RowContent>
                             }
@@ -216,6 +218,7 @@ else if (_project is not null)
         {
             { d => d.Hint, Texts.AddVideoHint },
             { d => d.Action, Texts.Add },
+            { d => d.FindProblem, name => ProjectEditor.FindNameProblem(_project!, name) },
         };
         var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.AddVideo, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name })
@@ -238,6 +241,7 @@ else if (_project is not null)
         {
             { d => d.Name, _project!.Name },
             { d => d.Hint, _project.Footage.Count == 0 ? null : Texts.RenameProjectHint },
+            { d => d.FindProblem, name => ProjectLibrary.FindNameProblem(_settings, _project, name) },
         };
         var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameProject, parameters);
         if (await dialog.Result is not { Canceled: false, Data: string name } || name == _project.Name)
@@ -273,6 +277,41 @@ else if (_project is not null)
         await ReleaseFilesAsync();
         if (await ChangeAsync(() => Sorter.MoveToInbox(_settings, clip)))
             Snackbar.Add(Texts.MovedToInbox, Severity.Success);
+    }
+
+    private async Task RecycleAsync(Recording clip)
+    {
+        var text = Texts.RecycleRecordingText.With(clip.FileName, Format.FileSize(clip.SizeInBytes), _editor?.Name ?? Texts.YourEditor);
+        if (_project!.Status != ProjectStatus.Done)
+            text += " " + Texts.ProjectNotDone;
+
+        if (await Dialogs.ShowMessageBoxAsync(Texts.RecycleRecordingTitle, text, Texts.MoveToRecycleBin, cancelText: Texts.Cancel) != true)
+            return;
+
+        await ReleaseFilesAsync();
+        if (await ChangeAsync(() => Sorter.MoveToRecycleBin([clip])))
+            Snackbar.Add(Texts.ClipRecycled, Severity.Success);
+    }
+
+    private async Task RenameClipAsync(Recording clip, IReadOnlyList<string>? otherProjects)
+    {
+        var parameters = new DialogParameters<NameDialog>
+        {
+            { d => d.Name, Path.GetFileNameWithoutExtension(clip.FileName) },
+            { d => d.Hint, Texts.RenameRecordingHint + (otherProjects is null ? "" : " " + Texts.RenameSharedHint.With(string.Join(", ", otherProjects))) },
+            { d => d.FindProblem, name => Renamer.FindNameProblem(_settings, clip, name) },
+        };
+        var dialog = await Dialogs.ShowAsync<NameDialog>(Texts.RenameRecording, parameters);
+        if (await dialog.Result is not { Canceled: false, Data: string name })
+            return;
+
+        await ReleaseFilesAsync();
+        await ChangeAsync(() =>
+        {
+            var newPath = Renamer.Rename(_settings, clip, name);
+            if (_openClips.Remove(clip.FullPath))
+                _openClips.Add(newPath);
+        });
     }
 
     private async Task ShareAsync(Recording clip)

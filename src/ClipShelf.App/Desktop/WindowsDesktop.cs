@@ -25,8 +25,13 @@ internal sealed class WindowsDesktop : IDesktop
 
     public void OpenFolder(string folder) => Run(() => Process.StartAndForget(Explorer, [folder]));
 
-    public void ShowInFolder(string path) =>
+    public void ShowInFolder(string path)
+    {
+        if (!Path.Exists(path))
+            throw new SortException(Texts.FileMissing.With(Path.GetFileName(path)));
+
         Run(() => Process.StartAndForget(new ProcessStartInfo(Explorer, $"/select,\"{path}\"")));
+    }
 
     public void OpenLink(Uri link) => Run(() => OpenWithShell(link.AbsoluteUri));
 

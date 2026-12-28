@@ -1,5 +1,6 @@
 @inject IDesktop Desktop
 @inject IVideoInfo VideoInfo
+@inject SettingsStore SettingsStore
 @inject ErrorNotifier Errors
 
 <MudDialog>
@@ -14,7 +15,23 @@
         {
             <p class="shelf-hint">@(Project.ArchivedFootage.Count > 0 ? Texts.DaVinciArchived : Texts.DaVinciNoFootage)</p>
         }
-        else if (_frameRate is null)
+        else if (_clips.Any(c => c.Moments.Count > 0))
+        {
+            <p class="shelf-dialog-hint">@Texts.DaVinciMoments</p>
+        }
+        @if (_showsPlaybackTip)
+        {
+            <aside class="shelf-tip">
+                <MudIcon Icon="@Icons.Material.Rounded.Lightbulb" />
+                <div>
+                    <strong>@Texts.PlaybackTipTitle</strong>
+                    <p>@(_frameRate is null ? Texts.PlaybackTipUnknown : Texts.PlaybackTip.With(_frameRate))</p>
+                    <p>@Texts.PlaybackTipDefault</p>
+                    <MudCheckBox Value="_hidesPlaybackTip" ValueChanged="(bool isHidden) => HidePlaybackTip(isHidden)" Label="@Texts.HideThisTip" Color="Color.Primary" Dense="true" Size="Size.Small" />
+                </div>
+            </aside>
+        }
+        @if (Project.Footage.Count > 0 && _frameRate is null)
         {
             <p class="shelf-hint">@Texts.DaVinciNoFrameRate</p>
         }
@@ -22,12 +39,16 @@
     <DialogActions>
         <MudButton OnClick="() => Dialog.Close()">@Texts.Close</MudButton>
         <MudButton OnClick="() => Errors.Try(() => Desktop.StartVideoEditor(Editor))">@Texts.StartProgram.With("DaVinci Resolve")</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(_isCopied ? Icons.Material.Rounded.Check : Icons.Material.Rounded.ContentCopy)" OnClick="Copy">@(_isCopied ? Texts.Copied : Texts.CopyCommand)</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@(_isCopied ? Icons.Material.Rounded.Check : Icons.Material.Rounded.ContentCopy)" OnClick="Copy" Disabled="!_isLoaded">@(_isCopied ? Texts.Copied : Texts.CopyCommand)</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
+    private bool _isLoaded;
     private bool _isCopied;
+    private bool _showsPlaybackTip;
+    private bool _hidesPlaybackTip;
+    private IReadOnlyList<DaVinciClip> _clips = [];
     private string? _frameRate;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
@@ -48,9 +69,22 @@
 
     protected override void OnInitialized()
     {
-        if (DaVinciCommand.GetClips(Project).FirstOrDefault() is { } clip)
-            _frameRate = DaVinciCommand.FindSupportedFrameRate(VideoInfo.GetFrameRate(clip.FullPath));
+        _isLoaded = Errors.Try(() =>
+        {
+            var settings = SettingsStore.Load();
+            _clips = DaVinciCommand.LoadClips(Project, GameLibrary.GetFolder(settings, Project.Game));
+            _showsPlaybackTip = settings.ShowsPlaybackTip;
+        });
+        if (Project.Footage.MinBy(c => c.RecordedAt) is { } oldestClip)
+            _frameRate = DaVinciCommand.FindSupportedFrameRate(VideoInfo.GetFrameRate(oldestClip.FullPath));
+        _showsPlaybackTip &= _frameRate != DaVinciCommand.DefaultPlaybackFrameRate;
     }
 
-    private void Copy() => _isCopied = Errors.Try(() => Desktop.CopyText(DaVinciCommand.Create(Project, _frameRate)));
+    private void HidePlaybackTip(bool isHidden)
+    {
+        if (Errors.Try(() => SettingsStore.Save(SettingsStore.Load() with { ShowsPlaybackTip = !isHidden })))
+            _hidesPlaybackTip = isHidden;
+    }
+
+    private void Copy() => _isCopied = Errors.Try(() => Desktop.CopyText(DaVinciCommand.Create(Project, _clips, _frameRate)));
 }

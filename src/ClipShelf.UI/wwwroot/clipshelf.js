@@ -60,7 +60,7 @@ const seek = (seconds, target) => {
 };
 
 const press = key => {
-    const button = (['m', 'escape'].includes(key) ? findPlayer() : document)?.querySelector(`[data-shortcut="${key}"]`);
+    const button = (['m', 'f2', 'escape'].includes(key) ? findPlayer() : document)?.querySelector(`[data-shortcut="${key}"]`);
     if (button?.matches('input'))
         button.focus();
     else
@@ -75,6 +75,7 @@ const shortcuts = {
     'arrowright': target => seek(seekStep, target),
     ' ': play,
     'm': () => press('m'),
+    'f2': () => press('f2'),
     'escape': () => !document.fullscreenElement && press('escape'),
     'p': () => press('p'),
     'g': () => press('g'),
@@ -159,6 +160,124 @@ document.addEventListener('click', event => {
     }
 });
 
+const formatTime = seconds => {
+    const pad = number => String(number).padStart(2, '0');
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const rest = pad(Math.floor(seconds) % 60);
+    return hours > 0 ? `${hours}:${pad(minutes)}:${rest}` : `${minutes}:${rest}`;
+};
+
+const waitFor = (video, eventName) => new Promise((resolve, reject) => {
+    const listeners = new AbortController();
+    const listen = (name, settle) => video.addEventListener(name, () => {
+        listeners.abort();
+        settle();
+    }, { signal: listeners.signal });
+
+    listen(eventName, resolve);
+    listen('error', reject);
+});
+
+const drawFrame = async (video, seconds, canvas) => {
+    const seeked = waitFor(video, 'seeked');
+    video.currentTime = seconds;
+    await seeked;
+
+    const scale = Math.max(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
+    const width = video.videoWidth * scale;
+    const height = video.videoHeight * scale;
+    canvas.getContext('2d').drawImage(video, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+};
+
+const stripDelay = 400;
+const stripPictureWidth = 96;
+const momentReach = 7;
+
+const createStripPictures = strip => {
+    const count = Math.max(Math.round(strip.clientWidth / stripPictureWidth), 1);
+    const pictures = Array.from({ length: count }, () => Object.assign(document.createElement('canvas'), { width: 192, height: 108 }));
+    strip.querySelector('.shelf-strip-pictures').replaceChildren(...pictures);
+    return pictures;
+};
+
+const fillStrip = async (strip, url) => {
+    const player = findVideo(strip);
+    const frames = strip.querySelector('video');
+    const position = strip.querySelector('.shelf-strip-position');
+    const closeup = strip.querySelector('.shelf-strip-closeup');
+    const pictures = createStripPictures(strip);
+
+    await new Promise(resolve => setTimeout(resolve, stripDelay));
+    if (!strip.isConnected)
+        return;
+
+    const loaded = waitFor(frames, 'loadedmetadata');
+    frames.src = url;
+    await loaded;
+
+    const length = frames.duration;
+    let filled = 0;
+    let pointedAt = null;
+    let isDrawing = false;
+
+    const draw = async () => {
+        if (isDrawing)
+            return;
+
+        isDrawing = true;
+        while (strip.isConnected && (pointedAt !== null || filled < pictures.length)) {
+            if (pointedAt !== null) {
+                const seconds = pointedAt;
+                pointedAt = null;
+                await drawFrame(frames, seconds, closeup.querySelector('canvas'));
+                closeup.classList.toggle('shelf-strip-ready', strip.matches(':hover'));
+            } else {
+                await drawFrame(frames, length * (filled + 0.5) / pictures.length, pictures[filled]);
+                filled++;
+            }
+        }
+        isDrawing = false;
+    };
+
+    const findTarget = event => {
+        const { left, width } = strip.getBoundingClientRect();
+        const pointer = event.clientX - left;
+        const getDistance = moment => Math.abs(moment.dataset.seconds / length * width - pointer);
+        const moment = [...strip.querySelectorAll('.shelf-strip-moment')]
+            .filter(candidate => getDistance(candidate) <= momentReach)
+            .sort((a, b) => getDistance(a) - getDistance(b))[0];
+
+        return moment
+            ? { seconds: Number(moment.dataset.seconds), text: moment.dataset.text }
+            : { seconds: Math.min(Math.max(pointer / width, 0), 1) * length, text: '' };
+    };
+
+    const showPosition = () => position.style.left = `${player.currentTime / length * 100}%`;
+    player.addEventListener('timeupdate', showPosition);
+    showPosition();
+
+    strip.addEventListener('pointermove', event => {
+        const { seconds, text } = findTarget(event);
+        pointedAt = seconds;
+        closeup.querySelector('span').textContent = `${formatTime(seconds)} ${text}`.trim();
+        const { left, width } = strip.getBoundingClientRect();
+        const farthestLeft = width - closeup.offsetWidth - 8;
+        closeup.style.left = `${Math.max(Math.min(event.clientX - left - closeup.offsetWidth / 2, farthestLeft), 8)}px`;
+        draw();
+    });
+    strip.addEventListener('pointerleave', () => {
+        pointedAt = null;
+        closeup.classList.remove('shelf-strip-ready');
+    });
+    strip.addEventListener('click', event => {
+        player.currentTime = Math.min(findTarget(event).seconds, length - 1);
+        player.play().catch(() => { });
+    });
+
+    await draw();
+};
+
 const findVideo = element => element.closest('.shelf-player').querySelector('video');
 
 window.clipShelf = {
@@ -172,6 +291,9 @@ window.clipShelf = {
         const video = findVideo(element);
         video.currentTime = seconds;
         video.play().catch(() => { });
+    },
+    fillStrip: (strip, url) => {
+        fillStrip(strip, url).catch(() => { });
     },
     revealRow: content => {
         const margin = 16;
